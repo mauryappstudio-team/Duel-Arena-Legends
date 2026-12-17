@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duel Arena Legends · Demo táctica</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--borde:#30363d;--txt:#e6edf3;--sub:#8b949e;--j1:#3fb950;--j2:#f85149;--sel:#e3b341}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{padding:10px 16px;border-bottom:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  header h1{font-size:16px;margin:0 12px 0 0}
+  select,button{background:var(--panel);color:var(--txt);border:1px solid var(--borde);border-radius:6px;padding:6px 10px;font:inherit;min-height:36px}
+  button:hover:not(:disabled){border-color:var(--sel)}
+  button:disabled{opacity:.45}
+  main{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:16px;padding:16px;max-width:1100px;margin:0 auto}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  .hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .hud div{background:var(--panel);border:1px solid var(--borde);border-radius:6px;padding:6px 10px}
+  #tablero{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;aspect-ratio:1;width:100%}
+  .cel{position:relative;border-radius:5px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;cursor:pointer;overflow:hidden;min-width:0}
+  .cel .ter{position:absolute;top:1px;left:3px;font-size:9px;opacity:.75}
+  .t-normal{background:#3a3f47}.t-pradera{background:#3d6b2f}.t-bosque{background:#1f4d2b}.t-montana{background:#6b5a45}
+  .t-mar{background:#1d4e7a}.t-sombra{background:#2a1f3d}.t-volcan{background:#7a2b1d}.t-roca{background:#59524a}.t-hielo{background:#6fa3b8}
+  .pz{white-space:nowrap;text-overflow:ellipsis;width:88%;height:78%;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;text-align:center;line-height:1.1;padding:1px}
+  .pz.j0{background:rgba(63,185,80,.85);color:#06140a}.pz.j1{background:rgba(248,81,73,.85);color:#1a0605}
+  .pz.def{outline:2px dashed #fff8;outline-offset:-3px}
+  .pz.lider{border-radius:50%;width:70%;height:70%}
+  .pz.oculto{background:#5b4b8a;color:#fff}
+  .pz small{font-weight:400;font-size:9px}
+  .hl-mover{border-color:#58a6ff}.hl-atacar{border-color:#f85149}.hl-inv{border-color:var(--j1)}.sel{border-color:var(--sel)}
+  .trampa::after{content:"◆";position:absolute;bottom:1px;right:3px;font-size:9px;color:#e3b341}
+  #mano{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .carta{background:var(--panel);border:1px solid var(--borde);border-radius:6px;padding:6px;width:118px;cursor:pointer;font-size:11px}
+  .carta.sel{border-color:var(--sel)}.carta.no{opacity:.45}
+  .carta b{display:block;font-size:12px}
+  aside section{background:var(--panel);border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:12px}
+  aside h2{font-size:13px;margin:0 0 6px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+  #log{height:240px;overflow:auto;font-size:12px;color:var(--sub);white-space:pre-wrap}
+  .acciones{display:flex;flex-wrap:wrap;gap:6px}
+  #info{min-height:60px;font-size:12px}
+  #aviso{color:var(--sel);min-height:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Duel Arena Legends · Demo táctica v0.1</h1>
+  <label>Tu mazo <select id="mazo1"></select></label>
+  <label>Rival <select id="mazo2"></select></label>
+  <label>Arena <select id="arena"></select></label>
+  <label>IA <select id="nivel"><option value="normal">Normal</option><option value="dificil">Difícil</option></select></label>
+  <button id="nueva">Nueva partida</button>
+</header>
+<main>
+  <div>
+    <div class="hud">
+      <div>Rival: <b id="lp1">4000</b> LP · Esencia <span id="es1"></span> · Mazo <span id="mz1"></span></div>
+      <div>Turno <b id="turno"></b></div>
+      <div>Tú: <b id="lp0">4000</b> LP · Esencia <b id="es0"></b> · Mazo <span id="mz0"></span></div>
+    </div>
+    <div id="tablero" role="grid" aria-label="Tablero 7 por 7"></div>
+    <div id="aviso" aria-live="polite"></div>
+    <div id="mano" aria-label="Tu mano"></div>
+  </div>
+  <aside>
+    <section>
+      <h2>Acciones</h2>
+      <div class="acciones">
+        <button id="modo">Cambiar modo ATK/DEF</button>
+        <label><input type="checkbox" id="bocaAbajo"> Invocar boca abajo</label>
+        <select id="terreno" aria-label="Terreno para Terraformar"></select>
+        <button id="fin">Terminar turno</button>
+      </div>
+    </section>
+    <section><h2>Selección</h2><div id="info">Toca una pieza o una carta.</div></section>
+    <section><h2>Registro</h2><div id="log"></div></section>
+    <section><h2>Cómo jugar</h2>
+      <div style="font-size:12px;color:var(--sub)">Gana quien deje al líder rival en 0 LP (o tenga más LP al turno 40). Invoca 1 monstruo por turno junto a tu líder pagando Esencia (= nivel). Cada monstruo actúa una vez: moverse 1 casilla o atacar a un enemigo adyacente. Terreno favorable +400, desfavorable −300. Atacar una DEF mayor no destruye a tu monstruo, pero recibes la diferencia y la DEF rival se desgasta 300.</div>
+    </section>
+  </aside>
+</main>
+<script src="catalogo.js"></script>
+<script src="motor.js"></script>
+<script src="ia.js"></script>
+<script>
+(function(){
+  const C=window.DAL_CATALOGO, M=window.DAL_MOTOR, IA=window.DAL_IA;
+  const $=id=>document.getElementById(id);
+  let e=null, sel=null, cartaSel=null, ocupado=false;
+  for(const [k,m] of Object.entries(C.MAZOS)){ $('mazo1').add(new Option(m.nombre,k)); $('mazo2').add(new Option(m.nombre,k)); }
+  $('mazo2').value='brasa';
+  for(const [k,a] of Object.entries(M.ARENAS)) $('arena').add(new Option(a.nombre,k));
+  for(const [k,t] of Object.entries(C.TERRENOS)) $('terreno').add(new Option('Terraformar a: '+t.nombre,k));
+  const corto=n=>{const w=n.split(' ');return w[0].length>9?w[0].slice(0,8)+'.':w[0];};
+  function aviso(t){ $('aviso').textContent=t||''; }
+
+  function nueva(){
+    e=M.crearPartida({semilla:(Date.now()%1e9)|0, arena:$('arena').value, mazos:[$('mazo1').value,$('mazo2').value]});
+    sel=null; cartaSel=null; aviso('Tu turno. Invoca un monstruo junto a tu líder.'); pintar();
+  }
+
+  function destinosSel(){
+    if(!sel) return [];
+    return M.destinos(e, sel.f, sel.c);
+  }
+
+  function pintar(){
+    const tb=$('tablero'); tb.innerHTML='';
+    const ds=destinosSel();
+    const inv = cartaSel!==null && e.jugadores[0].mano[cartaSel] ? M.casillasInvocacion(e,0) : [];
+    for(let f=0;f<7;f++) for(let c=0;c<7;c++){
+      const cel=e.tablero[f][c], d=document.createElement('div');
+      d.className='cel t-'+cel.terreno; d.setAttribute('role','gridcell'); d.tabIndex=0;
+      d.innerHTML='<span class="ter">'+C.TERRENOS[cel.terreno].nombre+'</span>';
+      if(cel.trampa && cel.trampa.dueno===0) d.classList.add('trampa');
+      const v=M.visible(e,0,f,c);
+      if(v){
+        const p=document.createElement('div');
+        if(v.oculto){ p.className='pz oculto j1'; p.innerHTML='?<small>boca abajo</small>'; }
+        else if(v.tipo==='lider'){ p.className='pz lider j'+v.dueno; p.innerHTML='Líder<small>'+e.jugadores[v.dueno].lp+'</small>'; }
+        else { p.className='pz j'+v.dueno+(v.modo==='def'?' def':''); p.innerHTML=corto(v.carta.nombre)+'<small>'+(v.modo==='atk'?'⚔ '+M.atkEf(e,f,c):'🛡 '+M.defEf(e,f,c))+(v.bocaAbajo?' · oculto':'')+'</small>'; }
+        d.appendChild(p);
+      }
+      const dd=ds.find(x=>x.f===f&&x.c===c);
+      if(dd) d.classList.add(dd.ataque?'hl-atacar':'hl-mover');
+      if(inv.some(x=>x.f===f&&x.c===c) && e.jugadores[0].mano[cartaSel].clase!=='magia') d.classList.add('hl-inv');
+      if(sel && sel.f===f && sel.c===c) d.classList.add('sel');
+      d.onclick=()=>clicCelda(f,c);
+      d.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();clicCelda(f,c);} };
+      tb.appendChild(d);
+    }
+    const [a,b]=e.jugadores;
+    $('lp0').textContent=a.lp; $('lp1').textContent=b.lp; $('es0').textContent=a.esencia; $('es1').textContent=b.esencia;
+    $('mz0').textContent=a.mazo.length; $('mz1').textContent=b.mazo.length; $('turno').textContent=e.turno+' / '+e.reglas.limiteTurnos;
+    const mano=$('mano'); mano.innerHTML='';
+    a.mano.forEach((k,i)=>{
+      const d=document.createElement('button');
+      d.className='carta'+(cartaSel===i?' sel':'')+(k.coste>a.esencia?' no':'');
+      d.innerHTML='<b>'+k.nombre+'</b>'+(k.clase==='monstruo'?('Nv '+k.nivel+' · '+k.tipo+'<br>⚔ '+k.atk+' 🛡 '+k.def+(k.claves.length?'<br>'+k.claves.join(', '):'')):(k.clase.replace('_',' ')+'<br>'+k.texto))+'<br>Coste '+k.coste;
+      d.onclick=()=>clicCarta(i); mano.appendChild(d);
+    });
+    $('log').textContent=e.log.slice(-60).join('\n'); $('log').scrollTop=1e6;
+    $('fin').disabled=ocupado||!!e.fin;
+    if(e.fin) aviso(e.fin.ganador===null?'Empate.':(e.fin.ganador===0?'¡Ganaste!':'Ganó la IA.')+' ('+e.fin.causa+')');
+  }
+
+  function info(p,f,c){
+    if(!p){ $('info').textContent='—'; return; }
+    if(p.tipo==='lider'){ $('info').textContent='Líder: se mueve 1 casilla (también diagonal). Invoca a su alrededor.'; return; }
+    const k=p.carta, t=C.TERRENOS[e.tablero[f][c].terreno];
+    $('info').innerHTML='<b>'+k.nombre+'</b> · '+k.tipo+' · Nv '+k.nivel+' · rol '+k.rol+'<br>ATK '+k.atk+' / DEF '+k.def+(p.desgaste?' (desgaste −'+p.desgaste+')':'')+'<br>Terreno: '+t.nombre+' ('+(M.modTerreno(e,k,f,c)>=0?'+':'')+M.modTerreno(e,k,f,c)+')<br>'+k.claves.map(x=>x+': '+C.PALABRAS_CLAVE[x].texto).join('<br>');
+  }
+
+  function clicCarta(i){
+    if(ocupado||e.fin||e.activo!==0) return;
+    const k=e.jugadores[0].mano[i];
+    sel=null;
+    if(k.clase==='magia' && ['ninguno'].includes(k.objetivo)){ const r=M.lanzar(e,i); aviso(r.ok?k.nombre+' usada.':r.error); cartaSel=null; pintar(); return; }
+    if(k.clase==='trampa_reactiva'){ const r=M.lanzar(e,i); aviso(r.ok?'Trampa preparada.':r.error); cartaSel=null; pintar(); return; }
+    cartaSel = cartaSel===i?null:i;
+    aviso(cartaSel===null?'':(k.clase==='monstruo'?'Elige una casilla verde junto a tu líder.':'Elige el objetivo en el tablero.'));
+    pintar();
+  }
+
+  function clicCelda(f,c){
+    if(ocupado||e.fin||e.activo!==0) return;
+    if(cartaSel!==null){
+      const k=e.jugadores[0].mano[cartaSel];
+      const r = k.clase==='monstruo' ? M.invocar(e,cartaSel,f,c,{bocaAbajo:$('bocaAbajo').checked, modo:$('bocaAbajo').checked?'def':'atk'})
+        : M.lanzar(e,cartaSel,{f,c,terreno:$('terreno').value});
+      aviso(r.ok?'':r.error); if(r.ok) cartaSel=null; pintar(); return;
+    }
+    const p=e.tablero[f][c].pieza;
+    if(sel){
+      const d=destinosSel().find(x=>x.f===f&&x.c===c);
+      if(d){ const r=M.mover(e,sel.f,sel.c,f,c); aviso(r.ok?'':r.error); sel=null; $('info').textContent='Toca una pieza o una carta.'; pintar(); return; }
+    }
+    if(p && p.dueno===0){ sel={f,c}; info(p,f,c); }
+    else { sel=null; if(p && !p.bocaAbajo) info(p,f,c); else $('info').textContent='—'; }
+    pintar();
+  }
+
+  $('modo').onclick=()=>{ if(!sel) return aviso('Selecciona uno de tus monstruos.'); const r=M.cambiarModo(e,sel.f,sel.c); aviso(r.ok?'Modo cambiado.':r.error); sel=null; pintar(); };
+  $('fin').onclick=()=>{
+    if(ocupado||e.fin) return; sel=null; cartaSel=null;
+    M.terminarTurno(e); pintar();
+    if(e.fin) return;
+    ocupado=true; aviso('Turno de la IA…'); pintar();
+    setTimeout(()=>{ IA.jugarTurno(e,{nivel:$('nivel').value}); ocupado=false; if(!e.fin) aviso('Tu turno.'); pintar(); }, 450);
+  };
+  $('nueva').onclick=nueva;
+  nueva();
+})();
+</script>
+</body>
+</html>
