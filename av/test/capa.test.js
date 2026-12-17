@@ -1,0 +1,64 @@
+// Pruebas de la capa audiovisual (Node 18+, sin dependencias): node --test av/test/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+const ARTE = require('../arte.js');
+const MUSICA = require('../musica.js');
+
+const raiz = path.join(__dirname, '..', '..');
+const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+// Lee el catálogo ACTUAL directamente de index.html (no se modifica ni se copia)
+const CARDS = new Function(html.match(/const CARDS = (\[[\s\S]*?\n\]);/)[1].replace(/^/, 'return '))();
+
+test('el catálogo actual se lee completo (200 cartas)', () => {
+  assert.strictEqual(CARDS.length, 200);
+});
+
+test('cada carta tiene ilustración SVG propia, válida y sin recursos externos', () => {
+  for (const c of CARDS) {
+    const svg = ARTE.cardArt(c);
+    assert.match(svg, /^<svg[\s\S]*<\/svg>$/, `carta ${c.id}`);
+    assert.doesNotMatch(svg, /https?:\/\/(?!www\.w3\.org)/, `recurso externo en ${c.id}`);
+    assert.doesNotMatch(svg, /undefined|NaN/, `valor inválido en ${c.id}`);
+    assert.strictEqual(svg, ARTE.cardArt(c), 'determinista');
+    if (c.type === 'monster') assert.match(ARTE.figure(c), /<svg/);
+  }
+});
+
+test('todos los tipos de monstruo del catálogo tienen silueta propia', () => {
+  const tipos = new Set(CARDS.filter((c) => c.type === 'monster').map((c) => c.monType));
+  for (const t of tipos) assert.ok(ARTE._BODY_TYPES.includes(t), t);
+});
+
+test('los textos del SVG se escapan', () => {
+  assert.doesNotMatch(ARTE.cardArt({ id: 9999, name: '<x>"', type: 'spell' }), /<x>/);
+});
+
+test('el secuenciador musical programa notas sin errores', () => {
+  let notas = 0;
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  const nodo = () => ({ connect() {}, start() { notas++; }, stop() {}, frequency: param(), detune: param(), gain: param(), Q: param(), type: '' });
+  const ctx = { currentTime: 0, sampleRate: 8000, createOscillator: nodo, createGain: nodo, createBiquadFilter: nodo, createBufferSource: nodo,
+    createBuffer: (ch, n) => ({ getChannelData: () => new Float32Array(n) }) };
+  const m = MUSICA.create(() => ctx, () => ({}));
+  m.play('battle');
+  for (const nivel of [0, 1, 2]) { m.setIntensity(nivel); for (let i = 0; i < 64; i++) m._schedule(i * 0.1, i); }
+  m.stop();
+  m.sting('victory'); m.sting('defeat'); m.sting('pack');
+  assert.ok(notas > 300, `notas=${notas}`);
+});
+
+test('index.html: el script del juego es idéntico a main (solo se agregan 5 líneas de carga)', (t) => {
+  let base;
+  try { base = execSync('git show origin/main:index.html', { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 24 }); }
+  catch (e) { t.skip('sin origin/main disponible'); return; }
+  const agregadas = [
+    '<link rel="stylesheet" href="av/capa-audiovisual.css">',
+    '<!-- Capa audiovisual v0.1 (solo presentación; desactivar con ?av=0) -->',
+    '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
+  ];
+  const limpio = html.split('\n').filter((l) => !agregadas.includes(l)).join('\n');
+  assert.strictEqual(limpio, base);
+});
