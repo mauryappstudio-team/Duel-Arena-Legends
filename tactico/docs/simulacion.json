@@ -1,0 +1,138 @@
+{
+  "generado": "2026-12-17T01:48:57.647Z",
+  "partidasPorEscenario": 2160,
+  "semilla": 7000,
+  "segundos": 8.333,
+  "resultados": [
+    {
+      "escenario": "A · reglas nuevas + catálogo nuevo (IA normal)",
+      "partidas": 2160,
+      "turnosPromedio": 25.8,
+      "turnosMediana": 25,
+      "destruccionesPorPartida": 8.5,
+      "ataquesPorPartida": 10.15,
+      "rebotesPorPartida": 0.16,
+      "porcentajeRebote": 1.6,
+      "danoLiderPorPartida": 7336,
+      "porcentajeLimite": 12.1,
+      "rachaSinCambioPromedio": 5.8,
+      "causas": {
+        "lp": 1899,
+        "limite": 261
+      },
+      "victoriaPrimerJugador": 53.1,
+      "victoriaPorMazo": {
+        "vanguardia": 47.5,
+        "brasa": 51.7,
+        "cripta": 39.8,
+        "hierro": 54.5,
+        "mareas": 52.3,
+        "cielos": 53.5
+      }
+    },
+    {
+      "escenario": "B · reglas nuevas + catálogo nuevo (IA difícil)",
+      "partidas": 2160,
+      "turnosPromedio": 27.4,
+      "turnosMediana": 27,
+      "destruccionesPorPartida": 7.5,
+      "ataquesPorPartida": 8.95,
+      "rebotesPorPartida": 0.26,
+      "porcentajeRebote": 2.9,
+      "danoLiderPorPartida": 6601,
+      "porcentajeLimite": 21.2,
+      "rachaSinCambioPromedio": 6.9,
+      "causas": {
+        "lp": 1702,
+        "limite": 458
+      },
+      "victoriaPrimerJugador": 51,
+      "victoriaPorMazo": {
+        "vanguardia": 38.5,
+        "brasa": 51.2,
+        "cripta": 45.7,
+        "hierro": 53.5,
+        "mareas": 51,
+        "cielos": 56.7
+      }
+    },
+    {
+      "escenario": "C · reglas legado + catálogo nuevo",
+      "partidas": 2160,
+      "turnosPromedio": 25.8,
+      "turnosMediana": 25,
+      "destruccionesPorPartida": 8.47,
+      "ataquesPorPartida": 9.96,
+      "rebotesPorPartida": 0,
+      "porcentajeRebote": 0,
+      "danoLiderPorPartida": 7314,
+      "porcentajeLimite": 12.4,
+      "rachaSinCambioPromedio": 5.9,
+      "causas": {
+        "lp": 1892,
+        "limite": 268
+      },
+      "victoriaPrimerJugador": 52.8,
+      "victoriaPorMazo": {
+        "vanguardia": 47.2,
+        "brasa": 51.2,
+        "cripta": 41,
+        "hierro": 54,
+        "mareas": 52.3,
+        "cielos": 53.8
+      }
+    },
+    {
+      "escenario": "D · reglas nuevas + estadísticas del catálogo actual",
+      "partidas": 2160,
+      "turnosPromedio": 27.4,
+      "turnosMediana": 26,
+      "destruccionesPorPartida": 6.95,
+      "ataquesPorPartida": 7.53,
+      "rebotesPorPartida": 0.12,
+      "porcentajeRebote": 1.6,
+      "danoLiderPorPartida": 6126,
+      "porcentajeLimite": 15.2,
+      "rachaSinCambioPromedio": 7.8,
+      "causas": {
+        "lp": 1832,
+        "limite": 328
+      },
+      "victoriaPrimerJugador": 51.8,
+      "victoriaPorMazo": {
+        "vanguardia": 63.2,
+        "brasa": 97.5,
+        "cripta": 35.2,
+        "hierro": 44.2,
+        "mareas": 19.2,
+        "cielos": 38.5
+      }
+    },
+    {
+      "escenario": "E · reglas legado + estadísticas del catálogo actual",
+      "partidas": 2160,
+      "turnosPromedio": 27.4,
+      "turnosMediana": 26,
+      "destruccionesPorPartida": 6.89,
+      "ataquesPorPartida": 7.33,
+      "rebotesPorPartida": 0,
+      "porcentajeRebote": 0,
+      "danoLiderPorPartida": 6100,
+      "porcentajeLimite": 15.6,
+      "rachaSinCambioPromedio": 7.9,
+      "causas": {
+        "lp": 1823,
+        "limite": 337
+      },
+      "victoriaPrimerJugador": 51.7,
+      "victoriaPorMazo": {
+        "vanguardia": 63,
+        "brasa": 97.3,
+        "cripta": 33.8,
+        "hierro": 45,
+        "mareas": 18.8,
+        "cielos": 39.3
+      }
+    }
+  ]
+}
