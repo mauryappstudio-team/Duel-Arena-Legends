@@ -18,7 +18,8 @@
   if (off || !window.DAL_ARTE || typeof renderBoard !== 'function') return;
 
   const ARTE = window.DAL_ARTE;
-  const AV = (window.DAL_AV = { version: '0.1.0', errores: [] });
+  const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const AV = (window.DAL_AV = { version: '0.3.0', errores: [] });
   document.documentElement.classList.add('av-on');
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -39,6 +40,7 @@
   // ── Capa de efectos (posicionada sobre la pantalla) ─────────────────
   const fx = document.createElement('div');
   fx.id = 'avFx';
+  fx.setAttribute('aria-hidden', 'true');
   document.body.appendChild(fx);
 
   function cellRect(r, c) { try { return getCellRect(r, c); } catch (e) { return null; } }
@@ -86,7 +88,8 @@
     wrapEl.classList.add('av-mon', 'av-' + (card.monType || 'x'), 'rar-' + (card.rarity || 'common'));
     const fig = document.createElement('div');
     fig.className = 'av-fig';
-    fig.innerHTML = ARTE.figure(card);
+    fig.innerHTML = ARTE.figure(card, { tag: '_' + r + '_' + c });
+    if (fig.querySelector('.av-token')) fig.classList.add('av-fig-real');
     if (piece.facedown) {
       wrapEl.innerHTML = '';
       wrapEl.classList.add('av-hidden-own');
@@ -253,6 +256,7 @@
     const piece = args[0];
     const box = document.getElementById('cipIco');
     if (!box || !piece || piece.type === 'facedown') return;
+    if (piece.facedown && piece.player === 'p2') return; // nunca revelar cartas ocultas del rival
     box.classList.add('av-cip');
     box.innerHTML = piece.type === 'avatar' ? ARTE.leader(piece.player) : ARTE.cardArt(piece.card, { tag: 'cip' });
   });
@@ -302,8 +306,15 @@
       try { if (!AudioCtx || MUTED) return; } catch (e) { return; }
       if (ensureMus()) { MUS.stop(); MUS.sting(type === 'win' ? 'victory' : 'defeat', sfxGain); return; }
     }
-    origSfx(type);
-    if (type === 'summon' || type === 'destroy' || type === 'spell') {
+    // v0.3: efectos de combate sintetizados por av/sfx.js (Antigravity, PR #8) cuando está disponible
+    const SFXR = window.DAL_SFX;
+    const RICH = { attack: 1, summon: 1, destroy: 1, spell: 1, trap: 1, heal: 1, damage: 1, defense: 1, pack: 1 };
+    let rich = false;
+    if (SFXR && RICH[type]) {
+      try { if (AudioCtx && !MUTED) rich = SFXR.play(type, { ctx: AudioCtx, dest: sfxGain }); } catch (e) { rich = false; }
+    }
+    if (rich) { AV.ultimoSfx = type; } else { if (type === 'damage' || type === 'defense' || type === 'pack') return; origSfx(type); }
+    if (!rich && (type === 'summon' || type === 'destroy' || type === 'spell')) {
       // capa grave adicional para dar peso
       try {
         if (!AudioCtx || MUTED) return;
@@ -361,7 +372,8 @@
       if (icon.dataset.avOpen) return;
       icon.dataset.avOpen = '1';
       try { if (ensureMus()) MUS.sting('pack', sfxGain); } catch (e) { /* sin audio */ }
-      icon.querySelector('.av-pack').classList.add('open');
+      try { window.sfx('pack'); } catch (e) { /* sin audio */ }
+      const pk = icon.querySelector('.av-pack'); if (pk) pk.classList.add('open');
       setTimeout(() => {
         origReveal && origReveal();
         // Sustituye cada carta revelada por su versión ilustrada (sin cambiar qué carta es)
@@ -375,7 +387,7 @@
             el.classList.add('av-pcard', 'rar-' + cd.rarity);
             el.innerHTML = `<div class="av-pcard-in"><div class="av-pcard-back"></div><div class="av-pcard-front">
               <div class="av-pcard-art">${ARTE.cardArt(cd, { tag: 'pk' + i })}</div>
-              <div class="av-pcard-nm">${cd.name}</div>
+              <div class="av-pcard-nm">${escHtml(cd.name)}</div>
               ${cd.type === 'monster' ? `<div class="av-pcard-st"><span>${cd.atk}⚔</span><span>${cd.def}🛡</span><span>Nv${cd.lv}</span></div>` : `<div class="av-pcard-st"><span>${cd.type === 'spell' ? 'MAGIA' : 'TRAMPA'}</span></div>`}
               <div class="av-pcard-rar">${({ legendary: 'LEGENDARIA', epic: 'ÉPICA', rare: 'RARA', common: 'COMÚN' })[cd.rarity] || ''}</div>
             </div></div>`;
@@ -384,6 +396,7 @@
           if (grid.children.length >= cards.length) mo.disconnect();
         });
         mo.observe(grid, { childList: true });
+        setTimeout(() => mo.disconnect(), 15000); // por si el sobre se cierra antes de revelar todo
       }, reduceMotion ? 0 : 650);
     };
   });

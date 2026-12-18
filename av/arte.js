@@ -234,7 +234,9 @@
   // ── Ilustraciones realistas (muestra v0.2, generadas con Gemini/Nano Banana) ──
   // Solo reemplazan la imagen: nombre, ATK/DEF, nivel, rareza y efecto siguen
   // saliendo del catálogo del motor. Cartas sin ilustración usan el SVG.
-  const REAL = { 1: 'dragon', 2: 'fenix', 3: 'lich', 4: 'golem', 8: 'bestia', 63: 'kraken' };
+  const REAL = { 1: 'dragon', 2: 'fenix', 3: 'lich', 4: 'golem', 8: 'bestia', 63: 'kraken',
+    // v0.3: mazo Imperio Dragón (Gemini / Nano Banana), archivo c<id>.webp
+    9: 'c9', 12: 'c12', 15: 'c15', 67: 'c67', 69: 'c69', 78: 'c78', 80: 'c80', 96: 'c96', 157: 'c157', 166: 'c166' };
   const REAL_DIR = 'av/img/cartas/';
   function realSrc(card) { return card && REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null; }
 

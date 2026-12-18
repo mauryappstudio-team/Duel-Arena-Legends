@@ -99,3 +99,9 @@ Primera muestra con ilustraciones realistas de fantasía, generadas con Gemini (
   - En Chromium a 472×620, 1280×800 y 375×812 (móvil): el tablero entra completo, sin desplazamiento horizontal y con 0 errores de la capa.
   - Partida automática hasta la victoria de la IA: 0 errores y animaciones de ataque visibles.
   - Con `?av=0` el juego original queda intacto.
+
+## v0.3 (2026-12-18) — trabajo coordinado Claude Code + Antigravity
+- **+10 ilustraciones realistas** (Gemini / Nano Banana, plan Google AI Pro, sin costo extra): mazo Imperio Dragón — ids 9, 12, 15, 67, 69, 78, 80, 96, 157, 166 (`av/img/cartas/c<id>.webp`, 600×800). Total: 16 cartas realistas.
+- **Efectos sonoros nuevos** `av/sfx.js` — creado por **Antigravity** (PR #8): ataque, defensa, invocación, destrucción, magia, trampa, curación, daño al líder, sobre, victoria y derrota, sintetizados con Web Audio. La capa los usa para combate y sobres; clics de menú siguen con el sonido original. Si `av/sfx.js` falta o falla, vuelve al sonido original.
+- **Correcciones de la revisión independiente de Antigravity** (comentario en PR #7): resaltados de selección/movimiento/ataque visibles de nuevo; anillo dorado de sobres por encima del overlay; IDs SVG únicos por casilla; color épico coherente (naranja); sin `:has()`; nombre de carta escapado en sobres; observador de sobres que siempre se desconecta; `showCip` nunca revela cartas ocultas del rival; `#avFx` con `aria-hidden`.
+- Reglas, estadísticas y mecánicas sin cambios (`index.html` solo suma la línea de carga de `av/sfx.js`; la prueba lo verifica contra `main`).

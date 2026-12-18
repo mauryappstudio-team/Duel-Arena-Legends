@@ -30,13 +30,13 @@ test('cada carta tiene ilustración SVG propia, válida y sin recursos externos'
 
 test('ilustraciones realistas v0.2: archivo local existente, ficha y texto escapado', () => {
   const ids = Object.keys(ARTE.REAL).map(Number);
-  assert.strictEqual(ids.length, 6);
+  assert.ok(ids.length >= 16, 'al menos 16 ilustraciones realistas');
   for (const id of ids) {
     const c = CARDS.find((x) => x.id === id);
     assert.ok(c, `carta ${id} existe en el catálogo`);
     assert.strictEqual(c.type, 'monster');
     const src = ARTE.realSrc(c);
-    assert.match(src, /^av\/img\/cartas\/[a-z]+\.webp$/);
+    assert.match(src, /^av\/img\/cartas\/[a-z0-9]+\.webp$/);
     assert.ok(fs.statSync(path.join(raiz, src)).size > 10000, `${src} existe`);
     assert.match(ARTE.cardArt(c), new RegExp(`^<img class="av-art av-art-real[^>]*src="${src}"`));
     assert.match(ARTE.figure(c), /^<div class="av-token/);
@@ -70,14 +70,14 @@ test('el secuenciador musical programa notas sin errores', () => {
   assert.ok(notas > 300, `notas=${notas}`);
 });
 
-test('index.html: el script del juego es idéntico a main (solo se agregan 5 líneas de carga)', (t) => {
+test('index.html: el script del juego es idéntico a main (solo se agregan 6 líneas de carga)', (t) => {
   let base;
   try { base = execSync('git show origin/main:index.html', { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 24 }); }
   catch (e) { t.skip('sin origin/main disponible'); return; }
   const agregadas = [
     '<link rel="stylesheet" href="av/capa-audiovisual.css">',
     '<!-- Capa audiovisual v0.1 (solo presentación; desactivar con ?av=0) -->',
-    '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
+    '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/sfx.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
   ];
   // Normaliza CRLF/LF: en Windows git puede convertir los saltos de línea del clon
   const lf = (t) => t.replace(/\r\n/g, '\n');

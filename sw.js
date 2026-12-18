@@ -1,7 +1,7 @@
 // Service worker mínimo — solo existe para que el juego cumpla los
 // requisitos de instalación como PWA (manifest + service worker) y pueda
 // abrirse una vez sin conexión. No sabe nada de la lógica del juego.
-const CACHE_NAME = 'dal-shell-v3';
+const CACHE_NAME = 'dal-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './av/capa-audiovisual.css',
   './av/arte.js',
   './av/musica.js',
+  './av/sfx.js',
   './av/capa-audiovisual.js',
   './av/img/cartas/dragon.webp',
   './av/img/cartas/fenix.webp',
@@ -19,6 +20,16 @@ const APP_SHELL = [
   './av/img/cartas/golem.webp',
   './av/img/cartas/bestia.webp',
   './av/img/cartas/kraken.webp',
+  './av/img/cartas/c9.webp',
+  './av/img/cartas/c12.webp',
+  './av/img/cartas/c15.webp',
+  './av/img/cartas/c67.webp',
+  './av/img/cartas/c69.webp',
+  './av/img/cartas/c78.webp',
+  './av/img/cartas/c80.webp',
+  './av/img/cartas/c96.webp',
+  './av/img/cartas/c157.webp',
+  './av/img/cartas/c166.webp',
   './av/img/terrenos/prairie.webp',
   './av/img/terrenos/forest.webp',
   './av/img/terrenos/mountain.webp',
