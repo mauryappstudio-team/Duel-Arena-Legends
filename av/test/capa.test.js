@@ -18,6 +18,7 @@ test('el catálogo actual se lee completo (200 cartas)', () => {
 
 test('cada carta tiene ilustración SVG propia, válida y sin recursos externos', () => {
   for (const c of CARDS) {
+    if (ARTE.realSrc(c)) continue; // cubiertas por la prueba de ilustraciones realistas
     const svg = ARTE.cardArt(c);
     assert.match(svg, /^<svg[\s\S]*<\/svg>$/, `carta ${c.id}`);
     assert.doesNotMatch(svg, /https?:\/\/(?!www\.w3\.org)/, `recurso externo en ${c.id}`);
@@ -25,6 +26,25 @@ test('cada carta tiene ilustración SVG propia, válida y sin recursos externos'
     assert.strictEqual(svg, ARTE.cardArt(c), 'determinista');
     if (c.type === 'monster') assert.match(ARTE.figure(c), /<svg/);
   }
+});
+
+test('ilustraciones realistas v0.2: archivo local existente, ficha y texto escapado', () => {
+  const ids = Object.keys(ARTE.REAL).map(Number);
+  assert.strictEqual(ids.length, 6);
+  for (const id of ids) {
+    const c = CARDS.find((x) => x.id === id);
+    assert.ok(c, `carta ${id} existe en el catálogo`);
+    assert.strictEqual(c.type, 'monster');
+    const src = ARTE.realSrc(c);
+    assert.match(src, /^av\/img\/cartas\/[a-z]+\.webp$/);
+    assert.ok(fs.statSync(path.join(raiz, src)).size > 10000, `${src} existe`);
+    assert.match(ARTE.cardArt(c), new RegExp(`^<img class="av-art av-art-real[^>]*src="${src}"`));
+    assert.match(ARTE.figure(c), /^<div class="av-token/);
+  }
+  for (const t of ['prairie', 'forest', 'mountain', 'ocean', 'dark', 'volcano', 'earth', 'ice']) {
+    assert.ok(fs.statSync(path.join(raiz, 'av', 'img', 'terrenos', t + '.webp')).size > 5000, t);
+  }
+  assert.doesNotMatch(ARTE.cardArt({ id: 1, name: '<x>"', rarity: 'legendary', type: 'monster' }), /<x>/);
 });
 
 test('todos los tipos de monstruo del catálogo tienen silueta propia', () => {
@@ -59,6 +79,8 @@ test('index.html: el script del juego es idéntico a main (solo se agregan 5 lí
     '<!-- Capa audiovisual v0.1 (solo presentación; desactivar con ?av=0) -->',
     '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
   ];
-  const limpio = html.split('\n').filter((l) => !agregadas.includes(l)).join('\n');
-  assert.strictEqual(limpio, base);
+  // Normaliza CRLF/LF: en Windows git puede convertir los saltos de línea del clon
+  const lf = (t) => t.replace(/\r\n/g, '\n');
+  const limpio = lf(html).split('\n').filter((l) => !agregadas.includes(l)).join('\n');
+  assert.strictEqual(limpio, lf(base));
 });

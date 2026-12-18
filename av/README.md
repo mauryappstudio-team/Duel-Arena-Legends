@@ -76,3 +76,26 @@ Las capturas están en `docs/capturas/`.
 
 - La mano puede llegar a 7 cartas aunque la etiqueta indique «/5», por ejemplo «TU MANO (7/5)» tras varios turnos.
 - En la tabla `HABITAT` falta `ice`, y ningún monstruo tiene hábitat de hielo. Esto ya se había informado en la orden 005.
+
+## v0.2 — Muestra realista (2026-12-18, rama `claude/audiovisual-realista-local`)
+
+Primera muestra con ilustraciones realistas de fantasía, generadas con Gemini (Nano Banana) desde la cuenta Google AI Pro de Mauricio, sin gastos adicionales. **Las reglas, las estadísticas y el catálogo no cambian.** La imagen reemplaza solo la ilustración, y el nombre, el ATK/DEF, el nivel, la rareza y el efecto siguen saliendo del motor.
+
+| Recurso | Archivos | Formato |
+|---|---|---|
+| 6 cartas: Dragón Ancestral (1), Fénix Eterno (2), Rey Lich (3), Golem Titán (4), Bestia Salvaje (8) y Kraken Primordial (63) | `av/img/cartas/*.webp` | 600×800, entre 67 y 94 KB |
+| 8 terrenos: pradera, bosque, montaña, océano, oscuridad, volcán, tierra y hielo | `av/img/terrenos/*.webp` | 384×384, entre 19 y 52 KB |
+
+- **Cartas:** `arte.js` usa la ilustración realista si la carta está en `REAL`. Las otras 194 conservan el SVG procedural.
+- **Tablero:** cada monstruo se muestra como una ficha-retrato con marco según su rareza y una franja azul o roja según el bando. La cúpula de defensa, la estrella de afinidad y las etiquetas ATK/DEF siguen igual.
+- **Terrenos:** son texturas pintadas con viñeta, y se mantienen el sello de código y las animaciones de océano, volcán y hielo. El marco del tablero es de piedra con filo dorado.
+- **Errores de v0.1 corregidos:**
+  - La animación de ataque nunca se ejecutaba: `combatFx` recibía los argumentos por separado y lanzaba «args is not iterable».
+  - El panel de carta quedaba vacío al tocar una carta de la mano: faltaba envolver `showCipCard`.
+  - El tablero se cortaba al abrir el panel: ahora un `ResizeObserver` lo reajusta.
+- **Licencias:** Google no reclama la propiedad de los resultados de Gemini, y las imágenes llevan SynthID, una marca de agua invisible. Para Flow, Stitch y Lyria el uso comercial todavía no está verificado.
+- **Verificación:**
+  - 7 de 7 pruebas pasan.
+  - En Chromium a 472×620, 1280×800 y 375×812 (móvil): el tablero entra completo, sin desplazamiento horizontal y con 0 errores de la capa.
+  - Partida automática hasta la victoria de la IA: 0 errores y animaciones de ataque visibles.
+  - Con `?av=0` el juego original queda intacto.

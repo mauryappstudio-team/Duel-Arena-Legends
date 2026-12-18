@@ -231,8 +231,19 @@
   }
 
   /** SVG de ilustración completa (con escena), para cartas de mano, sobres y álbum. */
+  // ── Ilustraciones realistas (muestra v0.2, generadas con Gemini/Nano Banana) ──
+  // Solo reemplazan la imagen: nombre, ATK/DEF, nivel, rareza y efecto siguen
+  // saliendo del catálogo del motor. Cartas sin ilustración usan el SVG.
+  const REAL = { 1: 'dragon', 2: 'fenix', 3: 'lich', 4: 'golem', 8: 'bestia', 63: 'kraken' };
+  const REAL_DIR = 'av/img/cartas/';
+  function realSrc(card) { return card && REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null; }
+
   function cardArt(card, opts = {}) {
     if (!card) return '';
+    const src = realSrc(card);
+    if (src) {
+      return `<img class="av-art av-art-real rar-${esc(card.rarity || 'common')}" src="${src}" alt="${esc(card.name)}" decoding="async" draggable="false">`;
+    }
     const k = 'av' + (card.id || 0) + (opts.tag || '');
     const p = PAL[card.bg] || PAL_DEF;
     const v = variations(card.id);
@@ -262,6 +273,11 @@
   /** SVG de la figura sola (sin escena), para la pieza del tablero. */
   function figure(card, opts = {}) {
     if (!card) return '';
+    const src = realSrc(card);
+    if (src) {
+      // Ficha-retrato sobre el tablero: marco según rareza, recorte en el rostro
+      return `<div class="av-token rar-${esc(card.rarity || 'common')}"><img src="${src}" alt="" decoding="async" draggable="false"></div>`;
+    }
     const k = 'fg' + (card.id || 0) + (opts.tag || '');
     const p = PAL[card.bg] || PAL_DEF;
     const v = variations(card.id);
@@ -307,7 +323,7 @@
       return v;
     };
   }
-  const API = { cardArt: memo(cardArt, 'c'), figure: memo(figure, 'f'), leader: memo(leader, 'l'), PAL, SCENE, TYPE_LABEL, _BODY_TYPES: Object.keys(BODY) };
+  const API = { cardArt: memo(cardArt, 'c'), figure: memo(figure, 'f'), leader: memo(leader, 'l'), realSrc, REAL, PAL, SCENE, TYPE_LABEL, _BODY_TYPES: Object.keys(BODY) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.DAL_ARTE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

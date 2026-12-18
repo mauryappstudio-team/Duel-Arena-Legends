@@ -124,6 +124,15 @@
     if (side > 100) { b.style.width = side + 'px'; b.style.height = side + 'px'; }
   }
   window.addEventListener('resize', () => requestAnimationFrame(fitBoard));
+  // El panel de carta aparece/desaparece y cambia el alto disponible sin
+  // evento resize: se reajusta cuando cambia el contenedor del tablero.
+  try {
+    const bw = document.getElementById('gameBoard');
+    if (bw && bw.parentElement && window.ResizeObserver) {
+      bw.style.flexShrink = '0';
+      new ResizeObserver(() => requestAnimationFrame(fitBoard)).observe(bw.parentElement);
+    }
+  } catch (e) { AV.errores.push('fitBoard:' + e.message); }
 
   // ── Tablero: terrenos + detección de invocaciones y movimientos ─────
   let lastBoard = null;
@@ -185,8 +194,8 @@
   });
 
   // ── Combate: embestida, tajo e impacto sincronizados ────────────────
-  function combatFx(args) {
-    const [fr, fc, tr, tc] = args;
+  // wrap() llama a «before» con los argumentos originales (fr, fc, tr, tc) por separado
+  function combatFx(fr, fc, tr, tc) {
     const a = center(cellRect(fr, fc)), t = center(cellRect(tr, tc));
     if (!a || !t) return;
     const ang = Math.atan2(t.y - a.y, t.x - a.x) * 180 / Math.PI;
@@ -246,6 +255,14 @@
     if (!box || !piece || piece.type === 'facedown') return;
     box.classList.add('av-cip');
     box.innerHTML = piece.type === 'avatar' ? ARTE.leader(piece.player) : ARTE.cardArt(piece.card, { tag: 'cip' });
+  });
+  // Panel al tocar una carta de la mano (antes quedaba vacío: el emoji se oculta con font-size:0)
+  wrap('showCipCard', function (res, args) {
+    const card = args[0];
+    const box = document.getElementById('cipIco');
+    if (!box || !card) return;
+    box.classList.add('av-cip');
+    box.innerHTML = ARTE.cardArt(card, { tag: 'cip' });
   });
 
   // ── Música moderna y efectos de sonido enriquecidos ─────────────────
