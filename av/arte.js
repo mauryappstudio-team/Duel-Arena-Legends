@@ -236,7 +236,9 @@
   // saliendo del catálogo del motor. Cartas sin ilustración usan el SVG.
   const REAL = { 1: 'dragon', 2: 'fenix', 3: 'lich', 4: 'golem', 8: 'bestia', 63: 'kraken',
     // v0.3: mazo Imperio Dragón (Gemini / Nano Banana), archivo c<id>.webp
-    9: 'c9', 12: 'c12', 15: 'c15', 67: 'c67', 69: 'c69', 78: 'c78', 80: 'c80', 96: 'c96', 157: 'c157', 166: 'c166' };
+    9: 'c9', 12: 'c12', 15: 'c15', 67: 'c67', 69: 'c69', 78: 'c78', 80: 'c80', 96: 'c96', 157: 'c157', 166: 'c166',
+    // v0.5: héroes de los demás mazos (Gemini / Nano Banana, 2026-12-19)
+    5: 'c5', 7: 'c7', 61: 'c61', 64: 'c64', 65: 'c65', 71: 'c71', 72: 'c72', 74: 'c74', 79: 'c79', 82: 'c82', 167: 'c167', 169: 'c169' };
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
   function realSrc(card) { return card && REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null; }

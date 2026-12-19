@@ -30,7 +30,7 @@ test('cada carta tiene ilustración SVG propia, válida y sin recursos externos'
 
 test('ilustraciones realistas v0.2: archivo local existente, ficha y texto escapado', () => {
   const ids = Object.keys(ARTE.REAL).map(Number);
-  assert.ok(ids.length >= 16, 'al menos 16 ilustraciones realistas');
+  assert.ok(ids.length >= 28, 'al menos 28 ilustraciones realistas');
   for (const id of ids) {
     const c = CARDS.find((x) => x.id === id);
     assert.ok(c, `carta ${id} existe en el catálogo`);
@@ -94,4 +94,14 @@ test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos
     assert.ok(buf.length > 100000, r + ' demasiado pequeño');
     assert.strictEqual(buf.slice(4, 8).toString('ascii'), 'ftyp', r + ' no es MP4/M4A');
   }
+});
+
+test('v0.5: la vitrina conserva las funciones del motor y marca los bocetos', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'capa-audiovisual.js'), 'utf8');
+  for (const f of ["wrap('renderAlbum'", "wrap('renderDeckSelect'", "wrap('showCardDetail'", 'window.cardHtml._avOrig']) {
+    assert.ok(src.includes(f), 'falta ' + f);
+  }
+  assert.ok(src.includes('av-c-boceto'), 'las cartas sin ilustración realista deben marcarse como boceto');
+  assert.ok(!/CARD_COPIES\s*\[[^\]]+\]\s*=/.test(src), 'la capa no debe modificar la colección');
+  assert.ok(!/saveGame\s*\(/.test(src), 'la capa no debe guardar partida');
 });

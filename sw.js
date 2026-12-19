@@ -1,7 +1,7 @@
 // Service worker mínimo — solo existe para que el juego cumpla los
 // requisitos de instalación como PWA (manifest + service worker) y pueda
 // abrirse una vez sin conexión. No sabe nada de la lógica del juego.
-const CACHE_NAME = 'dal-shell-v5';
+const CACHE_NAME = 'dal-shell-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,6 +30,18 @@ const APP_SHELL = [
   './av/img/cartas/c96.webp',
   './av/img/cartas/c157.webp',
   './av/img/cartas/c166.webp',
+  './av/img/cartas/c5.webp',
+  './av/img/cartas/c7.webp',
+  './av/img/cartas/c61.webp',
+  './av/img/cartas/c64.webp',
+  './av/img/cartas/c65.webp',
+  './av/img/cartas/c71.webp',
+  './av/img/cartas/c72.webp',
+  './av/img/cartas/c74.webp',
+  './av/img/cartas/c79.webp',
+  './av/img/cartas/c82.webp',
+  './av/img/cartas/c167.webp',
+  './av/img/cartas/c169.webp',
   './av/img/cartas/min/dragon.webp',
   './av/img/cartas/min/fenix.webp',
   './av/img/cartas/min/lich.webp',
@@ -46,6 +58,18 @@ const APP_SHELL = [
   './av/img/cartas/min/c96.webp',
   './av/img/cartas/min/c157.webp',
   './av/img/cartas/min/c166.webp',
+  './av/img/cartas/min/c5.webp',
+  './av/img/cartas/min/c7.webp',
+  './av/img/cartas/min/c61.webp',
+  './av/img/cartas/min/c64.webp',
+  './av/img/cartas/min/c65.webp',
+  './av/img/cartas/min/c71.webp',
+  './av/img/cartas/min/c72.webp',
+  './av/img/cartas/min/c74.webp',
+  './av/img/cartas/min/c79.webp',
+  './av/img/cartas/min/c82.webp',
+  './av/img/cartas/min/c167.webp',
+  './av/img/cartas/min/c169.webp',
   './av/img/terrenos/prairie.webp',
   './av/img/terrenos/forest.webp',
   './av/img/terrenos/mountain.webp',

@@ -105,3 +105,12 @@ Primera muestra con ilustraciones realistas de fantasía, generadas con Gemini (
 - **Efectos sonoros nuevos** `av/sfx.js` — creado por **Antigravity** (PR #8): ataque, defensa, invocación, destrucción, magia, trampa, curación, daño al líder, sobre, victoria y derrota, sintetizados con Web Audio. La capa los usa para combate y sobres; clics de menú siguen con el sonido original. Si `av/sfx.js` falta o falla, vuelve al sonido original.
 - **Correcciones de la revisión independiente de Antigravity** (comentario en PR #7): resaltados de selección/movimiento/ataque visibles de nuevo; anillo dorado de sobres por encima del overlay; IDs SVG únicos por casilla; color épico coherente (naranja); sin `:has()`; nombre de carta escapado en sobres; observador de sobres que siempre se desconecta; `showCip` nunca revela cartas ocultas del rival; `#avFx` con `aria-hidden`.
 - Reglas, estadísticas y mecánicas sin cambios (`index.html` solo suma la línea de carga de `av/sfx.js`; la prueba lo verifica contra `main`).
+
+## v0.5 (2026-12-19) — orden 20261219-renovacion-integral-claude-code
+
+- **12 ilustraciones realistas nuevas** (Gemini / Nano Banana): cartas insignia de los mazos que no tenían arte (IDs 5, 7, 61, 64, 65, 71, 72, 74, 79, 82, 167, 169). Total: **28 de 200**. Inventario por ID y procedencia en [`INVENTARIO-ARTE.md`](INVENTARIO-ARTE.md) (`node scripts/inventario_arte.js`).
+- **Vitrina de cartas** (`AV.carta`): álbum, constructor de mazo y detalle muestran cartas de tamaño razonable con ilustración, nombre, nivel, ATK/DEF, rareza, afinidad y efecto. Las cartas sin arte definitivo se marcan «Boceto»; no se declara arte que no existe.
+- **Catálogo de prueba**: botón «Ver catálogo (prueba)» en el álbum o `?catalogo=1`. Muestra las 200 cartas sin modificar la colección ni el guardado, sin monetización.
+- **Selección de mazos ilustrada**: retrato de la carta insignia, monstruos/magias/trampas, ATK promedio y máximo, y cuántas cartas tienen ilustración realista.
+- Capturas reales PC y móvil en `docs/capturas/v0.5/`.
+- Sin cambios en `index.html`, motor, reglas, estadísticas ni catálogo.

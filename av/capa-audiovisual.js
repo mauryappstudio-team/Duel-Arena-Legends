@@ -19,7 +19,7 @@
 
   const ARTE = window.DAL_ARTE;
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-  const AV = (window.DAL_AV = { version: '0.3.0', errores: [] });
+  const AV = (window.DAL_AV = { version: '0.5.0', errores: [] });
   document.documentElement.classList.add('av-on');
   const rmQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function prefersReducedMotion() { return Boolean(rmQuery && rmQuery.matches); }
@@ -501,6 +501,148 @@
       wrapH.appendChild(h);
     }
   })();
+
+  // ── v0.5 · Vitrina de cartas: álbum, constructor, detalle y selección de mazos ──
+  // Solo presentación. Lee CARDS/DECKS/CARD_COPIES del motor y conserva los onclick
+  // originales; no cambia colecciones, mazos, estadísticas ni reglas.
+  const RAR_TXT = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' };
+  const TIPO_TXT = { monster: 'Monstruo', spell: 'Magia', trap: 'Trampa' };
+  const tieneArte = (card) => !!(card && ARTE.REAL && ARTE.REAL[card.id]);
+  // Catálogo de prueba: muestra las 200 cartas completas sin tocar la colección guardada.
+  const qs = (() => { try { return new URLSearchParams(location.search); } catch (e) { return { get: () => null }; } })();
+  AV.catalogo = qs.get('catalogo') === '1' || (() => { try { return sessionStorage.getItem('dalCatalogo') === '1'; } catch (e) { return false; } })();
+
+  function avCarta(card, o = {}) {
+    if (!card) return '';
+    const r = card.rarity || 'common';
+    const mon = card.type === 'monster';
+    const aff = mon && card.habitat && AFF[card.habitat] ? AFF[card.habitat].name : '';
+    const lv = mon && card.lv ? `<span class="av-c-lv" title="Nivel ${card.lv}">Nv ${card.lv}</span>` : '';
+    const stats = mon
+      ? `<span class="av-c-atk" title="Ataque">ATK ${card.atk}</span><span class="av-c-def" title="Defensa">DEF ${card.def}</span>`
+      : `<span class="av-c-tipo">${TIPO_TXT[card.type] || ''}</span>`;
+    const cls = ['av-carta', 'rar-' + r, 'tipo-' + card.type];
+    if (o.bloq) cls.push('av-c-bloq');
+    if (o.dim) cls.push('av-c-dim');
+    if (!tieneArte(card)) cls.push('av-c-prov');
+    const arte = ARTE.cardArt(card, { tag: o.tag || 'v' });
+    return `<div class="${cls.join(' ')}" ${o.onclick ? `onclick="${o.onclick}" role="button" tabindex="0"` : ''} aria-label="${escHtml(card.name)}, ${RAR_TXT[r] || ''}${mon ? `, ATK ${card.atk}, DEF ${card.def}` : ''}">
+      <div class="av-c-arte">${arte}${o.bloq ? '<div class="av-c-candado" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z"/></svg></div>' : ''}</div>
+      <div class="av-c-cab"><span class="av-c-nom">${escHtml(card.name)}</span>${lv}</div>
+      ${o.cnt ? `<span class="av-c-cnt">×${o.cnt}</span>` : ''}
+      ${!tieneArte(card) && !o.bloq ? '<span class="av-c-boceto" title="Ilustración definitiva en producción">Boceto</span>' : ''}
+      <div class="av-c-pie">
+        <div class="av-c-stats">${stats}</div>
+        <div class="av-c-meta"><span class="av-c-rar">${RAR_TXT[r] || ''}</span>${aff ? `<span class="av-c-aff" title="Afinidad">${escHtml(aff)}</span>` : ''}</div>
+        ${o.efecto && card.effect ? `<div class="av-c-ef">${escHtml(card.effect)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+  AV.carta = avCarta;
+
+  // Álbum
+  wrap('renderAlbum', function () {
+    const grid = document.getElementById('albumGrid');
+    if (!grid || typeof CARDS === 'undefined') return;
+    const scr = document.getElementById('scr-album');
+    const hdr = scr && scr.querySelector('.ds-hdr');
+    if (hdr && !hdr.querySelector('.av-cat-btn')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'av-cat-btn';
+      b.onclick = () => { AV.catalogo = !AV.catalogo; try { sessionStorage.setItem('dalCatalogo', AV.catalogo ? '1' : '0'); } catch (e) { /* noop */ } renderAlbum(); };
+      hdr.appendChild(b);
+    }
+    const btn = hdr && hdr.querySelector('.av-cat-btn');
+    if (btn) { btn.textContent = AV.catalogo ? 'Catálogo completo · prueba' : 'Ver catálogo (prueba)'; btn.setAttribute('aria-pressed', AV.catalogo ? 'true' : 'false'); }
+    const own = (id) => (typeof copiesOwned === 'function' ? copiesOwned(id) : 0);
+    let cards = CARDS;
+    const f = typeof ALBUM_FILTER !== 'undefined' ? ALBUM_FILTER : 'all';
+    if (f === 'monster' || f === 'spell' || f === 'trap') cards = cards.filter((c) => c.type === f);
+    else if (f === 'unlocked') cards = cards.filter((c) => own(c.id) > 0);
+    const ro = { legendary: 0, epic: 1, rare: 2, common: 3 };
+    cards = [...cards].sort((a, b) => (own(b.id) > 0) - (own(a.id) > 0) || ro[a.rarity] - ro[b.rarity] || a.id - b.id);
+    grid.classList.add('av-vitrina');
+    grid.innerHTML = cards.map((c) => {
+      const n = own(c.id);
+      const ver = n > 0 || AV.catalogo;
+      return avCarta(c, { tag: 'al', cnt: n > 1 ? n : 0, bloq: !ver, dim: ver && n === 0, onclick: ver ? `showCardDetail(${c.id})` : '' });
+    }).join('');
+  });
+
+  // Constructor de mazo: misma función cardHtml(card, count, onclick, badge, dimmed)
+  if (typeof window.cardHtml === 'function') {
+    const origCard = window.cardHtml;
+    window.cardHtml = function (card, count, onclick, extraBadge, dimmed) {
+      try { return avCarta(card, { tag: 'db', cnt: count, onclick, dim: !!dimmed }) + (extraBadge || ''); }
+      catch (e) { AV.errores.push('cardHtml:' + e.message); return origCard.apply(this, arguments); }
+    };
+    window.cardHtml._avOrig = origCard;
+  }
+  wrap('renderDbGrid', function () {
+    document.querySelectorAll('#dbGrid, .db-grid').forEach((g) => g.classList.add('av-vitrina', 'av-vitrina-db'));
+  });
+
+  // Detalle de carta: ilustración grande en lugar del emoji
+  wrap('showCardDetail', function (res, args) {
+    const card = CARDS.find((c) => c.id === args[0]);
+    const ovs = document.body.querySelectorAll(':scope > div');
+    const ov = ovs[ovs.length - 1];
+    if (!card || !ov) return;
+    const box = ov.firstElementChild;
+    const ico = box && box.firstElementChild;
+    if (!ico) return;
+    ov.classList.add('av-detalle');
+    ico.outerHTML = `<div class="av-det-carta">${avCarta(card, { tag: 'det', efecto: false })}</div>` +
+      (card.type === 'monster' && card.habitat && AFF[card.habitat] ? `<div class="av-det-aff">Afinidad: ${escHtml(AFF[card.habitat].name)} · bonificación para ${escHtml(AFF[card.habitat].bonus)}</div>` : '') +
+      (tieneArte(card) ? '' : '<div class="av-det-prov">Ilustración definitiva en producción</div>');
+  });
+
+  // Selección de mazos: estandarte con la ilustración del mazo y estadísticas legibles
+  function heroeDeMazo(deck) {
+    const ro = { legendary: 0, epic: 1, rare: 2, common: 3 };
+    const cs = [...new Set(deck.cardIds)].map((id) => CARDS.find((c) => c.id === id)).filter(Boolean);
+    const mons = cs.filter((c) => c.type === 'monster');
+    const con = mons.filter(tieneArte).sort((a, b) => ro[a.rarity] - ro[b.rarity] || b.atk - a.atk);
+    return { cs, mons, heroe: con[0] || mons.sort((a, b) => ro[a.rarity] - ro[b.rarity] || b.atk - a.atk)[0] };
+  }
+  wrap('renderDeckSelect', function () {
+    const list = document.getElementById('deckList');
+    if (!list || typeof DECKS === 'undefined') return;
+    list.classList.add('av-mazos');
+    [...list.children].forEach((tile) => {
+      const oc = tile.getAttribute('onclick') || '';
+      const m = oc.match(/startBattle\('([a-z_]+)'\)/) || oc.match(/showLockedDeckMsg\('([^']+)'\)/);
+      const deck = m && (DECKS.find((d) => d.id === m[1]) || DECKS.find((d) => d.name === m[1]));
+      if (!deck) return;
+      const { cs, mons, heroe } = heroeDeMazo(deck);
+      const sp = cs.filter((c) => c.type === 'spell').length, tr = cs.filter((c) => c.type === 'trap').length;
+      const atkP = mons.length ? Math.round(mons.reduce((s, c) => s + c.atk, 0) / mons.length) : 0;
+      const atkM = mons.reduce((s, c) => Math.max(s, c.atk), 0);
+      const ilus = cs.filter(tieneArte).length;
+      const bloq = oc.includes('showLockedDeckMsg');
+      tile.classList.add('av-mazo');
+      if (bloq) tile.classList.add('av-mazo-bloq');
+      tile.style.setProperty('--av-mazo-col', deck.border || '#d4af37');
+      if (deck.color) tile.style.setProperty('--av-mazo-bg', deck.color);
+      const icoBox = tile.firstElementChild;
+      if (icoBox && heroe) {
+        icoBox.className = 'av-mazo-retrato';
+        icoBox.removeAttribute('style');
+        icoBox.innerHTML = ARTE.cardArt(heroe, { tag: 'mz' });
+      }
+      const info = icoBox && icoBox.nextElementSibling;
+      if (info && !info.querySelector('.av-mazo-stats')) {
+        const st = document.createElement('div');
+        st.className = 'av-mazo-stats';
+        st.innerHTML = `<span><b>${mons.length}</b> monstruos</span><span><b>${sp}</b> magias</span><span><b>${tr}</b> trampas</span>` +
+          `<span>ATK prom. <b>${atkP}</b></span><span>ATK máx. <b>${atkM}</b></span>` +
+          (heroe ? `<span class="av-mazo-heroe">Carta insignia: <b>${escHtml(heroe.name)}</b></span>` : '') +
+          `<span class="av-mazo-ilus">${ilus}/${cs.length} con ilustración realista</span>`;
+        info.appendChild(st);
+        info.querySelectorAll('span').forEach((s) => { if (/^[⚔✨🪤\d\s·\/]+$/u.test(s.textContent.trim())) s.classList.add('av-oculto'); });
+      }
+    });
+  });
 
   // Si la pantalla de título ya pidió música antes de cargar la capa, se reemplaza
   try { if (musicPlaying) { const onBattle = document.getElementById('scr-battle'); startTrack(onBattle && onBattle.classList.contains('active') ? 'battle' : 'menu'); } } catch (e) { /* noop */ }
