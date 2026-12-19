@@ -21,7 +21,8 @@
   const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const AV = (window.DAL_AV = { version: '0.3.0', errores: [] });
   document.documentElement.classList.add('av-on');
-  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rmQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function prefersReducedMotion() { return Boolean(rmQuery && rmQuery.matches); }
 
   // Envuelve una función global sin romper el juego si la capa falla
   function wrap(name, after, before) {
@@ -46,6 +47,7 @@
   function cellRect(r, c) { try { return getCellRect(r, c); } catch (e) { return null; } }
   function center(rc) { return rc ? { x: rc.left + rc.width / 2, y: rc.top + rc.height / 2, w: rc.width } : null; }
   function spawn(cls, x, y, size, ms, extra) {
+    if (prefersReducedMotion()) return null;
     const el = document.createElement('div');
     el.className = 'avfx ' + cls;
     el.style.left = x + 'px'; el.style.top = y + 'px';
@@ -56,7 +58,7 @@
     return el;
   }
   function particles(x, y, color, n, spread) {
-    if (reduceMotion) return;
+    if (prefersReducedMotion()) return;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, d = spread * (0.4 + Math.random() * 0.6);
       spawn('avfx-p', x, y, 3 + Math.random() * 4, 800, { background: color, '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d + 'px' });
@@ -64,7 +66,7 @@
   }
   function shakeBoard(cls) {
     const b = document.getElementById('gameBoard');
-    if (!b || reduceMotion) return;
+    if (!b || prefersReducedMotion()) return;
     b.classList.remove('av-shake', 'av-shake-big'); void b.offsetWidth; b.classList.add(cls || 'av-shake');
     setTimeout(() => b.classList.remove('av-shake', 'av-shake-big'), 500);
   }
@@ -157,7 +159,11 @@
         cell.classList.add('av-cell', 'av-t-' + tid);
         const deco = document.createElement('div');
         deco.className = 'av-ter';
-        deco.innerHTML = `<span class="av-seal">${SEAL[tid] || ''}</span>`;
+        deco.setAttribute('aria-hidden', 'true');
+        const seal = document.createElement('span');
+        seal.className = 'av-seal';
+        seal.textContent = SEAL[tid] || '';
+        deco.appendChild(seal);
         cell.prepend(deco);
         const piece = data.piece;
         if (!piece) continue;
@@ -176,7 +182,7 @@
               particles(ce.x, ce.y, piece.player === 'p1' ? '#7fc4ff' : '#ff7a7a', 10, ce.w);
             }
           }
-        } else if (was !== key && !reduceMotion) {
+        } else if (was !== key && !prefersReducedMotion()) {
           const [pr, pc] = was.split(',').map(Number);
           const from = b.children[pr * 7 + pc];
           if (from) {
@@ -226,8 +232,9 @@
     shakeBoard('av-shake-big');
   });
 
-  // Daño al líder: destello rojo en pantalla
+  // Daño al líder: destello rojo en pantalla (se omite con prefers-reduced-motion)
   wrap('spawnDmgFx', function (res, args) {
+    if (prefersReducedMotion()) return;
     const target = args[3];
     const v = document.createElement('div');
     v.className = 'avfx-vignette ' + (target === 'p1' ? 'hurt' : 'hit');
@@ -391,7 +398,7 @@
       const slog = document.createElement('div'); slog.className = 'av-slogan'; slog.textContent = 'El mundo es tu tablero';
       ov.appendChild(slog);
     }
-    if (w === 'p1' && !reduceMotion) {
+    if (w === 'p1' && !prefersReducedMotion()) {
       setTimeout(() => {
         for (let i = 0; i < 60; i++) {
           spawn('avfx-confetti', Math.random() * innerWidth, -10, 6 + Math.random() * 6, 2600,
@@ -407,10 +414,22 @@
     const icon = document.getElementById('bpPackIcon');
     if (!icon) return;
     const ov = icon.parentElement;
-    ov.classList.add('av-pack-ov');
+    if (ov) ov.classList.add('av-pack-ov');
     const col = { legendary: '#ffd700', premium: '#ff9900', elite: '#4488ff', common: '#9aa3b5' }[reward && reward.packType] || '#9aa3b5';
-    icon.innerHTML = `<div class="av-pack" style="--pc:${col}"><div class="av-pack-top"></div><div class="av-pack-body"><div class="av-pack-emb">DAL</div><div class="av-pack-tag">El mundo es tu tablero</div></div><div class="av-pack-shine"></div></div>`;
+    icon.innerHTML = `<div class="av-pack" aria-hidden="true" style="--pc:${col}"><div class="av-pack-top"></div><div class="av-pack-body"><div class="av-pack-emb">DAL</div><div class="av-pack-tag">El mundo es tu tablero</div></div><div class="av-pack-shine"></div></div>`;
     icon.style.fontSize = '0';
+    icon.setAttribute('role', 'button');
+    icon.setAttribute('tabindex', '0');
+    icon.setAttribute('aria-label', 'Abrir sobre' + (reward && reward.label ? ': ' + reward.label : ''));
+    if (!icon.dataset.avKey) {
+      icon.dataset.avKey = '1';
+      icon.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+          ev.preventDefault();
+          if (typeof window.revealBPCards === 'function') window.revealBPCards();
+        }
+      });
+    }
     const origReveal = window.revealBPCards;
     window.revealBPCards = function () {
       if (icon.dataset.avOpen) return;
@@ -441,7 +460,7 @@
         });
         mo.observe(grid, { childList: true });
         setTimeout(() => mo.disconnect(), 15000); // por si el sobre se cierra antes de revelar todo
-      }, reduceMotion ? 0 : 650);
+      }, prefersReducedMotion() ? 0 : 650);
     };
   });
 
