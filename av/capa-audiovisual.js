@@ -315,7 +315,7 @@
     return true;
   }
   // Si el navegador bloqueó el autoplay, se reanuda con el siguiente toque del jugador
-  document.addEventListener('pointerdown', () => {
+  if (typeof document.addEventListener === 'function') document.addEventListener('pointerdown', () => {
     try { if (pista && pista.paused && !MUTED && (pista.loop || pista.currentTime === 0)) pista.play().catch(() => {}); } catch (e) { /* noop */ }
   }, true);
   // Silencio: <audio> no obedece a musicGain (y iOS ignora volume), así que se pausa/reanuda
