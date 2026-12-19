@@ -192,7 +192,10 @@
     // Intensidad musical según la tensión del duelo
     try {
       const minLp = Math.min(G.p1LP, G.p2LP);
-      MUS && MUS.setIntensity(minLp <= 1200 ? 2 : (minLp <= 2600 || (G.turnNum || 0) >= 8) ? 1 : 0);
+      const nivel = minLp <= 1200 ? 2 : (minLp <= 2600 || (G.turnNum || 0) >= 8) ? 1 : 0;
+      MUS && MUS.setIntensity(nivel);
+      // Con pistas grabadas: al entrar en tensión crítica pasa a la variante oscura del combate
+      if (nivel === 2 && pistaNombre === 'battle' && !MUTED && !G.gameOver) tocarPista('battle2', true);
     } catch (e) { /* sin música */ }
   });
 
@@ -280,9 +283,43 @@
   }
   AV.musica = () => MUS;
 
+  // ── v0.3: pistas orquestales originales (Lyria / Google Flow Music) ──
+  // Se reproducen con <audio>; si un archivo falla, vuelve el secuenciador de av/musica.js.
+  // ?pistas=0 desactiva las pistas grabadas.
+  const PISTAS = { menu: 'av/musica/menu.m4a', battle: 'av/musica/combate_a.m4a', battle2: 'av/musica/combate_b.m4a',
+    victory: 'av/musica/victoria.m4a', defeat: 'av/musica/derrota.m4a' };
+  const PISTA_VOL = 0.5;
+  const usarPistas = !/[?&]pistas=0\b/.test(location.search) && typeof Audio !== 'undefined';
+  let pista = null, pistaNombre = null;
+  AV.pista = () => pistaNombre;
+  function pararPista() { if (pista) { try { pista.pause(); } catch (e) { /* noop */ } } pista = null; pistaNombre = null; }
+  function tocarPista(name, loop, onFail) {
+    if (!usarPistas || !PISTAS[name]) return false;
+    pararPista();
+    const a = new Audio(PISTAS[name]);
+    a.loop = !!loop; a.volume = PISTA_VOL; a.preload = 'auto';
+    pista = a; pistaNombre = name;
+    const fail = () => { if (pista !== a) return; pista = null; pistaNombre = null; AV.errores.push('pista:' + name); if (onFail) onFail(); };
+    a.addEventListener('error', fail, { once: true });
+    try {
+      const p = a.play();
+      if (p && p.catch) p.catch(err => { if (!err || err.name !== 'NotAllowedError') fail(); });
+    } catch (e) { fail(); }
+    return true;
+  }
+  // Si el navegador bloqueó el autoplay, se reanuda con el siguiente toque del jugador
+  document.addEventListener('pointerdown', () => {
+    try { if (pista && pista.paused && !MUTED && (pista.loop || pista.currentTime === 0)) pista.play().catch(() => {}); } catch (e) { /* noop */ }
+  }, true);
+  // Silencio: <audio> no obedece a musicGain (y iOS ignora volume), así que se pausa/reanuda
+  wrap('toggleMute', function () {
+    try { if (!pista) return; if (MUTED) pista.pause(); else if (pista.loop) pista.play().catch(() => {}); } catch (e) { /* noop */ }
+  });
+
   const origStop = window.stopMusic;
   window.stopMusic = function () {
     try { origStop && origStop(); } catch (e) { /* noop */ }
+    pararPista();
     if (MUS) MUS.stop();
     try { musicPlaying = false; } catch (e) { /* noop */ }
   };
@@ -290,6 +327,8 @@
     try { initAudio(); } catch (e) { return; }
     if (MUTED) return;
     window.stopMusic();
+    const secuenciador = () => { if (!ensureMus()) return; MUS.setIntensity(0); MUS.play(name); };
+    if (tocarPista(name, true, secuenciador)) { try { musicPlaying = true; } catch (e) { /* noop */ } return; }
     if (!ensureMus()) return;
     MUS.setIntensity(0);
     MUS.play(name);
@@ -304,7 +343,12 @@
     if (type === 'win' || type === 'lose') {
       if (!window.AudioCtx && typeof AudioCtx === 'undefined') return;
       try { if (!AudioCtx || MUTED) return; } catch (e) { return; }
-      if (ensureMus()) { MUS.stop(); MUS.sting(type === 'win' ? 'victory' : 'defeat', sfxGain); return; }
+      const sting = () => { if (ensureMus()) { MUS.stop(); MUS.sting(type === 'win' ? 'victory' : 'defeat', sfxGain); } };
+      // Fin de partida (una vez por duelo): pista orquestal completa; otros logros: fanfarria corta
+      let finDuelo = false;
+      try { finDuelo = !!(G && G.gameOver && AV._finDe !== G); if (finDuelo) AV._finDe = G; } catch (e) { finDuelo = false; }
+      if (finDuelo) { if (MUS) MUS.stop(); if (tocarPista(type === 'win' ? 'victory' : 'defeat', false, sting)) return; }
+      sting(); return;
     }
     // v0.3: efectos de combate sintetizados por av/sfx.js (Antigravity, PR #8) cuando está disponible
     const SFXR = window.DAL_SFX;
@@ -400,6 +444,44 @@
       }, reduceMotion ? 0 : 650);
     };
   });
+
+  // ── v0.3: menú principal según el diseño de Google Stitch ───────────
+  // Solo presentación: se conservan los mismos botones y sus onclick originales.
+  (function menuStitch() {
+    const scr = document.getElementById('scr-title');
+    if (!scr || scr.dataset.avMenu) return;
+    scr.dataset.avMenu = '1';
+    scr.classList.add('av-stitch');
+    const P = (d) => `<svg class="av-mico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+    const ICO = {
+      deckselect: P('M4 4l9 9M4 4v4m0-4h4M20 4l-9 9m9-9v4m0-4h-4M7 17l-3 3m3-3l2 2m8-2l3 3m-3-3l-2 2M9 15l-2 2m8-2l2 2'),
+      quickBattle: P('M13 2L4 14h7l-1 8 9-12h-7l1-8z'),
+      campaign: P('M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14'),
+      dailymissions: P('M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2.5 2.5L16 9'),
+      battlepass: P('M5 8l3.5 3L12 5l3.5 6L19 8l-2 10H7L5 8zm2 13h10'),
+      deckbuilder: P('M7 3h10v14H7zM4 6v14h10M10 8h4M10 11h4'),
+      album: P('M4 5a2 2 0 012-2h5v17H6a2 2 0 00-2 2V5zm16 0a2 2 0 00-2-2h-5v17h5a2 2 0 012 2V5z'),
+      arenaselect: P('M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zm0-8a3 3 0 100-6 3 3 0 000 6z'),
+      ranking: P('M4 20h16M7 20V11m5 9V5m5 15v-6'),
+      shop: P('M5 8h14l-1 12H6L5 8zm4 0V6a3 3 0 016 0v2'),
+    };
+    scr.querySelectorAll('.home-btn').forEach((b) => {
+      const oc = b.getAttribute('onclick') || '';
+      const m = oc.match(/goTo\('([a-z]+)'\)/) || oc.match(/^(quickBattle)\(/);
+      const k = m && m[1];
+      const ico = b.querySelector('.btn-ico');
+      if (k && ICO[k] && ico) { ico.innerHTML = ICO[k]; ico.classList.add('av-ico-svg'); }
+    });
+    const wrapH = scr.querySelector('.sword-cross-wrap');
+    if (wrapH && !wrapH.querySelector('.av-hero')) {
+      const h = document.createElement('div');
+      h.className = 'av-hero';
+      h.innerHTML = '<div class="av-hero-in"><img src="av/img/cartas/dragon.webp" alt="" decoding="async" draggable="false">' +
+        '<div class="av-hero-vig" aria-hidden="true"></div>' +
+        '<div class="av-hero-tags"><span class="av-hero-tag av-hero-tag-g">Tablero 7×7</span><span class="av-hero-tag">Temporada I</span></div></div>';
+      wrapH.appendChild(h);
+    }
+  })();
 
   // Si la pantalla de título ya pidió música antes de cargar la capa, se reemplaza
   try { if (musicPlaying) { const onBattle = document.getElementById('scr-battle'); startTrack(onBattle && onBattle.classList.contains('active') ? 'battle' : 'menu'); } } catch (e) { /* noop */ }

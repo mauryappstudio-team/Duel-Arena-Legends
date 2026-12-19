@@ -84,3 +84,14 @@ test('index.html: el script del juego es idéntico a main (solo se agregan 6 lí
   const limpio = lf(html).split('\n').filter((l) => !agregadas.includes(l)).join('\n');
   assert.strictEqual(limpio, lf(base));
 });
+
+test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos', () => {
+  const capa = fs.readFileSync(path.join(raiz, 'av/capa-audiovisual.js'), 'utf8');
+  const rutas = [...capa.matchAll(/'(av\/musica\/[a-z_]+\.m4a)'/g)].map((m) => m[1]);
+  assert.strictEqual(rutas.length, 5);
+  for (const r of rutas) {
+    const buf = fs.readFileSync(path.join(raiz, r));
+    assert.ok(buf.length > 100000, r + ' demasiado pequeño');
+    assert.strictEqual(buf.slice(4, 8).toString('ascii'), 'ftyp', r + ' no es MP4/M4A');
+  }
+});
