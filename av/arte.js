@@ -238,7 +238,9 @@
     // v0.3: mazo Imperio Dragón (Gemini / Nano Banana), archivo c<id>.webp
     9: 'c9', 12: 'c12', 15: 'c15', 67: 'c67', 69: 'c69', 78: 'c78', 80: 'c80', 96: 'c96', 157: 'c157', 166: 'c166' };
   const REAL_DIR = 'av/img/cartas/';
+  const REAL_MIN_DIR = 'av/img/cartas/min/';
   function realSrc(card) { return card && REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null; }
+  function realMinSrc(card) { return card && REAL[card.id] ? REAL_MIN_DIR + REAL[card.id] + '.webp' : null; }
 
   function cardArt(card, opts = {}) {
     if (!card) return '';
@@ -275,10 +277,10 @@
   /** SVG de la figura sola (sin escena), para la pieza del tablero. */
   function figure(card, opts = {}) {
     if (!card) return '';
-    const src = realSrc(card);
+    const src = realMinSrc(card);
     if (src) {
-      // Ficha-retrato sobre el tablero: marco según rareza, recorte en el rostro
-      return `<div class="av-token rar-${esc(card.rarity || 'common')}"><img src="${src}" alt="" decoding="async" draggable="false"></div>`;
+      // Ficha-retrato sobre el tablero: miniatura 192x256, marco según rareza, recorte en el rostro
+      return `<div class="av-token rar-${esc(card.rarity || 'common')}"><img src="${src}" width="192" height="256" alt="" decoding="async" draggable="false"></div>`;
     }
     const k = 'fg' + (card.id || 0) + (opts.tag || '');
     const p = PAL[card.bg] || PAL_DEF;
@@ -325,7 +327,7 @@
       return v;
     };
   }
-  const API = { cardArt: memo(cardArt, 'c'), figure: memo(figure, 'f'), leader: memo(leader, 'l'), realSrc, REAL, PAL, SCENE, TYPE_LABEL, _BODY_TYPES: Object.keys(BODY) };
+  const API = { cardArt: memo(cardArt, 'c'), figure: memo(figure, 'f'), leader: memo(leader, 'l'), realSrc, realMinSrc, REAL, PAL, SCENE, TYPE_LABEL, _BODY_TYPES: Object.keys(BODY) };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.DAL_ARTE = API;
 })(typeof window !== 'undefined' ? window : globalThis);
