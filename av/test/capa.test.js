@@ -70,14 +70,16 @@ test('el secuenciador musical programa notas sin errores', () => {
   assert.ok(notas > 300, `notas=${notas}`);
 });
 
-test('index.html: el script del juego es idéntico a main (solo se agregan 6 líneas de carga)', (t) => {
+test('index.html: el script del juego es idéntico a main (solo se agregan líneas de carga de av/)', (t) => {
   let base;
   try { base = execSync('git show origin/main:index.html', { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 24 }); }
   catch (e) { t.skip('sin origin/main disponible'); return; }
   const agregadas = [
     '<link rel="stylesheet" href="av/capa-audiovisual.css">',
+    '<link rel="stylesheet" href="av/pantallas.css">',
     '<!-- Capa audiovisual v0.1 (solo presentación; desactivar con ?av=0) -->',
     '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/sfx.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
+    '<script src="av/pantallas.js"></script>',
   ];
   // Normaliza CRLF/LF: en Windows git puede convertir los saltos de línea del clon
   const lf = (t) => t.replace(/\r\n/g, '\n');
