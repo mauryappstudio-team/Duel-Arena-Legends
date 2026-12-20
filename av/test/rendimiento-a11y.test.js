@@ -197,6 +197,19 @@ test('sw.js: todos los archivos .webp de av/img/ están en APP_SHELL y existen e
   }
 });
 
+test('sw.js: cada script y hoja de estilo local de av/ que carga index.html está en APP_SHELL (y sus imágenes de pantallas)', () => {
+  const appShell = new Set(new Function('return ' + swJs.match(/const APP_SHELL = (\[[\s\S]*?\]);/)[1])());
+  const recursos = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="(av\/[^"]+)"/g)].map((m) => './' + m[1]);
+  assert.ok(recursos.length >= 7, `se esperan al menos 7 recursos de av/ en index.html, hay ${recursos.length}`);
+  const faltantes = recursos.filter((r) => !appShell.has(r));
+  assert.deepStrictEqual(faltantes, [], `faltan en APP_SHELL de sw.js: ${faltantes.join(', ')}`);
+  const dirPant = path.join(raiz, 'av', 'pantallas-img');
+  if (fs.existsSync(dirPant)) {
+    const imgs = fs.readdirSync(dirPant).filter((f) => f.endsWith('.webp')).map((f) => './av/pantallas-img/' + f);
+    assert.deepStrictEqual(imgs.filter((p) => !appShell.has(p)), [], 'faltan imágenes de av/pantallas-img en APP_SHELL');
+  }
+});
+
 test('CSS: sellos de terreno .av-seal tienen fondo oscuro y tamaño mínimo >= 7px', () => {
   const rule = css.match(/\.av-seal\{([^}]+)\}/);
   assert.ok(rule, 'regla .av-seal debe existir');
