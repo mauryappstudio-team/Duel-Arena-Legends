@@ -241,8 +241,23 @@
     5: 'c5', 7: 'c7', 61: 'c61', 64: 'c64', 65: 'c65', 71: 'c71', 72: 'c72', 74: 'c74', 79: 'c79', 82: 'c82', 167: 'c167', 169: 'c169' };
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
-  function realSrc(card) { return card && REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null; }
-  function realMinSrc(card) { return card && REAL[card.id] ? REAL_MIN_DIR + REAL[card.id] + '.webp' : null; }
+  // Muestra de dirección artística familiar (2026-12-20), pendiente de aprobación de Mauricio.
+  // Solo se ve con ?arte=familiar en la URL; sin ese parámetro el juego usa el arte actual.
+  const FAMILIAR = { 3: 'lich', 5: 'c5', 9: 'c9', 64: 'c64' };
+  const FAMILIAR_DIR = 'docs/direccion-artistica/muestra/'; // fuera de la caché sin conexión a propósito
+  const usarFamiliar = (() => {
+    try { return typeof location !== 'undefined' && /(?:^|[?&])arte=familiar(?:&|$)/.test(location.search); } catch (e) { return false; }
+  })();
+  function realSrc(card) {
+    if (!card) return null;
+    if (usarFamiliar && FAMILIAR[card.id]) return FAMILIAR_DIR + FAMILIAR[card.id] + '.webp';
+    return REAL[card.id] ? REAL_DIR + REAL[card.id] + '.webp' : null;
+  }
+  function realMinSrc(card) {
+    if (!card) return null;
+    if (usarFamiliar && FAMILIAR[card.id]) return FAMILIAR_DIR + 'min/' + FAMILIAR[card.id] + '.webp';
+    return REAL[card.id] ? REAL_MIN_DIR + REAL[card.id] + '.webp' : null;
+  }
 
   function cardArt(card, opts = {}) {
     if (!card) return '';
