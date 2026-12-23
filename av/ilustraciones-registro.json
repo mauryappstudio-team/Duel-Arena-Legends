@@ -119,6 +119,46 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261223/carta_80.png",
    "sha256": "16dd5fad9817f5997a2c4fe2c7c650e30b0441f866c05682fafcc337f19c7067"
+  },
+  "124": {
+   "nombre": "Portal Dimensional",
+   "archivo": "c124",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_124.png",
+   "sha256": "34f67427f6f2b049e8448d82af6762d09c67286f6fb3d3b1281f9a70d631ef75"
+  },
+  "141": {
+   "nombre": "Juicio Final",
+   "archivo": "c141",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_141.png",
+   "sha256": "56e848f85dec38e147956dd16b153ecd9f3d95a0a16393e884ad9b3df16e98a3"
+  },
+  "142": {
+   "nombre": "Bucle Temporal",
+   "archivo": "c142",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_142.png",
+   "sha256": "ca6d05f4f060dc323b6c88e375ae052fc7c8c407dbf95558af9eff43c0c22637"
+  },
+  "182": {
+   "nombre": "Pacto de Sangre",
+   "archivo": "c182",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_182.png",
+   "sha256": "99caecc9973147f41f54b5048b86da4d9b7b4e52389bb7705bd8859554d6dd5f"
   }
  },
  "intentos": [
@@ -193,6 +233,30 @@
    "id": 169,
    "estado": "lista",
    "descripcion": "«Cazador de Dragones», héroe adulto con armadura ligera de cuero azul y bronce y una gran lanza, de pie junto a un dragón verde vivo con el que entrena, respeto mutuo, acantilado al sol, sin huesos."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 124,
+   "estado": "lista",
+   "descripcion": "un gran arco portal de piedra blanca tallada, suspendido en una isla flotante, cuyo interior es un remolino turquesa y rosa lleno de estrellas; cintas de luz y plumas brillantes regresan suavemente hacia él; cielo claro de amanecer, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 141,
+   "estado": "lista",
+   "descripcion": "una gigantesca campana dorada de cristal y bronce suspendida en el cielo entre nubes abiertas, que al sonar emite grandes ondas circulares de luz blanca y dorada sobre un valle verde; cielo celeste luminoso, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 142,
+   "estado": "lista",
+   "descripcion": "un gran reloj de arena de cristal con aros de bronce que giran a su alrededor, cuya arena azul brillante sube y forma un lazo infinito de luz; engranajes dorados flotantes y fondo violeta y turquesa claro, sin números ni personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 182,
+   "estado": "lista",
+   "descripcion": "dos brazaletes antiguos de oro entrelazados por una cinta de energía carmesí luminosa, con un gran rubí tallado en forma de estrella flotando en el centro que irradia luz cálida; sobre un pedestal de mármol claro con rosas rojas, al atardecer, sin personajes y sin ningún líquido."
   }
  ]
 }

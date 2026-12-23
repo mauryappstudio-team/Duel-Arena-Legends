@@ -1,6 +1,6 @@
 # Inventario de arte de cartas — Duel Arena Legends
 
-Generado con `node scripts/inventario_arte.js`. **38 de 200 cartas** tienen ilustración realista definitiva; las otras 162 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
+Generado con `node scripts/inventario_arte.js`. **42 de 200 cartas** tienen ilustración realista definitiva; las otras 158 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
 
 Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Google AI Pro de Mauricio, sin costo adicional. Originales en `recursos-originales/` (fuera de git); en el juego, WebP 600×800 en `av/img/cartas/` y miniatura 192×256 en `av/img/cartas/min/`. Las imágenes llevan la marca SynthID de Google. No se usan para entrenar modelos ni se presentan como hechas a mano.
 
@@ -129,7 +129,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 121 | Apocalipsis | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c121.webp` |
 | 122 | Libro de la Vida | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c122.webp` |
 | 123 | Intercambio Divino | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c123.webp` |
-| 124 | Portal Dimensional | Magia | Legendaria | Boceto | SVG v0.1 (provisional) | — |
+| 124 | Portal Dimensional | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c124.webp` |
 | 125 | Tormenta de Arena | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 126 | Robo de Poder | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 127 | Invocación Masiva | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
@@ -146,8 +146,8 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 138 | Señal de Alerta | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 139 | Impulso | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 140 | Parálisis Leve | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
-| 141 | Juicio Final | Trampa | Legendaria | Boceto | SVG v0.1 (provisional) | — |
-| 142 | Bucle Temporal | Trampa | Legendaria | Boceto | SVG v0.1 (provisional) | — |
+| 141 | Juicio Final | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c141.webp` |
+| 142 | Bucle Temporal | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c142.webp` |
 | 143 | Campo Minado | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 144 | Inversión de Fuerza | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 145 | Vórtice de Sombras | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
@@ -187,7 +187,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 179 | Poltergeist | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 180 | Oso Polar | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 181 | Torbellino | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 182 | Pacto de Sangre | Magia | Legendaria | Boceto | SVG v0.1 (provisional) | — |
+| 182 | Pacto de Sangre | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c182.webp` |
 | 183 | Cristalización | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 184 | Viento Favorable | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 185 | Poción de Fuerza | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
