@@ -34,7 +34,7 @@ test('ilustraciones realistas v0.2: archivo local existente, ficha y texto escap
   for (const id of ids) {
     const c = CARDS.find((x) => x.id === id);
     assert.ok(c, `carta ${id} existe en el catálogo`);
-    assert.strictEqual(c.type, 'monster');
+    assert.ok(['monster', 'spell', 'trap'].includes(c.type), 'desde 2026-12-23 también hay arte de magias y trampas');
     const src = ARTE.realSrc(c);
     assert.match(src, /^av\/img\/cartas\/[a-z0-9]+\.webp$/);
     assert.ok(fs.statSync(path.join(raiz, src)).size > 10000, `${src} existe`);

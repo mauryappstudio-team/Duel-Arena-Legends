@@ -1,0 +1,198 @@
+{
+ "cartas": {
+  "121": {
+   "nombre": "Apocalipsis",
+   "archivo": "c121",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_121.png",
+   "sha256": "d3d5ccfb3a0bdf07c8298cf843b2f433de58001fd9ed4d1710464aab85fba2f0"
+  },
+  "122": {
+   "nombre": "Libro de la Vida",
+   "archivo": "c122",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_122.png",
+   "sha256": "d8a0e114daaded4223a1c8acb2cbab6bffeaa86b3281894802f9e05e1bc0ba0f"
+  },
+  "123": {
+   "nombre": "Intercambio Divino",
+   "archivo": "c123",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_123.png",
+   "sha256": "d8d905905ed4bf212b33019308c46cbee6452268d60dd8ea7600889232738d8e"
+  },
+  "169": {
+   "nombre": "Cazador de Dragones",
+   "archivo": "c169v2",
+   "trabajo": "mejora",
+   "reemplaza": "c169",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_169.png",
+   "sha256": "6a793e712264064d5207487a93f953d47a1cf46fb7e84714bb2d50db1683d1ce"
+  },
+  "29": {
+   "nombre": "Tormenta Absoluta",
+   "archivo": "c29",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_29.png",
+   "sha256": "3e7aa4aa1b8de72fe69fd3f8e94b0b6b318c7e10885b3f50cde63ab0a4ca4925"
+  },
+  "30": {
+   "nombre": "Resurrección Mayor",
+   "archivo": "c30",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_30.png",
+   "sha256": "415049eb201c61cedd6b86e431391609fc4830aba02950b36f8d7d8cbd25e3ec"
+  },
+  "46": {
+   "nombre": "Trampa Divina",
+   "archivo": "c46",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_46.png",
+   "sha256": "6cd88095082260b8cb9e8d0d4808dba5f6d4b600884e18f580633e3436f0d2b9"
+  },
+  "47": {
+   "nombre": "Contragolpe",
+   "archivo": "c47",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_47.png",
+   "sha256": "001e75d8f31036ff4e4ccca31bc225b7654767e7c3e79ed0759e4d839d0a89f2"
+  },
+  "62": {
+   "nombre": "Arcángel Caído",
+   "archivo": "c62",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_62.png",
+   "sha256": "600e48debf18f9e4ef6ddc1ef9b8e7ae767b2f6d3040e4aec6b0f85ca082b404"
+  },
+  "66": {
+   "nombre": "Titán Solar",
+   "archivo": "c66",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_66.png",
+   "sha256": "b07ee9572d7f7da48deb2f2e166842fb55196fa199da72e39dc28a7f3cc57b68"
+  },
+  "68": {
+   "nombre": "Reina de las Sombras",
+   "archivo": "c68",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_68.png",
+   "sha256": "216810cb1cae994e037a46e541ff43b113f2f5631f8a51def11e00ae272ee235"
+  },
+  "80": {
+   "nombre": "Quimera Infernal",
+   "archivo": "c80v2",
+   "trabajo": "mejora",
+   "reemplaza": "c80",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_80.png",
+   "sha256": "16dd5fad9817f5997a2c4fe2c7c650e30b0441f866c05682fafcc337f19c7067"
+  }
+ },
+ "intentos": [
+  {
+   "fecha": "2026-12-22",
+   "id": 62,
+   "estado": "lista",
+   "descripcion": "«Arcángel Caído», guerrero alado de armadura plateada y añil que desciende de las nubes con grandes alas de plumas blancas que se vuelven violeta en las puntas, expresión serena y noble, lanza de luz dorada, cielo de amanecer sobre montañas."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 66,
+   "estado": "lista",
+   "descripcion": "«Titán Solar», gigante guerrero de armadura dorada con un sol radiante en el pecho y melena de luz, de pie sobre una pradera florida, rayos de sol y cielo celeste."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 68,
+   "estado": "lista",
+   "descripcion": "«Reina de las Sombras», reina hechicera adulta y elegante con vestido largo cubierto de noche estrellada, corona de cristal violeta, magia índigo con estrellas entre sus manos, salón abierto bajo la luna y nebulosas, expresión orgullosa y serena."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 29,
+   "estado": "lista",
+   "descripcion": "«Tormenta Absoluta», hechizo sin personajes: una espiral colosal de nubes blancas y azul eléctrico con relámpagos dorados que convergen en un ojo de luz sobre un valle de piedra."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 30,
+   "estado": "lista",
+   "descripcion": "«Resurrección Mayor», hechizo: un gran fénix de luz dorada y verde esmeralda emerge de un círculo de runas brillantes en un claro con flores que renacen, chispas ascendentes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 46,
+   "estado": "lista",
+   "descripcion": "«Trampa Divina», trampa mágica: enorme sello circular de luz dorada y celeste que se abre en el suelo de un templo en ruinas de mármol y levanta columnas de luz como una jaula radiante."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 47,
+   "estado": "lista",
+   "descripcion": "«Contragolpe», trampa: un escudo ornamentado de plata y zafiro que devuelve un rayo de energía naranja convertido en luz azul, ondas de choque brillantes, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 121,
+   "estado": "lista",
+   "descripcion": "«Apocalipsis», hechizo cósmico: una gran estrella fugaz dorada y violeta cruza un cielo de nebulosas hacia un paisaje de islas flotantes, espectacular y asombroso, sin destrucción ni víctimas."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 122,
+   "estado": "lista",
+   "descripcion": "«Libro de la Vida», hechizo: un libro antiguo abierto que flota, con tapas de madera y oro, de sus páginas brotan ramas, flores y tres pequeños espíritus de luz en forma de animales, bosque luminoso."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 123,
+   "estado": "lista",
+   "descripcion": "«Intercambio Divino», hechizo: dos esferas de energía, una dorada como el sol y otra plateada como la luna, orbitan e intercambian corrientes de luz sobre una balanza de cristal, cielo crepuscular."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 80,
+   "estado": "lista",
+   "descripcion": "«Quimera Infernal», quimera mítica majestuosa con cuerpo y melena de león dorado, alas de águila y cola de serpiente esmeralda, orgullosa y con la boca cerrada, sobre una roca en un cañón volcánico al atardecer naranja y violeta."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 169,
+   "estado": "lista",
+   "descripcion": "«Cazador de Dragones», héroe adulto con armadura ligera de cuero azul y bronce y una gran lanza, de pie junto a un dragón verde vivo con el que entrena, respeto mutuo, acantilado al sol, sin huesos."
+  }
+ ]
+}
