@@ -776,7 +776,7 @@
         <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Fácil</span><span class="avp-pts-val" style="color:#6AF0A5;">+24 pts</span></div>
         <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Media</span><span class="avp-pts-val" style="color:#6AF0A5;">+30 pts</span></div>
         <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Difícil</span><span class="avp-pts-val" style="color:#6AF0A5;">+39 pts</span></div>
-        <div class="avp-pts-item"><span class="avp-pts-lbl">Derrota</span><span class="avp-pts-val" style="color:#FF7B88;">-15 pts</span></div>
+        <div class="avp-pts-item"><span class="avp-pts-lbl">Derrota · Fácil / Media / Difícil</span><span class="avp-pts-val" style="color:#FF7B88;">-12 / -15 / -19 pts</span></div>
       </div>
     </div>`;
   }
