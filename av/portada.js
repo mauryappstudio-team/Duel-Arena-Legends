@@ -8,8 +8,10 @@
  *  usan sus funciones (goTo, startBattle, setDiff, selectArena, toggleMute).
  *  Se desactiva con ?av=0, igual que el resto de la capa.
  *
- *  Los duelistas son SVG originales PROVISIONALES: la imagen oficial aprobada
- *  aún no está en el repositorio.
+ *  Orden 20261223-908: estructura según la portada oficial (banner sobre el
+ *  botón, «DUELO RÁPIDO VS IA», ocho accesos y barra inferior) con un lugar
+ *  reservado para cada pieza ilustrada. Mientras una pieza no figure en
+ *  PIEZAS_LISTAS se ve lo que ya existía. Los duelistas SVG son PROVISIONALES.
  * ══════════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
@@ -33,7 +35,28 @@
     { id: 'mas', txt: 'Más', grupo: ['mas', 'ajustes', 'dailymissions', 'battlepass', 'ranking', 'shop'], d: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
   ];
 
-  const API = { TEMPORADAS, ESLOGAN, MAPA, TERRENO, NAV, duelista };
+  // Piezas ilustradas de la portada: hojas de columnas × filas en
+  // av/portada-img/<id>.webp (encargos en scripts/ilustraciones/portada.json).
+  const PIEZAS = {
+    fondo: [1, 1], caballero: [1, 1], hechicera: [1, 1], logotipo: [1, 1], 'marco-temporada': [1, 1],
+    estandartes: [2, 1], criaturas: [2, 1], 'iconos-1': [2, 2], 'iconos-2': [2, 2], 'iconos-3': [3, 3], 'boton-y-barra': [1, 2],
+  };
+  // Para activar una pieza aprobada: agregar aquí su id y su archivo a sw.js.
+  const PIEZAS_LISTAS = [];
+
+  // Los ocho accesos, en el orden de la referencia. icono: [hoja, celda]
+  const ACCESOS = [
+    { ir: 'campaign', txt: 'Campaña', glifo: 'mapa', icono: ['iconos-1', 0] },
+    { ir: 'dailymissions', txt: 'Misiones diarias', glifo: 'mision', icono: ['iconos-1', 1] },
+    { ir: 'battlepass', txt: 'Pase de batalla', glifo: 'pase', icono: ['iconos-1', 2] },
+    { ir: 'deckbuilder', txt: 'Crear mazo', glifo: 'cartas', icono: ['iconos-1', 3] },
+    { ir: 'album', txt: 'Mi álbum de cartas', glifo: 'cartas', icono: ['iconos-2', 0] },
+    { ir: 'arenaselect', txt: 'Zona de batalla', glifo: 'zona', icono: ['iconos-2', 1] },
+    { ir: 'ranking', txt: 'Mi ranking', glifo: 'liga', icono: ['iconos-2', 2] },
+    { ir: 'shop', txt: 'Tienda', glifo: 'tienda', icono: ['iconos-2', 3] },
+  ];
+
+  const API = { TEMPORADAS, ESLOGAN, MAPA, TERRENO, NAV, PIEZAS, PIEZAS_LISTAS, ACCESOS, duelista };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 
   /** Duelista original de perfil, mirando a la derecha, con un celular en la mano. */
@@ -96,9 +119,30 @@
     rayo: svg('M13 2L4 14h7l-1 8 9-12h-7z'),
     candado: svg('M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z'),
     volver: svg('M15 5l-7 7 7 7'),
+    cartas: svg(NAV[1].d),
+    espadas: svg(NAV[2].d),
   };
   const COL_A = { pelo: ['#4a3a6e', '#17122a'], brilloPelo: '#8fb8ff', piel: ['#ffe3c8', '#eeb48c', '#a8674c'], ropa: ['#4f9dff', '#1f4fb8', '#0d1f52'], oro: '#f2ca50', luz: '#5cc8ff', ojo: '#1f6fd0' };
   const COL_B = { pelo: ['#f0703a', '#7a1f1a'], brilloPelo: '#ffd9a0', piel: ['#ffdcbc', '#dc9a70', '#8a4a38'], ropa: ['#ff6a4a', '#b0243a', '#4a0c26'], oro: '#f2ca50', luz: '#ffb347', ojo: '#b0541a', largo: true };
+
+  // Lugar reservado para una pieza: muestra el respaldo hasta que la imagen carga
+  const lugar = (pieza, celda) => `data-pieza="${pieza}" data-celda="${celda || 0}"`;
+  const hueco = (cls, pieza, celda, respaldo) => `<span class="pt-hueco ${cls}" ${lugar(pieza, celda)}>${respaldo ? `<span class="pt-respaldo">${respaldo}</span>` : ''}</span>`;
+  function ponerPiezas() {
+    PIEZAS_LISTAS.forEach((id) => {
+      const [cols, filas] = PIEZAS[id];
+      const img = new Image();
+      img.onload = () => document.querySelectorAll(`[data-pieza="${id}"]`).forEach((el) => {
+        const n = Number(el.dataset.celda); const c = n % cols; const f = Math.floor(n / cols);
+        el.style.backgroundImage = `url("${img.src}")`;
+        el.style.backgroundSize = `${cols * 100}% ${filas * 100}%`;
+        el.style.backgroundPosition = `${cols > 1 ? (c * 100) / (cols - 1) : 0}% ${filas > 1 ? (f * 100) / (filas - 1) : 0}%`;
+        el.style.setProperty('--prop', (img.naturalWidth / cols) / (img.naturalHeight / filas));
+        el.classList.add('lista');
+      });
+      img.src = `av/portada-img/${id}.webp`;
+    });
+  }
 
   function envolver(nombre, despues) {
     const orig = root[nombre];
@@ -141,40 +185,58 @@
     }).join('')).join('');
   }
 
+  // Duelo inmediato con el mazo y la dificultad guardados
+  function duelar() {
+    const deck = DECKS.find((d) => d.id === PLAYER.starterDeckId);
+    if (!deck) goTo('deckselect');
+    else if (sanearMazo(CUSTOM_DECK).length >= 20) playCustomDeck();
+    else startBattle(deck.id);
+  }
+
   function pintarPortada() {
     const scr = $id('scr-title');
     const temp = TEMPORADAS[BP_SEASON] || TEMPORADAS[1];
     const rango = getRank(PLAYER.rankPts || 0);
-    const n = avisos().length;
+    const av = avisos(); const n = av.length;
+    const mision = av.some((a) => a.ir === 'dailymissions');
     let caja = $id('ptPortada');
     if (!caja) { caja = document.createElement('div'); caja.id = 'ptPortada'; scr.appendChild(caja); scr.classList.add('pt-activa'); }
     caja.innerHTML = `
+      <div class="pt-fondo" ${lugar('fondo')}></div>
       <header class="pt-cab">
         <button type="button" class="pt-perfil" onclick="goTo('ajustes')" aria-label="Perfil de ${esc(PLAYER.nombre)}">
           <span class="pt-cara">${duelista('ptc', COL_A)}</span>
           <span class="pt-quien"><b>${esc(PLAYER.nombre)}</b><small style="color:${rango.color}">${esc(rango.name)}</small></span>
         </button>
-        <button type="button" class="pt-mon" onclick="goTo('shop')" aria-label="${PLAYER.coins} monedas">${I.moneda}<span>${(PLAYER.coins || 0).toLocaleString('es-CL')}</span></button>
-        <button type="button" class="pt-mon" onclick="goTo('shop')" aria-label="${PLAYER.gems} diamantes">${I.gema}<span>${(PLAYER.gems || 0).toLocaleString('es-CL')}</span></button>
-        <button type="button" class="pt-ico" id="ptCampana" aria-label="Notificaciones: ${n}">${I.campana}${n ? `<em>${n}</em>` : ''}</button>
-        <button type="button" class="pt-ico" onclick="goTo('ajustes')" aria-label="Ajustes">${I.ajustes}</button>
+        <button type="button" class="pt-mon" onclick="goTo('shop')" aria-label="${PLAYER.coins} monedas">${hueco('pt-i', 'iconos-3', 5, I.moneda)}<span>${(PLAYER.coins || 0).toLocaleString('es-CL')}</span><i class="pt-mas" aria-hidden="true">+</i></button>
+        <button type="button" class="pt-mon" onclick="goTo('shop')" aria-label="${PLAYER.gems} diamantes">${hueco('pt-i', 'iconos-3', 6, I.gema)}<span>${(PLAYER.gems || 0).toLocaleString('es-CL')}</span><i class="pt-mas" aria-hidden="true">+</i></button>
+        <button type="button" class="pt-ico" id="ptCampana" aria-label="Notificaciones: ${n}">${hueco('pt-i', 'iconos-3', 7, I.campana)}${n ? `<em>${n}</em>` : ''}</button>
+        <button type="button" class="pt-ico" onclick="goTo('ajustes')" aria-label="Ajustes">${hueco('pt-i', 'iconos-3', 8, I.ajustes)}</button>
       </header>
-      <div class="pt-logo"><h1>Duel Arena</h1><h2>Legends</h2><p>${ESLOGAN}</p></div>
+      <div class="pt-logo"><div class="pt-marca" ${lugar('logotipo')}><h1>Duel Arena</h1><h2>Legends</h2></div><p>${ESLOGAN}</p></div>
       <div class="pt-escena">
         <div class="pt-tablero"><div class="pt-plano">${tableroHtml()}</div></div>
-        <div class="pt-duelista pt-izq">${duelista('pta', COL_A)}</div>
-        <div class="pt-duelista pt-der">${duelista('ptb', COL_B)}</div>
+        ${hueco('pt-criatura pt-c-izq', 'criaturas', 0)}${hueco('pt-criatura pt-c-der', 'criaturas', 1)}
+        ${hueco('pt-duelista pt-izq', 'caballero', 0, duelista('pta', COL_A))}
+        ${hueco('pt-duelista pt-der', 'hechicera', 0, duelista('ptb', COL_B))}
       </div>
-      <button type="button" class="pt-batalla" onclick="goTo('batalla')">Batalla</button>
-      <button type="button" class="pt-temp" onclick="goTo('battlepass')" style="--arte:url('${root.location.pathname.replace(/[^/]*$/, '')}${temp.arte}');--foco:${temp.foco}">
-        <small>Temporada ${BP_SEASON}</small><b>${esc(temp.nombre)}</b><span>Ver pase de batalla</span>
-      </button>
-      <div class="pt-atajos">
-        <button type="button" onclick="goTo('campaign')">${I.mapa}Campaña</button>
-        <button type="button" onclick="goTo('dailymissions')">${I.mision}Misiones</button>
-        <button type="button" onclick="goTo('ranking')">${I.liga}Liga</button>
-        <button type="button" onclick="goTo('shop')">${I.tienda}Tienda</button>
+      <div class="pt-franja">
+        ${hueco('pt-estandarte', 'estandartes', 0)}
+        <button type="button" class="pt-temp" ${lugar('marco-temporada')} onclick="goTo('battlepass')" aria-label="Temporada ${BP_SEASON}: ${esc(temp.nombre)}. Ver pase de batalla">
+          <small>Temporada ${BP_SEASON}</small><b>${esc(temp.nombre)}</b>
+        </button>
+        ${hueco('pt-estandarte', 'estandartes', 1)}
+      </div>
+      <button type="button" class="pt-batalla pt-rapido" id="ptRapido" ${lugar('boton-y-barra', 0)}>${hueco('pt-i', 'iconos-3', 2, I.espadas)}<span>Duelo rápido vs IA</span></button>
+      <div class="pt-atajos">${ACCESOS.map((x) => `
+        <button type="button" data-ir="${x.ir}">${hueco('pt-i', x.icono[0], x.icono[1], I[x.glifo])}<span>${x.txt}</span>${x.ir === 'dailymissions' && mision ? '<em aria-label="Hay novedades">!</em>' : ''}</button>`).join('')}
       </div>`;
+    $id('ptRapido').onclick = duelar;
+    caja.querySelector('.pt-atajos').onclick = (e) => {
+      const b = e.target.closest('[data-ir]');
+      if (b) goTo(b.dataset.ir === 'deckbuilder' && !PLAYER.starterDeckId ? 'deckselect' : b.dataset.ir);
+    };
+    ponerPiezas();
     $id('ptCampana').onclick = verAvisos;
   }
 
@@ -217,7 +279,7 @@
       <button type="button" class="pt-batalla" id="ptDuelo">${deck ? 'Comenzar duelo' : 'Elegir mazo'}</button>
       <button type="button" class="pt-sec pt-ancho" onclick="goTo('campaign')">Jugar campaña</button>`;
     $id('batallaCuerpo').querySelectorAll('[data-dif]').forEach((b) => { b.onclick = () => { PLAYER.dificultad = b.dataset.dif; saveGame(); pintarBatalla(); }; });
-    $id('ptDuelo').onclick = () => (deck ? (propio ? playCustomDeck() : startBattle(deck.id)) : goTo('deckselect'));
+    $id('ptDuelo').onclick = duelar;
   }
 
   function pintarClan() {
@@ -303,7 +365,8 @@
   // ── Barra inferior ──────────────────────────────────────────────────
   const nav = document.createElement('nav');
   nav.id = 'ptNav'; nav.setAttribute('aria-label', 'Principal');
-  nav.innerHTML = NAV.map((n) => `<button type="button" data-ir="${n.id}">${svg(n.d)}<span>${n.txt}</span></button>`).join('');
+  nav.dataset.pieza = 'boton-y-barra'; nav.dataset.celda = '1';
+  nav.innerHTML = NAV.map((n, i) => `<button type="button" data-ir="${n.id}">${hueco('pt-i', 'iconos-3', i, svg(n.d))}<span>${n.txt}</span></button>`).join('');
   nav.onclick = (e) => { const b = e.target.closest('[data-ir]'); if (b) goTo(b.dataset.ir); };
   document.body.appendChild(nav);
 
