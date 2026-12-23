@@ -5,9 +5,13 @@
   python rutina.py anular <id> <motivo>  Gemini no entregó imagen: devuelve el cupo de ese intento
   python rutina.py rechazar <id> <motivo>  la imagen salió pero no sirve (el cupo queda gastado)
   python rutina.py procesar <bandeja>    integra carta_<id>.png: original, WebP, miniatura, arte.js, sw.js, inventario
+  python rutina.py portada               encargos de la portada que faltan y cupo restante
+  python rutina.py intento-portada <pieza>   anota UNA imagen de portada (mismo máximo diario)
+  python rutina.py procesar-portada <bandeja>  integra portada_<pieza>.png en av/portada-img (recorta el fondo verde)
   python rutina.py estado                resumen para el informe diario
 
-Solo toca av/img/cartas, los bloques «rutina-diaria» de av/arte.js y sw.js, el registro y el inventario.
+Un día reservado para la portada («reservas» del registro) no genera cartas.
+Solo toca av/img/cartas, av/portada-img, los bloques «rutina-diaria» de av/arte.js y sw.js, el registro y el inventario.
 Nunca borra ni sobrescribe originales. No cambia reglas, nombres ni estadísticas.
 """
 import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys
@@ -38,13 +42,16 @@ console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.
     s = subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, check=True).stdout
     return json.loads(s.decode("utf-8"))
 def usados(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada")
+def reservado(r): return r.get("reservas", {}).get(hoy())
 def ultimo(r, cid):
     for i in reversed(r["intentos"]):
         if i["id"] == cid and i["estado"] == "pedida": return i
     sys.exit(f"no hay un intento abierto para la carta {cid}")
 
 def siguiente(n=None):
-    r = leer(); cupo = MAX_DIA - usados(r); n = min(int(n or cupo), cupo)
+    r = leer(); cupo = MAX_DIA - usados(r)
+    if reservado(r): print(json.dumps({"fecha": hoy(), "cupo_restante": 0, "cartas": [], "motivo": "día reservado por Mauricio para: " + reservado(r)}, ensure_ascii=False)); return
+    n = min(int(n or cupo), cupo)
     hechas = {int(k) for k in r["cartas"]}
     C = catalogo(); por = {c["id"]: c for c in C}
     mejoras = [por[i] for i in MEJORAS if i not in hechas]
@@ -58,6 +65,7 @@ def siguiente(n=None):
 
 def intento(cid, texto):
     r = leer(); cid = int(cid)
+    if reservado(r): print("SIN CUPO: día reservado para " + reservado(r)); sys.exit(2)
     if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
     if cid in EN_APROBACION: sys.exit("esa carta ya tiene una muestra pendiente de aprobación de Mauricio")
     if str(cid) in r["cartas"]: sys.exit("esa carta ya la hizo la rutina: no duplicar")
@@ -66,7 +74,7 @@ def intento(cid, texto):
     r["intentos"].append({"fecha": hoy(), "id": cid, "estado": "pedida", "descripcion": texto}); guardar(r)
     print(f"anotada {cid}; usadas hoy {usados(r)}/{MAX_DIA}")
 def cerrar(cid, estado, motivo):
-    r = leer(); i = ultimo(r, int(cid)); i["estado"] = estado; i["motivo"] = motivo; guardar(r); print("ok", usados(r), "usadas hoy")
+    r = leer(); i = ultimo(r, int(cid) if str(cid).isdigit() else cid); i["estado"] = estado; i["motivo"] = motivo; guardar(r); print("ok", usados(r), "usadas hoy")
 
 def bloque(ruta, ini, fin, cuerpo, ancla):
     t = open(ruta, encoding="utf-8", newline="").read(); nl = "\r\n" if "\r\n" in t else "\n"
@@ -113,6 +121,45 @@ def procesar(bandeja):
         hoja.save(p, quality=85); print("hoja:", p)
     print("integradas:", hechas)
 
+PORTADA = os.path.join(RAIZ, "av", "portada-img")
+def encargos(): return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "portada.json"), encoding="utf-8"))
+def portada():
+    r = leer(); hechas = r.get("portada", {})
+    print(json.dumps({"fecha": hoy(), "cupo_restante": MAX_DIA - usados(r), "faltan": {k: v for k, v in encargos()["piezas"].items() if k not in hechas}, "estilo": encargos()["estilo"]}, ensure_ascii=False, indent=1))
+def intento_portada(pieza):
+    r = leer(); e = encargos()["piezas"]
+    if pieza not in e: sys.exit("pieza desconocida")
+    if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
+    if pieza in r.get("portada", {}): sys.exit("esa pieza ya está hecha")
+    if any(i["id"] == pieza and i["estado"] == "pedida" for i in r["intentos"]): sys.exit("esa pieza ya tiene un intento abierto")
+    r["intentos"].append({"fecha": hoy(), "id": pieza, "estado": "pedida", "descripcion": "portada: " + e[pieza]["texto"]}); guardar(r)
+    print(f"anotada {pieza}; usadas hoy {usados(r)}/{MAX_DIA}")
+def sin_verde(im):
+    """Quita el fondo verde plano (#00FF00 aproximado) y el reflejo verde de los bordes."""
+    from PIL import ImageChops
+    R, G, B = im.convert("RGB").split(); mx = ImageChops.lighter(R, B); exceso = ImageChops.subtract(G, mx)
+    alfa = exceso.point([max(0, min(255, int(255 - (v - 30) * 255 / 90))) for v in range(256)])
+    im = Image.merge("RGBA", (R, ImageChops.darker(G, mx), B, alfa)); caja = alfa.point(lambda v: 255 if v > 24 else 0).getbbox()
+    return im.crop(caja) if caja else im
+def procesar_portada(bandeja):
+    r = leer(); e = encargos()["piezas"]; os.makedirs(PORTADA, exist_ok=True); listas = []
+    for f in sorted(glob.glob(os.path.join(bandeja, "portada_*.png"))):
+        pieza = os.path.basename(f)[8:-4]
+        if pieza not in e: print("ignorado", f); continue
+        i = ultimo(r, pieza); datos = open(f, "rb").read()
+        carpeta = os.path.join(ORIGINALES, "gemini-" + i["fecha"].replace("-", "") + "-portada"); os.makedirs(carpeta, exist_ok=True)
+        orig = os.path.join(carpeta, f"{pieza}.png"); k = 2
+        while os.path.exists(orig) and open(orig, "rb").read() != datos: orig = os.path.join(carpeta, f"{pieza}-{k}.png"); k += 1
+        if not os.path.exists(orig): shutil.copy2(f, orig)
+        im = Image.open(f).convert("RGB")
+        if e[pieza]["recorte"]: im = sin_verde(im)
+        im.save(os.path.join(PORTADA, pieza + ".webp"), "WEBP", quality=86, method=6)
+        i["estado"] = "lista"
+        r.setdefault("portada", {})[pieza] = {"archivo": f"av/portada-img/{pieza}.webp", "tamano": im.size, "transparente": e[pieza]["recorte"], "fecha": i["fecha"], "herramienta": "Gemini / Nano Banana",
+            "original": os.path.relpath(orig, ORIGINALES).replace("\\", "/"), "sha256": hashlib.sha256(datos).hexdigest()}
+        listas.append(pieza); os.remove(f)
+    guardar(r); print("integradas:", listas)
+
 def estado():
     r = leer(); C = catalogo(); con = [c for c in C if c["arte"]]; de_hoy = [i for i in r["intentos"] if i["fecha"] == hoy()]
     print(json.dumps({"fecha": hoy(), "imagenes_usadas_hoy": usados(r), "maximo_diario": MAX_DIA,
@@ -124,4 +171,4 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     cmd, *a = sys.argv[1:] or ["estado"]
     {"siguiente": siguiente, "intento": intento, "anular": lambda i, m: cerrar(i, "anulada", m),
-     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "estado": estado}[cmd](*a)
+     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "portada": portada, "intento-portada": intento_portada, "procesar-portada": procesar_portada, "estado": estado}[cmd](*a)

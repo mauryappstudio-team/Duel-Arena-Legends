@@ -1,0 +1,49 @@
+{
+ "estilo": "Ilustración premium de videojuego móvil de fantasía épica familiar, original, colores vivos y saturados, contornos definidos, luz de contorno brillante y acabado pulido, apta para niños y adultos. Sin marcas ni parecido con otros juegos o franquicias. Una sola imagen. Encargo: ",
+ "piezas": {
+  "fondo": {
+   "texto": "Paisaje vertical 9:16 sin personajes: a la izquierda, castillo de piedra sobre un acantilado con cascadas y bosque en tonos azules; a la derecha, volcán en erupción y ruinas con cielo violeta. Un rayo de luz dorada vertical divide el centro. El tercio inferior se oscurece hacia azul noche para poner botones encima. Centro despejado.",
+   "recorte": false
+  },
+  "caballero": {
+   "texto": "Joven caballero adulto de cabello castaño despeinado y ojos azules, armadura plateada con filos dorados y capa roja, de medio cuerpo y de perfil mirando a la derecha, sonrisa decidida, sostiene un abanico de cartas azules brillantes con dorsos de estrella. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "hechicera": {
+   "texto": "Hechicera adulta de cabello blanco y ojos violeta, túnica violeta con capucha y bordados dorados, de medio cuerpo y de perfil mirando a la izquierda, expresión segura, sostiene un abanico de cartas doradas y oscuras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "logotipo": {
+   "texto": "Logotipo de videojuego con el texto exacto «DUEL ARENA» en letras metálicas doradas grandes y debajo «LEGENDS» en letras plateadas, sobre una placa azul noche con alas de metal dorado y una gema celeste tallada arriba. Ortografía exacta, sin ningún otro texto. Formato horizontal. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "marco-temporada": {
+   "texto": "Marco ornamental horizontal vacío para un cartel: panel interior liso rojo oscuro, borde dorado grueso y una cabeza de dragón dorado a cada lado mirando hacia afuera. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "estandartes": {
+   "texto": "Dos estandartes verticales de tela separados, uno al lado del otro: el izquierdo azul con un emblema de león plateado, el derecho rojo con un emblema de dragón dorado, bordes dorados y punta triangular. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "criaturas": {
+   "texto": "Dos criaturas de cuerpo entero separadas, una al lado de la otra, vistas en tres cuartos: a la izquierda un lobo de hielo azul con aura celeste; a la derecha un gólem de roca volcánica con grietas de lava y aura naranja. Imponentes, no aterradoras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "iconos-1": {
+   "texto": "Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: mapa de pergamino con marcador rojo; tablilla con lista marcada; corona dorada; abanico de tres cartas azul, violeta y bronce. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "iconos-2": {
+   "texto": "Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: álbum violeta con estrella y esquinas doradas; coliseo de piedra con banderas rojas; copa dorada con laureles dorados; cofre rojo y dorado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "iconos-3": {
+   "texto": "Hoja de 9 iconos de videojuego con volumen, en cuadrícula de 3 por 3 bien separados y del mismo tamaño: casa dorada; dos cartas azules; dos espadas cruzadas plateadas; tres personas en silueta plateada; bolso plateado; moneda de oro; diamante celeste; campana dorada; engranaje plateado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  },
+  "boton-y-barra": {
+   "texto": "Dos piezas de interfaz separadas, una encima de la otra: arriba un botón horizontal hexagonal alargado de oro brillante, vacío; abajo un marco horizontal ancho azul noche con borde dorado ornamentado y una punta central, vacío. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto.",
+   "recorte": true
+  }
+ }
+}
