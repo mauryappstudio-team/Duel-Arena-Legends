@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="av/capa-audiovisual.css">
 <link rel="stylesheet" href="av/pantallas.css">
+<link rel="stylesheet" href="av/portada.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1651,6 +1652,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
     </div>
     <!-- Centro -->
     <div style="display:flex;flex-direction:column;align-items:center;padding:0 6px;flex-shrink:0;">
+      <div id="hudReloj" class="hud-reloj" role="timer" aria-label="Segundos restantes del turno">60</div>
       <div style="font-family:'Cinzel',serif;font-size:6px;letter-spacing:1px;color:var(--gold2);" id="hudTurn">TU TURNO</div>
       <div style="font-size:5px;color:var(--dim);" id="hudPhaseSmall">Avatar</div>
     </div>
@@ -1714,7 +1716,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   </div>
 
   <!-- AI BAR -->
-  <div class="ai-bar" id="aiBar">IA pensando...</div>
+  <div class="ai-bar" id="aiBar" style="display:none">IA pensando...</div>
 </div>
 
 <!-- ══ SPLASH SCREEN ══ -->
@@ -1883,10 +1885,10 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   <!-- Tabs: MI MAZO | COLECCIÓN -->
   <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;">
     <div id="dbtab-deck" onclick="setDbTab('deck')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--gold2);border-bottom:2px solid var(--gold);cursor:pointer;">
-      ⚔ Mi Mazo (<span id="dbDeckCount">0</span>/40)
+      En el mazo (<span id="dbDeckCount">0</span>/40)
     </div>
     <div id="dbtab-col" onclick="setDbTab('col')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;color:var(--dim);border-bottom:2px solid transparent;cursor:pointer;">
-      📦 Colección (<span id="dbColCount">0</span>)
+      Añadir cartas (<span id="dbColCount">0</span>)
     </div>
   </div>
 
@@ -1935,6 +1937,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <!-- FX -->
 <div id="fxLayer"></div>
 
+<script src="juego/ia.js"></script>
 <script>
 'use strict';
 // ══════════════════════════════════════════════════
@@ -1946,6 +1949,8 @@ function goTo(screen) {
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el = document.getElementById('scr-'+screen);
   if(el) el.classList.add('active');
+  // Al salir de un duelo sin terminar se detienen el reloj y la IA pendientes
+  if(screen!=='battle' && G && G.board && !G.gameOver){ G.gameOver=true; detenerReloj(); }
   if(screen==='deckselect')    renderDeckSelect();
   if(screen==='album')         renderAlbum();
   if(screen==='deckbuilder')   renderDeckBuilder();
@@ -2461,6 +2466,8 @@ function saveGame() {
     dailyState: DAILY_STATE,
     bpState: BP_STATE,
     customDeck: CUSTOM_DECK,
+    dificultad: PLAYER.dificultad,
+    nombre: PLAYER.nombre,
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch(e) {}
 }
@@ -2488,7 +2495,9 @@ function loadGame() {
     if(data.campaignState)        Object.assign(CAMPAIGN_STATE, data.campaignState);
     if(data.dailyState)           Object.assign(DAILY_STATE, data.dailyState);
     if(data.bpState)              Object.assign(BP_STATE, data.bpState);
-    if(Array.isArray(data.customDeck)) CUSTOM_DECK = data.customDeck;
+    if(Array.isArray(data.customDeck)) CUSTOM_DECK = sanearMazo(data.customDeck);
+    if(['easy','medium','hard'].includes(data.dificultad)) PLAYER.dificultad = data.dificultad;
+    if(typeof data.nombre==='string' && data.nombre.trim()) PLAYER.nombre = data.nombre.trim().slice(0,14);
     return true;
   } catch(e) { return false; }
 }
@@ -2513,10 +2522,12 @@ const PLAYER = {
   rankPts: 0,
   currentArena: 'mixed',
   tutorialDone: false,
+  dificultad: 'easy',
+  nombre: 'Mauri',
 };
 let G = {};
 
-function initGame(deckId, arenaId) {
+function initGame(deckId, arenaId, opciones = {}) {
   arenaId = arenaId || PLAYER.currentArena || 'mixed';
   const deck   = deckId==='custom'
     ? {id:'custom', name:'Mazo Personalizado', cardIds:CUSTOM_DECK}
@@ -2590,7 +2601,11 @@ function initGame(deckId, arenaId) {
     p2Poison: 0,
     quakeActive: false,
     revealedUntilEnd: false,
-    difficulty: 'easy',
+    difficulty: opciones.dificultad || PLAYER.dificultad || 'easy',
+    // Menor dificultad usada en el duelo: con ella se calculan los puntos de liga
+    difMin: opciones.dificultad || PLAYER.dificultad || 'easy',
+    _campaignLevel: opciones.nivel,
+    _campaignReward: opciones.recompensa,
     turnNum: 1,
     gameOver: false,
     aiThinking: false,
@@ -2676,53 +2691,27 @@ function showRevealMonsterModal(piece, r, c) {
 function revealMonster(r, c) {
   const piece = G.board[r][c].piece;
   if(!piece) return;
-  piece.facedown = false;
+  revelarPieza(piece);
   setBlog('👁 REVELADO',`¡${piece.card.name} revelado voluntariamente!`,'bb-info');
   sfx('select');
   renderBoard();
 }
 
 function activateFieldSpell(r, c) {
+  if(G.gameOver || G.turn!=='p1' || G.aiThinking) return;
   const piece=G.board[r][c].piece;
-  if(!piece||piece.type!=='facedown') return;
+  if(!piece||piece.type!=='facedown'||piece.player!=='p1') return;
   const card=piece.card;
   if(!card||card.type!=='spell') return;
+  if(card.special==='teleport' && !G.p1Mons.length){
+    setBlog('⚠️ AVISO',`${card.name}: no tienes monstruos en campo.`,'bb-atk');
+    return;
+  }
+  // Sale del campo y se resuelve con el mismo código que desde la mano
   G.board[r][c].piece=null;
   G.p1Field=G.p1Field.filter(f=>!(f.r===r&&f.c===c));
-  let msg=''; sfx('spell');
-  if(card.dmg&&!card.aoe&&!card.destroyAll){ G.p2LP=Math.max(0,G.p2LP-card.dmg); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,card.dmg,'p2'); msg=`${card.name}: ¡${card.dmg} daño!`; }
-  else if(card.heal){ G.p1LP=Math.min(4000,G.p1LP+card.heal); msg=`${card.name}: ¡+${card.heal} LP!`; sfx('heal'); }
-  else if(card.destroyAll){ const d=G.p2Mons.length; G.p2Mons.forEach(m=>{G.board[m.r][m.c].piece=null;G.p2Grave.push(m.card);}); G.p2Mons=[]; const td=card.dmg*d; G.p2LP=Math.max(0,G.p2LP-td); if(td>0)spawnDmgFx(G.p2Pos.r,G.p2Pos.c,td,'p2'); msg=`${card.name}: ${d} destruidos!`; sfx('destroy'); }
-  else if(card.aoe&&card.dmg){
-    // Lluvia de Flechas: daña pero solo destruye si DEF <= daño
-    let destroyed=0; const remaining=[];
-    G.p2Mons.forEach(m=>{
-      const piece=G.board[m.r][m.c].piece;
-      const def=piece&&piece.mode==='def'?m.card.def:m.card.atk;
-      spawnDmgFx(m.r,m.c,card.dmg,'p2');
-      if(card.dmg>def){ G.board[m.r][m.c].piece=null; G.p2Grave.push(m.card); destroyed++; sfx('destroy'); }
-      else { remaining.push(m); }
-    });
-    G.p2Mons=remaining;
-    const totalDmg=card.dmg*(remaining.length+destroyed);
-    G.p2LP=Math.max(0,G.p2LP-totalDmg);
-    msg=`${card.name}: ${card.dmg} daño a todos${destroyed>0?`, ${destroyed} destruidos`:''}!`;
-    sfx('spell');
-  }
-  else if(card.special==='draw'){ if(G.p1Deck.length)G.p1Hand.push(G.p1Deck.shift()); msg=`${card.name}: ¡carta robada!`; sfx('draw'); }
-  else if(card.special==='shield'){ G.p1Shield=true; msg=`${card.name}: ¡Avatar protegido!`; }
-  else if(card.special==='noSummon'){ G.p2NoSummon=true; msg=`${card.name}: ¡rival no invoca!`; }
-  else if(card.special==='revealTraps'){ G.p2Field.forEach(f=>f.revealed=true); msg=`${card.name}: ¡cartas reveladas!`; }
-  else if(card.special==='double'){ if(G.p1Mons.length){const s=G.p1Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);s.boosted=(s.boosted||0)+s.card.atk;const p=G.board[s.r][s.c].piece;if(p)p.boosted=(p.boosted||0)+s.card.atk;msg=`${card.name}: ¡ATK duplicado!`;}else msg='Sin monstruos.'; }
-  else if(card.special==='weaken'){ if(G.p2Mons.length){const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);t.card.atk=Math.max(0,t.card.atk-500);const p=G.board[t.r][t.c].piece;if(p&&p.card)p.card.atk=Math.max(0,p.card.atk-500);msg=`${card.name}: debilitado.`;}else msg='Sin rivales.'; }
-  else if(card.special==='destroy1'){ if(G.p2Mons.length){const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);const dmg=Math.floor(t.card.atk/2);destroyPiece('p2',t.r,t.c);G.p2LP=Math.max(0,G.p2LP-dmg);spawnDmgFx(G.p2Pos.r,G.p2Pos.c,dmg,'p2');msg=`${card.name}: destruido!`;sfx('destroy');}else msg='Sin rivales.'; }
-  else msg=`${card.name} activada.`;
-  G.p1Grave.push(card);
-  setBlog('✨ MAGIA',msg,'bb-magic');
-  renderBoard(); renderHand(); updateHUD();
-  if(G.p2LP<=0){endGame('p1');return;}
-  setCtx('Magia activada. Puedes seguir jugando o saltar fase');
-  showBtn('btnSkipPhase',true);
+  G.p1Hand.push(card);
+  castSpellFromHand(G.p1Hand.length-1);
 }
 // ══════════════════════════════════════════════════
 //  PASE DE BATALLA — Temporada 1
@@ -3301,9 +3290,10 @@ function startCampaignLevel(levelId) {
   if(!PLAYER.starterDeckId){ showToast('⚠️ Elige un mazo primero','#ff9800'); return; }
 
   sfx('menu_click'); stopMusic(); setTimeout(()=>playBattleMusic(),400);
-  G._campaignLevel=levelId; G._campaignReward=level.reward;
-  PLAYER.currentArena=world.arenaId; G.difficulty=level.diff;
-  initGame(PLAYER.starterDeckId,world.arenaId);
+  PLAYER.currentArena=world.arenaId;
+  // El nivel viaja dentro de initGame(): antes se escribía en G y initGame lo borraba
+  initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward});
+  marcarDificultad();
   G.p2LP=level.lp;
   goTo('battle'); updateHUD(); renderBoard(); renderHand();
   updatePhaseUI(); setPhase('avatar');
@@ -3595,7 +3585,7 @@ function isArenaUnlocked(arenaId) {
 
 function awardRankPoints(won) {
   const base = won ? 30 : -15;
-  const diff = {easy:0.8, medium:1.0, hard:1.3}[G.difficulty||'easy'];
+  const diff = {easy:0.8, medium:1.0, hard:1.3}[G.difMin||G.difficulty||'easy'];
   const pts = Math.round(base * diff);
   PLAYER.rankPts = Math.max(0, (PLAYER.rankPts||0) + pts);
   return pts;
@@ -3909,6 +3899,7 @@ function checkDeckEmpty() {
   const p2Empty = G.p2Deck.length===0 && G.p2Hand.length===0;
 
   if(p1Empty || p2Empty){
+    G.finPendiente = true;
     if(G.p1LP > G.p2LP){
       setBlog('🏆 FIN DE MAZO',`¡Tus cartas se agotaron! Ganas con ${G.p1LP} LP vs ${G.p2LP} LP.`,'bb-ok');
       setTimeout(()=>endGame('p1'), 1500);
@@ -4040,6 +4031,7 @@ function startBattle(deckId) {
   setTimeout(() => playBattleMusic(), 400);
 
   initGame(deckId);
+  marcarDificultad();
   goTo('battle');
   updateHUD();
   renderBoard();
@@ -4061,6 +4053,7 @@ function setPhase(phase) {
   updateActionBar();
 
   if(phase==='avatar'){
+    iniciarReloj('p1');
     setCtx('Toca tu Avatar para moverlo (o salta la fase)');
     showBtn('btnSkipPhase', true);
     showBtn('btnCancel', false);
@@ -4138,6 +4131,66 @@ function updatePhaseUI() {
 
 function updateActionBar() {}
 
+// ── Reloj de turno: 60 s por turno, con cambio automático ───────────
+// Solo descuenta tiempo visible: se pausa con el tutorial abierto o si la
+// app pasa a segundo plano. Los menús del duelo no lo pausan.
+const SEGUNDOS_TURNO = 60;
+let RELOJ = {id:null, restante:0, ultimo:0, turno:null};
+
+function iniciarReloj(turno) {
+  detenerReloj();
+  RELOJ = {id:null, restante:SEGUNDOS_TURNO*1000, ultimo:Date.now(), turno};
+  pintarReloj();
+  RELOJ.id = setInterval(tictac, 250);
+}
+function detenerReloj() {
+  if(RELOJ.id) clearInterval(RELOJ.id);
+  RELOJ.id = null;
+}
+function tictac() {
+  const ahora = Date.now();
+  const paso = ahora - RELOJ.ultimo;
+  RELOJ.ultimo = ahora;
+  if(!G || G.gameOver || G.finPendiente){ detenerReloj(); return; }
+  if(document.hidden || TUT.active) return;
+  // Un salto grande es la app suspendida, no tiempo de juego
+  RELOJ.restante -= Math.min(paso, 1000);
+  pintarReloj();
+  if(RELOJ.restante<=0){ detenerReloj(); agotarTurno(); }
+}
+function pintarReloj() {
+  const el = $('hudReloj');
+  if(!el) return;
+  const s = Math.max(0, Math.ceil(RELOJ.restante/1000));
+  el.textContent = s;
+  el.classList.toggle('urgente', s<=10);
+  el.classList.toggle('rival', RELOJ.turno==='p2');
+  el.style.setProperty('--resto', Math.max(0, RELOJ.restante/(SEGUNDOS_TURNO*1000)));
+}
+function agotarTurno() {
+  if(G.gameOver) return;
+  if(RELOJ.turno==='p2'){ endAITurn(); return; }
+  if(G.turn!=='p1') return;
+  ['moveOrModeModal','changeModeModal','fieldSpellModal','revealModal'].forEach(id=>{ const m=document.getElementById(id); if(m) m.remove(); });
+  closeModal('modalCard'); closeModal('modalSac');
+  G.teleportPending=false; G.teleportStep=null; G.teleportMon=null;
+  G.sacNeeded=0;
+  endTurn();
+  setBlog('⏱ TIEMPO','Se acabaron los 60 segundos: turno del rival.','bb-atk');
+}
+
+// ── Visibilidad: lo que se ve una vez no vuelve a ocultarse ─────────
+function revelarPieza(piece) {
+  if(!piece) return;
+  piece.facedown = false;
+  piece.revelada = true;
+}
+// Pasa a Defensa. Solo queda boca abajo si nunca fue vista por el rival.
+function ponerEnDefensa(piece) {
+  piece.mode = 'def';
+  piece.facedown = !piece.revelada;
+}
+
 function skipPhase() {
   if(G.phase==='avatar'){
     setBlog('⏭ SKIP','Fase de avatar saltada.','bb-info');
@@ -4180,6 +4233,7 @@ function endTurn() {
 
   // Start AI turn
   G.turn='p2';
+  iniciarReloj('p2');
   G.aiThinking=true;
   $('aiBar').style.display='block';
   setBlog('⏭ TURNO','Turno del rival. IA pensando...','bb-info');
@@ -4189,7 +4243,8 @@ function endTurn() {
   showBtn('btnEndTurn',false);
   setCtx('');
 
-  setTimeout(()=>doAITurn(), aiDelay());
+  const partida=G;
+  setTimeout(()=>{ if(G===partida) doAITurn(); }, aiDelay());
 }
 
 function cancelSelection() {
@@ -4219,6 +4274,7 @@ function showMoveOrModeModal(piece, r, c) {
 
   // Trampas y magias boca abajo → solo mostrar info, no cambio de modo
   if(!card || card.type==='trap' || card.type==='spell'){
+    const esMagia = card?.type==='spell';
     // Mostrar detalle de la carta propia
     const border = card?({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888'):'#888';
     const typeColor = card?.type==='trap'?'#ff8800':'#b060ff';
@@ -4245,6 +4301,12 @@ function showMoveOrModeModal(piece, r, c) {
         <div style="font-size:8px;color:rgba(255,255,255,.3);text-align:center;margin-bottom:10px;">
           🃏 Boca abajo — el rival no sabe qué es
         </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          ${esMagia?`<button onclick="document.getElementById('moveOrModeModal').remove();activateFieldSpell(${r},${c});"
+            style="flex:1;font-family:'Cinzel',serif;font-size:12px;font-weight:700;padding:12px;border-radius:8px;border:1px solid #7b2fff;background:rgba(123,47,255,.25);color:#d9b8ff;cursor:pointer;">Activar</button>`:''}
+          <button onclick="document.getElementById('moveOrModeModal').remove();selectPiece(${r},${c});"
+            style="flex:1;font-family:'Cinzel',serif;font-size:12px;font-weight:700;padding:12px;border-radius:8px;border:1px solid ${border};background:rgba(0,0,0,.3);color:#fff;cursor:pointer;">Mover</button>
+        </div>
         <button onclick="document.getElementById('moveOrModeModal').remove();"
           style="width:100%;font-family:'Cinzel',serif;font-size:11px;font-weight:700;padding:10px;border-radius:8px;border:1px solid ${border};background:rgba(0,0,0,.3);color:${border};cursor:pointer;">
           Cerrar
@@ -4260,7 +4322,7 @@ function showMoveOrModeModal(piece, r, c) {
   const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888';
   const modeColor = isAtk ? '#8888ff' : '#ff6644';
   const modeLabel = isAtk ? '➡ Modo Defensa' : '⬆ Modo Ataque';
-  const modeDesc  = isAtk ? 'Boca abajo, usa DEF' : 'Visible, puede atacar';
+  const modeDesc  = isAtk ? (piece.revelada ? 'Sigue visible, usa DEF' : 'Boca abajo, usa DEF') : 'Queda visible para ambos';
 
   const ov = document.createElement('div');
   ov.id = 'moveOrModeModal';
@@ -4327,7 +4389,7 @@ function showChangeModeModal(piece, r, c) {
       </div>`:''}
       <div style="font-size:9px;color:rgba(255,255,255,.4);margin-bottom:12px;font-style:italic;line-height:1.4">
         ${isAtk
-          ? 'Cambiar a Defensa protege tu carta usando DEF en vez de ATK. Queda boca abajo.'
+          ? (piece.revelada ? 'Cambiar a Defensa usa DEF en vez de ATK. El rival ya la vio: sigue visible.' : 'Cambiar a Defensa usa DEF en vez de ATK. Queda boca abajo.')
           : 'Cambiar a Ataque te permite atacar al rival. Queda visible.'}
       </div>
       <div style="display:flex;gap:8px;">
@@ -4349,13 +4411,10 @@ function changePieceMode(r, c, newMode) {
   const piece = G.board[r][c].piece;
   if(!piece || piece.player!=='p1') return;
 
-  piece.mode = newMode;
-  // Modo defensa = boca abajo (oculto), modo ataque = visible
-  if(newMode==='def'){
-    piece.facedown = true;
-  } else {
-    piece.facedown = false;
-  }
+  if(piece.type!=='monster') return;
+
+  if(newMode==='def') ponerEnDefensa(piece);
+  else { piece.mode = 'atk'; revelarPieza(piece); }
 
   // Actualizar en la lista de monstruos
   const mon = G.p1Mons.find(m=>m.r===r&&m.c===c);
@@ -4363,7 +4422,7 @@ function changePieceMode(r, c, newMode) {
 
   sfx('select');
   setBlog(`${newMode==='atk'?'⬆ ATAQUE':'➡ DEFENSA'}`,
-    `${piece.card?.name||'Carta'} cambió a modo ${newMode==='atk'?'Ataque (visible)':'Defensa (boca abajo)'}.`,
+    `${piece.card?.name||'Carta'} cambió a modo ${newMode==='atk'?'Ataque (visible)':piece.facedown?'Defensa (boca abajo)':'Defensa (sigue visible)'}.`,
     'bb-info');
   renderBoard();
   updateHUD();
@@ -4523,14 +4582,10 @@ function onCellClick(r, c) {
       }
       const mon = G.teleportMon;
       // Mover la pieza al destino
+      // (la misma pieza: conserva si sigue oculta, su refuerzo y sus efectos)
+      const savedPiece = G.board[mon.r][mon.c].piece;
       G.board[mon.r][mon.c].piece = null;
-      G.board[r][c].piece = G.board[mon.r]?.[mon.c]?.piece || (() => {
-        // Recuperar la pieza del monstruo
-        const p = {type:'monster',player:'p1',card:mon.card,mode:mon.mode,facedown:false,acted:false};
-        return p;
-      })();
-      // Reasignar correctamente
-      const savedPiece = {type:'monster',player:'p1',card:mon.card,mode:mon.mode,facedown:false,acted:false,boosted:0};
+      savedPiece.acted = false;
       G.board[r][c].piece = savedPiece;
       mon.r = r; mon.c = c;
       mon.acted = false; // puede moverse/atacar después del teleport
@@ -4545,8 +4600,8 @@ function onCellClick(r, c) {
 
       renderBoard(); updateHUD();
       setBlog('🌀 TELETRANSPORTE',`${savedPiece.card.name} teletransportado! Puede actuar este turno.`,'bb-magic');
-      setCtx('Magia activada. Puedes seguir jugando cartas o saltar la fase');
-      showBtn('btnSkipPhase', true);
+      setCtx('Magia activada. Puedes seguir jugando');
+      showBtn('btnSkipPhase', G.phase!=='move');
       return;
     }
   }
@@ -4554,7 +4609,8 @@ function onCellClick(r, c) {
   // ── FLUJO NORMAL ─────────────────────────────────
 
   // Si hay una carta seleccionada en la mano → intentar colocarla
-  if(G.pendingCard !== null && G.phase==='summon'){
+  // (magias y trampas también se colocan en la fase de movimiento)
+  if(G.pendingCard && (G.phase==='summon' || (G.phase==='move' && G.pendingCard.mode==='field'))){
     tryPlaceCard(r, c);
     return;
   }
@@ -4590,14 +4646,18 @@ function onCellClick(r, c) {
       // Animación de rayo de ataque
       const atkPiece = G.board[G.selected.r][G.selected.c].piece;
       const atkColor = atkPiece?.card?.type==='monster' ? '#ff4400' : '#7b2fff';
-      spawnAttackRay(G.selected.r, G.selected.c, r, c, atkColor);
+      const {r:ar, c:ac} = G.selected, partida = G;
+      spawnAttackRay(ar, ac, r, c, atkColor);
       setTimeout(()=>{
-        const attackingPiece = G.board[G.selected.r][G.selected.c].piece;
+        // El reloj pudo terminar el turno durante la animación
+        if(G!==partida || G.gameOver || G.turn!=='p1') return;
+        const attackingPiece = G.board[ar][ac].piece;
+        if(attackingPiece!==atkPiece) return;
         if(attackingPiece && attackingPiece.facedown){
-          attackingPiece.facedown = false;
+          revelarPieza(attackingPiece);
           setBlog('🎴 REVELADO',`¡${attackingPiece.card?.name||'Carta'} se revela al atacar!`,'bb-info');
         }
-        combat(G.selected.r, G.selected.c, r, c);
+        combat(ar, ac, r, c);
       }, 220);
       return;
     }
@@ -4618,6 +4678,10 @@ function onCellClick(r, c) {
     if(G.phase==='avatar' && piece.type==='avatar'){
       selectPiece(r,c);
       tutEvent('avatar-selected');
+    }
+    // Magia propia boca abajo: activable en cualquier fase del turno propio
+    else if(G.phase!=='move' && piece.type==='facedown' && piece.card?.type==='spell'){
+      showFieldSpellModal(piece.card, r, c);
     }
     // Fase summon: carta boca abajo propia → opción de activar magia o revelar monstruo
     else if(G.phase==='summon' && piece.type==='facedown'){
@@ -4651,10 +4715,14 @@ function onCellClick(r, c) {
     else {
       showPieceInfo(piece, r, c);
       // Si es monstruo propio en el tablero, ofrecer cambio de modo
-      if((piece.type==='monster'||piece.type==='facedown') && piece.player==='p1' && piece.card){
+      if(piece.type==='monster' && piece.card){
         showChangeModeModal(piece, r, c);
       }
     }
+  }
+  // Carta rival visible → se puede leer (nunca si está boca abajo)
+  else if(piece && piece.player==='p2' && !piece.facedown && piece.type!=='facedown'){
+    showPieceInfo(piece, r, c);
   }
 }
 
@@ -4757,7 +4825,7 @@ function movePiece(fr, fc, tr, tc) {
 
   // Check trap activation on target cell (field cards)
   const trapField = G.p2Field.find(f=>f.r===tr&&f.c===tc);
-  if(trapField && !trapField.revealed){
+  if(trapField && !trapField.revealed && trapField.card.type==='trap'){
     activateFieldCard(trapField, 'p1', piece);
   }
 
@@ -4781,7 +4849,7 @@ function movePiece(fr, fc, tr, tc) {
 
     const hl = G.highlights.find(h=>h.r===tr&&h.c===tc);
     if(hl && hl.reveal && piece.facedown && piece.card?.type==='monster'){
-      piece.facedown = false;
+      revelarPieza(piece);
       setBlog('🎴 REVELADO',`¡${piece.card?.name||'Carta'} se revela al avanzar 2 casillas!`,'bb-info');
     }
 
@@ -4879,7 +4947,7 @@ function checkAdjacentTraps(r, c, player) {
   for(const [dr,dc] of dirs){
     const tr = r+dr, tc = c+dc;
     if(tr<0||tr>=BOARD_SIZE||tc<0||tc>=BOARD_SIZE) continue;
-    const fp = rivalField.find(f=>f.r===tr&&f.c===tc&&!f.revealed);
+    const fp = rivalField.find(f=>f.r===tr&&f.c===tc&&!f.revealed&&f.card.type==='trap');
     if(fp){
       const piece = G.board[r][c].piece;
       setBlog('🪤 TRAMPA',`¡${fp.card.name} se activa! El monstruo rival quedó adyacente.`,'bb-trap');
@@ -4893,7 +4961,7 @@ function checkAdjacentTraps(r, c, player) {
 // Trampa: también se activa si el monstruo pisa EXACTAMENTE la casilla de la trampa
 function checkTrapOnCell(r, c, player) {
   const rivalField = player==='p1' ? G.p2Field : G.p1Field;
-  const fp = rivalField.find(f=>f.r===r&&f.c===c&&!f.revealed);
+  const fp = rivalField.find(f=>f.r===r&&f.c===c&&!f.revealed&&f.card.type==='trap');
   if(fp){
     const piece = G.board[r][c].piece;
     setBlog('🪤 TRAMPA',`¡${fp.card.name} activada al pisar la casilla!`,'bb-trap');
@@ -4913,7 +4981,7 @@ function combat(fr, fc, tr, tc) {
   // ── Atacar carta BOCA ABAJO rival ────────────────
   // El jugador ataca una carta boca abajo del rival → se revela
   if(defender.type==='facedown'){
-    attacker.facedown=false;
+    revelarPieza(attacker);
     defender.facedown=false;
     defender.revealed=true;
     sfx('trap');
@@ -4938,6 +5006,7 @@ function combat(fr, fc, tr, tc) {
       const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
       if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
       if(attacker.type==='monster') attacker.acted=true;
+      else G.p1Pos={r:tr,c:tc};
       clearHighlights(); G.selected=null; showBtn('btnCancel',false);
       renderBoard(); updateHUD();
       return;
@@ -4963,7 +5032,7 @@ function combat(fr, fc, tr, tc) {
   for(const [dr,dc] of dirs){
     const nr=tr+dr, nc=tc+dc;
     if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const adjTrap = G.p2Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed);
+    const adjTrap = G.p2Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed&&f.card.type==='trap');
     if(adjTrap){
       setBlog('🪤 TRAMPA',`¡${adjTrap.card.name} se activa al intentar atacar!`,'bb-trap');
       sfx('trap');
@@ -4973,7 +5042,9 @@ function combat(fr, fc, tr, tc) {
     }
   }
 
-  if(attacker.facedown) attacker.facedown=false;
+  // Quien ataca y quien es atacado quedan a la vista, sobrevivan o no
+  revelarPieza(attacker);
+  revelarPieza(defender);
 
   const atkTerrain = G.board[fr][fc].terrain;
   const defTerrain = G.board[tr][tc].terrain;
@@ -5349,7 +5420,7 @@ function showCip(piece, r, c) {
   const panel = $('cipPanel');
   if(!panel) return;
 
-  if(!piece || piece.type==='facedown') {
+  if(!piece || piece.type==='facedown' || (piece.facedown && piece.player==='p2')) {
     panel.style.display='none'; return;
   }
 
@@ -5475,6 +5546,7 @@ function onHandClick(idx) {
     }
   }
 
+  clearHighlights(); G.selected=null;
   G.selectedHandIdx = idx;
   G.pendingCard = {card, handIdx:idx};
   renderHand();
@@ -5514,8 +5586,8 @@ function openCardModal(card, idx) {
   } else if(card.type==='spell'){
     $('modalSacInfo').textContent = 'Magia: activa inmediatamente o coloca boca abajo en campo.';
     $('modalOpts').innerHTML = `
-      <button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">⚡ Activar desde mano</button>
-      <button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">🎭 Colocar boca abajo (bluff)</button>
+      <button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">Activar desde la mano</button>
+      <button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">Colocar boca abajo en el tablero</button>
       <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
 
   } else if(card.type==='trap'){
@@ -5556,6 +5628,7 @@ function startSummon(handIdx, mode) {
   }
 
   // No sacrifice needed → show placement highlights
+  G.sacNeeded = 0; // un sacrificio cancelado antes no cuenta para esta invocación
   closeModal('modalCard');
   G.pendingCard = {card, handIdx, mode};
   showSummonHighlights();
@@ -5669,7 +5742,8 @@ function tryPlaceCard(r, c) {
 
   if(card.type==='monster'){
     const piece = makeMonsterPiece('p1', card, mode);
-    piece.facedown = true;
+    // Ataque: visible para ambos desde la invocación. Defensa: boca abajo.
+    if(mode==='atk') revelarPieza(piece); else piece.facedown = true;
 
     // Si fue invocado por SACRIFICIO → puede actuar este turno (acted=false)
     // Si fue invocado SIN sacrificio (Lv 1-3) → espera al siguiente turno (acted=true)
@@ -5695,7 +5769,7 @@ function tryPlaceCard(r, c) {
       }
     }, 50);
 
-    setBlog('⭐ INVOCACIÓN',`¡${card.name} invocado por sacrificio! Puede actuar este turno.`,'bb-ok');
+    setBlog('⭐ INVOCACIÓN',bySacrifice?`¡${card.name} invocado por sacrificio! Puede actuar este turno.`:`¡${card.name} invocado! Actúa desde tu próximo turno.`,'bb-ok');
     trackMission('summons');
     if(bySacrifice) trackMission('sacs');
     sfx('summon');
@@ -5724,8 +5798,8 @@ function tryPlaceCard(r, c) {
     setPhase('move');
   } else {
     // Quedarse en fase summon para poder seguir colocando
-    setCtx('Puedes colocar más cartas o saltar la fase');
-    showBtn('btnSkipPhase', true);
+    setCtx(G.phase==='move'?'Mueve piezas o presiona Fin de Turno':'Puedes colocar más cartas o saltar la fase');
+    showBtn('btnSkipPhase', G.phase!=='move');
   }
 }
 
@@ -5807,10 +5881,11 @@ function castSpellFromHand(handIdx) {
     if(G.p1Mons.length===0){
       deselectHand();
       setBlog('⚠️ AVISO',`${card.name}: no tienes monstruos en campo.`,'bb-atk');
-      showBtn('btnSkipPhase',true);
+      showBtn('btnSkipPhase',G.phase!=='move');
       return;
     }
     G.p1Hand.splice(handIdx,1);
+    G.p1Grave.push(card);
     G.teleportPending=true; G.teleportStep='selectMon'; G.teleportMon=null;
     deselectHand(); renderHand();
     G.highlights=G.p1Mons.map(m=>({r:m.r,c:m.c,type:'hl-sel'}));
@@ -5884,6 +5959,7 @@ function castSpellFromHand(handIdx) {
         const nr=G.p1Pos.r+dr, nc=G.p1Pos.c+dc;
         if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
           const piece=makeMonsterPiece('p1',{...best},'atk');
+          revelarPieza(piece);
           G.board[nr][nc].piece=piece;
           G.p1Mons.push({card:{...best},r:nr,c:nc,mode:'atk',acted:false});
           placed=true;
@@ -6046,7 +6122,7 @@ function castSpellFromHand(handIdx) {
       const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       t.mode='def'; t.acted=true; t._crystalized=2;
       const p=G.board[t.r][t.c].piece;
-      if(p){ p.mode='def'; p.facedown=true; p.acted=true; }
+      if(p){ ponerEnDefensa(p); p.acted=true; }
       msg=`${card.name}: ¡${t.card.name} en modo Defensa por 2 turnos!`;
     } else msg='Sin monstruos rivales.';
     sfx('spell');
@@ -6083,14 +6159,15 @@ function castSpellFromHand(handIdx) {
   }
 
   G.p1Hand.splice(handIdx,1);
+  G.p1Grave.push(card);
   deselectHand();
   setBlog('✨ MAGIA', msg, 'bb-magic');
   // Animación de magia
   spawnSpellFX(G.p2Pos.r, G.p2Pos.c, '#7b2fff');
   renderBoard(); renderHand(); updateHUD();
   if(G.p2LP<=0){ endGame('p1'); return; }
-  setCtx('Magia activada. Puedes seguir jugando cartas o saltar la fase');
-  showBtn('btnSkipPhase',true);
+  setCtx('Magia activada. Puedes seguir jugando');
+  showBtn('btnSkipPhase',G.phase!=='move');
 }
 
 function placeCardOnField(handIdx) {
@@ -6263,7 +6340,7 @@ function activateFieldCard(fieldEntry, victim, triggerPiece) {
       const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
       mlist.forEach(m=>{
         const p=G.board[m.r][m.c].piece;
-        if(p){p.facedown=true;p.mode='def';m.mode='def';}
+        if(p){ponerEnDefensa(p);m.mode='def';}
       });
       cancelled=true;
       msg=`${card.name}: ¡Todos los monstruos quedan boca abajo!`;
@@ -6558,348 +6635,103 @@ function aiDelay(){ return {easy:1400,medium:900,hard:500}[G.difficulty]||1200; 
 //  IA COMPETITIVA — Sistema de decisiones por nivel
 // ══════════════════════════════════════════════════
 
+// Las decisiones viven en juego/ia.js y solo reciben DAL_IA.vista(G): de las
+// cartas boca abajo del jugador conocen la casilla, nunca el contenido.
+// Mismo orden de fases que el jugador: avatar, cartas, monstruos.
 function doAITurn() {
-  if(G.gameOver) return;
+  if(G.gameOver || G.turn!=='p2') return;
+  const partida = G;
   if(G.p2Deck.length) G.p2Hand.push(G.p2Deck.shift());
 
-  let actions = [];
-  try {
-    actions = buildAIActions();
-  } catch(e) {
-    console.error('AI build error:', e);
-    actions = [{type:'moveAvatar'}]; // fallback mínimo
-  }
+  const ver = () => DAL_IA.vista(G, inHabitat);
+  const pasos = [
+    () => { aiMoveAvatar(DAL_IA.decidirAvatar(ver())); return true; },
+    () => aiLanzarMagia(ver()),
+    () => aiLanzarMagia(ver()),
+    () => { const d=DAL_IA.decidirInvocacion(ver(), sacRequired); G.p2NoSummon=false; return aiSummon(d); },
+    () => { const l=DAL_IA.decidirCampo(ver()); l.forEach(aiPlaceField); return l.length>0; },
+  ];
+  // Un paso por monstruo; se recalcula la vista en cada uno
+  const usados = new Set();
+  const siguiente = () => ver().yo.mons.map(m=>[m, G.p2Mons.find(x=>x.r===m.r&&x.c===m.c)])
+    .filter(([m,mon])=>m.puede && !usados.has(mon))
+    .map(([m,mon])=>({m, mon, d:DAL_IA.decidirMonstruo(ver(), m, Math.random())}))
+    .sort((a,b)=>b.d.p-a.d.p)[0];
 
-  // Seguridad: si no hay acciones, terminar turno directamente
-  if(!actions || actions.length === 0){
-    setTimeout(()=>{ if(!G.gameOver) endAITurn(); }, 500);
-    return;
-  }
-
-  let delay = 0;
-  actions.forEach(action => {
-    setTimeout(() => {
-      if(G.gameOver) return;
-      try {
-        execAIAction(action);
-      } catch(e) {
-        console.error('AI action error:', e, action);
+  const correr = () => {
+    if(G!==partida || G.gameOver || G.turn!=='p2') return;
+    // Esperar a que se cierre el aviso de carta activada
+    if(document.getElementById('rivalCardModal')){ setTimeout(correr, 300); return; }
+    let hizo = false;
+    try {
+      if(pasos.length) hizo = pasos.shift()();
+      else {
+        const s = siguiente();
+        if(!s){ endAITurn(); return; }
+        usados.add(s.mon);
+        hizo = aiMoveMon(s.mon, s.d);
       }
-      renderBoard(); updateHUD(); renderHand();
-    }, delay);
-    delay += aiDelay();
-  });
-
-  // Safety timeout — si algo falla, el turno igual termina
-  const safetyMs = delay + 2000;
-  setTimeout(() => {
-    if(!G.gameOver && G.turn==='p2' && G.aiThinking) {
-      console.warn('AI safety timeout triggered');
-      endAITurn();
-    }
-  }, safetyMs);
-
-  setTimeout(() => { if(!G.gameOver) endAITurn(); }, delay + 300);
-}
-
-// ── Evaluar posición del tablero ──────────────────
-function aiEvalBoard() {
-  const p2Strength = G.p2Mons.reduce((s,m)=>s+m.card.atk,0) + G.p2LP;
-  const p1Strength = G.p1Mons.reduce((s,m)=>s+m.card.atk,0) + G.p1LP;
-  return { winning: p2Strength > p1Strength, p2Strength, p1Strength };
-}
-
-// ── Distancia Manhattan ───────────────────────────
-function dist(r1,c1,r2,c2){ return Math.abs(r1-r2)+Math.abs(c1-c2); }
-
-// ── Construir plan de acción según dificultad ─────
-function buildAIActions() {
-  const diff = G.difficulty;
-  const actions = [];
-
-  // === FÁCIL: básico, predecible ===
-  if(diff === 'easy'){
-    actions.push({type:'moveAvatar'});
-    if(!G.p2NoSummon){
-      const s = chooseAISummon_Easy();
-      if(s) actions.push({type:'summon', data:s});
-    }
-    G.p2NoSummon = false;
-    G.p2Mons.forEach(mon => actions.push({type:'moveMon', mon}));
-    return actions;
-  }
-
-  // === MEDIO: usa magias, posiciona estratégicamente ===
-  if(diff === 'medium'){
-    actions.push({type:'moveAvatar'});
-
-    // Activar magias útiles de la mano
-    const spells = G.p2Hand.filter(c=>c.type==='spell');
-    spells.forEach(c => {
-      if(aiShouldCastSpell(c)) actions.push({type:'castSpell', card:c});
-    });
-
-    if(!G.p2NoSummon){
-      const s = chooseAISummon_Smart();
-      if(s) actions.push({type:'summon', data:s});
-    }
-    G.p2NoSummon = false;
-
-    // Colocar trampas cerca del jugador
-    const traps = G.p2Hand.filter(c=>c.type==='trap');
-    if(traps.length && G.p2Field.length < MAX_MONSTERS){
-      actions.push({type:'placeTrap', card: traps[0]});
-    }
-
-    G.p2Mons.forEach(mon => actions.push({type:'moveMon', mon}));
-    return actions;
-  }
-
-  // === DIFÍCIL: IA competitiva completa ===
-  const eval_ = aiEvalBoard();
-
-  actions.push({type:'moveAvatar'});
-
-  // 1. Activar magias ofensivas si el jugador está débil
-  G.p2Hand.forEach(c => {
-    if(c.type==='spell' && aiShouldCastSpell(c)){
-      actions.push({type:'castSpell', card:c});
-    }
-  });
-
-  // 2. Colocar trampas estratégicamente
-  if(!G.p2NoSummon && G.p2Field.length < MAX_MONSTERS){
-    const trapCard = aiBestTrap();
-    if(trapCard) actions.push({type:'placeTrap', card: trapCard});
-  }
-
-  // 3. Invocar el mejor monstruo posible (con sacrificio si necesario)
-  if(!G.p2NoSummon){
-    const s = chooseAISummon_Hard();
-    if(s) actions.push({type:'summon', data:s});
-  }
-  G.p2NoSummon = false;
-
-  // 4. Mover monstruos: atacar primero, luego posicionar
-  const monsToMove = [...G.p2Mons].sort((a,b)=>{
-    // Priorizar monstruos que pueden atacar
-    const aCanAtk = aiGetAttackTarget(a) !== null;
-    const bCanAtk = aiGetAttackTarget(b) !== null;
-    return (bCanAtk?1:0) - (aCanAtk?1:0);
-  });
-  monsToMove.forEach(mon => actions.push({type:'moveMon', mon}));
-
-  return actions;
-}
-
-// ── Elegir monst a invocar (Fácil) ───────────────
-function chooseAISummon_Easy() {
-  if(G.p2Hand.length===0 || G.p2Mons.length>=MAX_MONSTERS) return null;
-  const cands = G.p2Hand.map((c,i)=>({card:c,i}))
-    .filter(({card})=>card.type==='monster' && G.p2Mons.length>=sacRequired(card))
-    .sort((a,b)=>b.card.atk-a.card.atk);
-  return cands[0]||null;
-}
-
-// ── Elegir monst a invocar (Medio) ───────────────
-function chooseAISummon_Smart() {
-  if(G.p2Hand.length===0 || G.p2Mons.length>=MAX_MONSTERS) return null;
-  // Prefiere monstruos que no necesiten sacrificio si ya tiene muchos
-  const cands = G.p2Hand.map((c,i)=>({card:c,i}))
-    .filter(({card})=>card.type==='monster' && G.p2Mons.length>=sacRequired(card))
-    .sort((a,b)=>{
-      const scoreA = a.card.atk + (sacRequired(a.card)===0?100:0);
-      const scoreB = b.card.atk + (sacRequired(b.card)===0?100:0);
-      return scoreB - scoreA;
-    });
-  return cands[0]||null;
-}
-
-// ── Elegir monst a invocar (Difícil) ─────────────
-function chooseAISummon_Hard() {
-  if(G.p2Hand.length===0 || G.p2Mons.length>=MAX_MONSTERS) return null;
-  const eval_ = aiEvalBoard();
-
-  // Si va perdiendo, sacrifica todo por el mejor monstruo posible
-  if(!eval_.winning){
-    const allMons = G.p2Hand.map((c,i)=>({card:c,i}))
-      .filter(({card})=>card.type==='monster')
-      .sort((a,b)=>b.card.atk-a.card.atk);
-    for(const cand of allMons){
-      const needed = sacRequired(cand.card);
-      if(G.p2Mons.length >= needed) return cand;
-    }
-    return null;
-  }
-
-  // Si va ganando, invoca conservando monstruos en campo
-  return G.p2Hand.map((c,i)=>({card:c,i}))
-    .filter(({card})=>card.type==='monster' && G.p2Mons.length>=sacRequired(card))
-    .sort((a,b)=>b.card.atk-a.card.atk)[0]||null;
-}
-
-// ── Decidir si lanzar magia ───────────────────────
-function aiShouldCastSpell(card) {
-  if(card.type!=='spell') return false;
-  if(card.dmg && !card.aoe && card.dmg>=500 && G.p1LP<=card.dmg+500) return true; // golpe final
-  if(card.dmg && !card.aoe && card.dmg>=600) return true; // daño alto → siempre lanzar
-  if(card.heal && G.p2LP<=2000) return true; // curar si HP bajo
-  if(card.aoe && G.p1Mons.length>=2) return true; // AOE si hay varios monstruos
-  if(card.destroyAll && G.p1Mons.length>=2) return true;
-  if(card.special==='noSummon' && G.p1Mons.length===0) return true; // bloquear invocación
-  if(card.special==='destroy1' && G.p1Mons.length>0) return G.difficulty==='hard';
-  if(card.special==='double' && G.p2Mons.length>0) return G.difficulty==='hard';
-  return false;
-}
-
-// ── Mejor trampa para colocar ────────────────────
-function aiBestTrap() {
-  const traps = G.p2Hand.filter(c=>c.type==='trap');
-  if(!traps.length) return null;
-  // Priorizar trampas con mayor daño o efecto poderoso
-  traps.sort((a,b)=>(b.dmg||0)-(a.dmg||0));
-  return traps[0];
-}
-
-// ── Obtener objetivo de ataque para un monstruo ──
-function aiGetAttackTarget(mon) {
-  const piece = G.board[mon.r][mon.c].piece;
-  if(!piece || mon.acted || mon.frozen) return null;
-
-  const terrain = G.board[mon.r][mon.c].terrain;
-  const range = inHabitat(mon.card, terrain) ? 2 : 1;
-  const dirs = [[0,1],[0,-1],[1,0],[-1,0],...(range===2?[[-1,-1],[-1,1],[1,-1],[1,1]]:[])]
-    .concat(range===2 ? [[0,2],[0,-2],[2,0],[-2,0]] : []);
-
-  for(const [dr,dc] of dirs){
-    const nr=mon.r+dr, nc=mon.c+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const tp = G.board[nr][nc].piece;
-    if(tp && tp.player==='p1') return {r:nr,c:nc};
-  }
-  return null;
-}
-
-// ── Ejecutar acción de la IA ──────────────────────
-function execAIAction(action) {
-  if(G.gameOver) return;
-
-  if(action.type==='moveAvatar'){
-    aiMoveAvatar();
-
-  } else if(action.type==='summon'){
-    aiSummon(action.data);
-
-  } else if(action.type==='castSpell'){
-    aiCastSpell(action.card);
-
-  } else if(action.type==='placeTrap'){
-    aiPlaceTrap(action.card);
-
-  } else if(action.type==='moveMon'){
-    aiMoveMon(action.mon);
-  }
+    } catch(e) { console.error('AI action error:', e); }
+    if(G.gameOver) return;
+    renderBoard(); updateHUD(); renderHand();
+    setTimeout(correr, hizo ? aiDelay() : 0);
+  };
+  correr();
 }
 
 // ── Mover avatar de la IA ─────────────────────────
-function aiMoveAvatar(){
+function aiMoveAvatar(d){
+  if(!d || d.tipo==='quieto') return;
   const pos = G.p2Pos;
+  const avanzar = () => {
+    G.board[d.r][d.c].piece = G.board[pos.r][pos.c].piece;
+    G.board[pos.r][pos.c].piece = null;
+    G.p2Pos = {r:d.r, c:d.c};
+    checkAdjacentTraps(d.r, d.c, 'p2');
+  };
+  if(d.tipo==='mover'){ avanzar(); return; }
 
-  // Dificultad: en DIFÍCIL, el avatar se posiciona estratégicamente
-  // En FÁCIL/MEDIO, avanza hacia el jugador
-  let target = G.p1Pos;
-  if(G.difficulty==='hard' && G.p2Mons.length>0){
-    // Mantenerse cerca de sus monstruos
-    const avgR = Math.round(G.p2Mons.reduce((s,m)=>s+m.r,0)/G.p2Mons.length);
-    const avgC = Math.round(G.p2Mons.reduce((s,m)=>s+m.c,0)/G.p2Mons.length);
-    target = {r:avgR, c:avgC};
+  const tp = G.board[d.r][d.c].piece;
+  if(!tp || tp.player!=='p1') return;
+  const dmg = 500;
+  if(tp.type==='avatar'){
+    if(G.p1Shield){ G.p1Shield=false; setBlog('🛡 ESCUDO','Tu escudo bloqueó el ataque.','bb-magic'); return; }
+    applyContragolpe(dmg);
+    G.p1LP=Math.max(0,G.p1LP-dmg);
+    spawnDmgFx(d.r,d.c,dmg,'p1');
+    setBlog('⚔ IA','Avatar rival ataca: '+dmg+' daño!','bb-atk');
+    sfx('damage');
+    if(G.p1LP<=0) endGame('p2');
+    return;
   }
-
-  const dr = Math.sign(target.r-pos.r);
-  const dc = Math.sign(target.c-pos.c);
-  const tryDirs = [];
-  if(dr!==0) tryDirs.push([dr,0]);
-  if(dc!==0) tryDirs.push([0,dc]);
-  tryDirs.push([0,1],[0,-1],[1,0],[-1,0]);
-
-  for(const [r,c] of tryDirs){
-    const nr=pos.r+r, nc=pos.c+c;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const cell = G.board[nr][nc];
-    const tp = cell.piece;
-    if(!tp){
-      G.board[pos.r][pos.c].piece=null;
-      cell.piece=makeAvatarPiece('p2');
-      G.p2Pos={r:nr,c:nc};
-      return;
-    } else if(tp.player==='p1'){
-      if(tp.type==='avatar'){
-        const dmg=500;
-        if(G.p1Shield){ G.p1Shield=false; setBlog('🛡 ESCUDO','Tu escudo bloqueó el ataque.','bb-magic'); }
-        else {
-          applyContragolpe(dmg);
-          G.p1LP=Math.max(0,G.p1LP-dmg);
-          spawnDmgFx(nr,nc,dmg,'p1');
-          setBlog('⚔ IA','Avatar rival ataca: '+dmg+' daño!','bb-atk');
-          sfx('damage');
-          if(G.p1LP<=0){endGame('p2'); return;}
-        }
-      } else if(tp.type==='monster'||tp.type==='facedown'){
-        const atkVal=500;
-        const defVal=tp.mode==='atk'?(tp.card?.atk||0):(tp.card?.def||0);
-        if(atkVal>defVal){
-          destroyPiece('p1',nr,nc);
-          G.board[pos.r][pos.c].piece=null;
-          cell.piece=makeAvatarPiece('p2');
-          G.p2Pos={r:nr,c:nc};
-          setBlog('⚔ IA','Avatar rival destruyó '+tp.card?.name,'bb-atk');
-          sfx('destroy');
-        }
-      }
-      return;
-    }
+  // decidirAvatar solo propone monstruos visibles a los que supera
+  if(tp.type==='monster' && dmg>(tp.mode==='atk'?tp.card.atk:tp.card.def)){
+    destroyPiece('p1',d.r,d.c);
+    setBlog('⚔ IA','Avatar rival destruyó '+tp.card.name,'bb-atk');
+    sfx('destroy');
+    avanzar();
   }
 }
 
 // ── Invocar monstruo (IA) ─────────────────────────
-function aiSummon({card}){
-  if(!card || !G.p2Hand.includes(card)) return;
-  const sac = sacRequired(card);
-
-  // Elegir qué sacrificar: los más débiles primero
-  if(sac>0){
-    const toSac = [...G.p2Mons]
-      .sort((a,b)=>a.card.atk-b.card.atk)
-      .slice(0,sac);
-    toSac.forEach(mon=>{
-      G.board[mon.r][mon.c].piece=null;
-      G.p2Grave.push(mon.card);
-      G.p2Mons=G.p2Mons.filter(m=>m!==mon);
-    });
-  }
-
-  // Colocar en la mejor casilla disponible
-  const {r,c}=G.p2Pos;
-  const dirs=[[1,0],[0,1],[0,-1],[1,1],[1,-1],[2,0],[0,2]];
-
-  // En DIFÍCIL: colocar boca abajo en modo defensa si tiene poco HP
-  const mode = (G.difficulty==='hard' && G.p2LP<2000) ? 'def' : 'atk';
-
-  for(const [dr,dc] of dirs){
-    const nr=r+dr,nc=c+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    if(!G.board[nr][nc].piece){
-      const piece=makeMonsterPiece('p2',card,mode);
-      piece.facedown = true; // siempre boca abajo
-      G.board[nr][nc].piece=piece;
-      G.p2Mons.push({card,r:nr,c:nc,mode,acted:sac>0?false:true,frozen:false});
-      const idx = G.p2Hand.indexOf(card);
-      if(idx>=0) G.p2Hand.splice(idx,1);
-      setBlog('🎮 IA',sac>0?`¡Rival sacrifica e invoca ${card.name}!`:`Rival invoca carta.`,'bb-info');
-      sfx('summon');
-      return;
-    }
-  }
+function aiSummon(d){
+  if(!d || !G.p2Hand.includes(d.card)) return false;
+  const {card, sac, modo, r, c} = d;
+  sac.forEach(s=>{
+    const mon=G.p2Mons.find(m=>m.r===s.r&&m.c===s.c);
+    G.board[s.r][s.c].piece=null;
+    G.p2Grave.push(mon.card);
+    G.p2Mons=G.p2Mons.filter(m=>m!==mon);
+  });
+  const piece=makeMonsterPiece('p2',card,modo);
+  if(modo==='atk') revelarPieza(piece);
+  G.board[r][c].piece=piece;
+  G.p2Mons.push({card,r,c,mode:modo,acted:!sac.length,frozen:false});
+  G.p2Hand.splice(G.p2Hand.indexOf(card),1);
+  const como = sac.length?'sacrifica e invoca':'invoca';
+  setBlog('🎮 IA', modo==='atk'?`¡Rival ${como} ${card.name} en Ataque!`:`Rival ${como} una carta boca abajo.`,'bb-info');
+  sfx('summon');
+  return true;
 }
 
 // ── Lanzar magia (IA) ─────────────────────────────
@@ -6999,6 +6831,19 @@ function showRivalCardActivation(card, msg, callback) {
   }, 2500);
 }
 
+function aiLanzarMagia(vista){
+  const d = DAL_IA.decidirMagia(vista);
+  if(!d) return false;
+  if(d.desde==='campo'){
+    // Activa una magia que tenía boca abajo en su propio turno
+    G.board[d.r][d.c].piece=null;
+    G.p2Field=G.p2Field.filter(f=>!(f.r===d.r&&f.c===d.c));
+    G.p2Hand.push(d.card);
+  }
+  aiCastSpell(d.card);
+  return true;
+}
+
 function aiCastSpell(card){
   if(!card || card.type!=='spell' || !G.p2Hand.includes(card)) return;
 
@@ -7035,8 +6880,9 @@ function aiCastSpell(card){
       G.p1Mons=rem;
       G.p1LP=Math.max(0,G.p1LP-card.dmg*(rem.length+dest));
       msg=`¡${card.dmg} daño a todos los monstruos!${dest>0?' '+dest+' destruidos':''}`;
-    } else if(card.special==='destroy1' && G.p1Mons.length>0){
-      const t=G.p1Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+    } else if(card.special==='destroy1' && G.p1Mons.some(m=>!G.board[m.r][m.c].piece.facedown)){
+      // Elige entre los monstruos que puede ver
+      const t=G.p1Mons.filter(m=>!G.board[m.r][m.c].piece.facedown).reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       const dmg=Math.floor(t.card.atk/2);
       destroyPiece('p1',t.r,t.c);
       G.p1LP=Math.max(0,G.p1LP-dmg);
@@ -7071,7 +6917,7 @@ function aiCastSpell(card){
   else if(card.heal) msg=`Rival recupera ${card.heal} LP`;
   else if(card.destroyAll) msg=`¡Destruye TODOS tus monstruos!`;
   else if(card.aoe) msg=`${card.dmg} daño a todos tus monstruos`;
-  else if(card.special==='destroy1') msg='Destruye tu monstruo más fuerte';
+  else if(card.special==='destroy1') msg='Destruye tu monstruo visible más fuerte';
   else if(card.special==='double') msg='Duplica el ATK de su monstruo más fuerte';
   else if(card.special==='noSummon') msg='¡No podrás invocar el próximo turno!';
   else msg=card.effect||'Efecto especial activado';
@@ -7080,112 +6926,44 @@ function aiCastSpell(card){
   showRivalCardActivation(card, msg, applySpell);
 }
 
-// ── Colocar trampa (IA) ───────────────────────────
-function aiPlaceTrap(card){
-  if(!card || card.type!=='trap' || !G.p2Hand.includes(card)) return;
-  if(G.p2Field.length>=MAX_MONSTERS) return;
-
-  // Colocar trampa en casilla estratégica:
-  // - En DIFÍCIL: entre el jugador y los monstruos de la IA
-  // - En MEDIO: aleatoria cerca del frente
-  const {r,c} = G.p2Pos;
-  const candidates = [];
-  for(let rr=0;rr<BOARD_SIZE;rr++){
-    for(let cc=0;cc<BOARD_SIZE;cc++){
-      if(G.board[rr][cc].piece) continue;
-      const distToP1 = dist(rr,cc,G.p1Pos.r,G.p1Pos.c);
-      const distToP2 = dist(rr,cc,r,c);
-      // Zona intermedia (frente de batalla)
-      if(distToP1<=4 && distToP2<=4) candidates.push({r:rr,c:cc,score:distToP1});
-    }
-  }
-
-  if(!candidates.length) return;
-  // Colocar en la casilla más cercana al jugador
-  candidates.sort((a,b)=>a.score-b.score);
-  const {r:tr,c:tc} = candidates[0];
-
-  const piece = makeFacedownPiece('p2', card);
-  G.board[tr][tc].piece = piece;
-  G.p2Field.push({card,r:tr,c:tc,revealed:false});
-  const idx = G.p2Hand.indexOf(card);
-  if(idx>=0) G.p2Hand.splice(idx,1);
+// ── Colocar trampa o señuelo (IA) ─────────────────
+function aiPlaceField({card, r, c}){
+  if(!G.p2Hand.includes(card) || G.board[r][c].piece) return;
+  G.board[r][c].piece = makeFacedownPiece('p2', card);
+  G.p2Field.push({card,r,c,revealed:false});
+  G.p2Hand.splice(G.p2Hand.indexOf(card),1);
   setBlog('🎮 IA','Rival coloca carta boca abajo.','bb-info');
   sfx('trap');
 }
 
 // ── Mover monstruo (IA) ───────────────────────────
-function aiMoveMon(mon){
-  if(mon.acted||mon.frozen) return;
-  const piece=G.board[mon.r][mon.c].piece;
-  if(!piece) return;
+function aiMoveMon(mon, d){
+  const piece=G.board[mon.r]?.[mon.c]?.piece;
+  if(!d || !piece || piece.type!=='monster' || piece.player!=='p2') return false;
+  mon.acted=true;
 
-  // Revelar si tiene target adyacente
-  const terrain=G.board[mon.r][mon.c].terrain;
-  const range=inHabitat(mon.card,terrain)?2:1;
-  const dirs=[[0,1],[0,-1],[1,0],[-1,0],...(range===2?[[-1,-1],[-1,1],[1,-1],[1,1],[0,2],[0,-2],[2,0],[-2,0]]:[])];
-
-  // ── 1. Intentar atacar ────────────────────────
-  for(const [dr,dc] of dirs){
-    const nr=mon.r+dr, nc=mon.c+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const tp=G.board[nr][nc].piece;
-    if(!tp||tp.player!=='p1') continue;
-
-    // En DIFÍCIL: evaluar si conviene atacar
-    if(G.difficulty==='hard'){
-      const atkVal=mon.card.atk+(inHabitat(mon.card,terrain)?Math.floor(mon.card.atk*0.2):0)+(mon.boosted||0);
-      const defVal=tp.type==='avatar'?500:(tp.mode==='atk'?tp.card?.atk:tp.card?.def)||0;
-      // Solo atacar si tiene ventaja clara o el rival está débil
-      if(atkVal<defVal && G.p1LP>1000) continue; // no atacar si va a perder
-    }
-
-    piece.facedown=false;
-    aiCombat(mon.r,mon.c,nr,nc);
-    mon.acted=true;
-    checkAdjacentTraps(nr,nc,'p2');
-    return;
+  if(d.tipo==='atacar'){
+    revelarPieza(piece);
+    piece.mode='atk'; mon.mode='atk';
+    aiCombat(mon.r,mon.c,d.r,d.c);
+    return true;
   }
-
-  // ── 2. Moverse estratégicamente ───────────────
-  let target = G.p1Pos;
-
-  // En DIFÍCIL: ir hacia el monstruo rival más débil, no al avatar
-  if(G.difficulty==='hard' && G.p1Mons.length>0){
-    const weakest=G.p1Mons.reduce((a,b)=>b.card.def<a.card.def?b:a);
-    target={r:weakest.r, c:weakest.c};
+  if(d.modo!==piece.mode){
+    if(d.modo==='def') ponerEnDefensa(piece); else { piece.mode='atk'; revelarPieza(piece); }
+    mon.mode=d.modo;
   }
-  // En MEDIO: si hay monstruos rivales, ir hacia ellos
-  else if(G.difficulty==='medium' && G.p1Mons.length>0){
-    const closest=G.p1Mons.reduce((a,b)=>
-      dist(mon.r,mon.c,b.r,b.c)<dist(mon.r,mon.c,a.r,a.c)?b:a);
-    target={r:closest.r,c:closest.c};
+  if(d.tipo!=='mover') return false;
+
+  G.board[mon.r][mon.c].piece=null;
+  G.board[d.r][d.c].piece=piece;
+  mon.r=d.r; mon.c=d.c;
+  // Si avanzó 2 casillas → se revela (igual que el jugador)
+  if(d.dos && piece.facedown){
+    revelarPieza(piece);
+    setBlog('🎴 RIVAL REVELA',`¡${mon.card.name} se revela al avanzar 2 casillas!`,'bb-info');
   }
-
-  const candidates=dirs
-    .map(([dr,dc])=>({nr:mon.r+dr,nc:mon.c+dc}))
-    .filter(({nr,nc})=>nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece)
-    .map(opt=>({...opt,d:dist(opt.nr,opt.nc,target.r,target.c)}))
-    .sort((a,b)=>a.d-b.d);
-
-  if(candidates.length){
-    const {nr,nc}=candidates[0];
-    const movedTwo = Math.abs(nr-mon.r)+Math.abs(nc-mon.c) > 1;
-
-    G.board[mon.r][mon.c].piece=null;
-    G.board[nr][nc].piece=piece;
-    mon.r=nr; mon.c=nc; mon.acted=true;
-
-    // Si avanzó 2 casillas → se revela (igual que el jugador)
-    if(movedTwo && piece.facedown){
-      piece.facedown = false;
-      setBlog('🎴 RIVAL REVELA',`¡${mon.card.name} se revela al avanzar 2 casillas!`,'bb-info');
-    }
-
-    checkAdjacentTraps(nr,nc,'p2');
-    checkTrapOnCell(nr,nc,'p2');
-    if(G.gameOver) return;
-  }
+  checkAdjacentTraps(d.r,d.c,'p2');
+  return true;
 }
 
 function aiCombat(fr,fc,tr,tc){
@@ -7195,13 +6973,26 @@ function aiCombat(fr,fc,tr,tc){
 
   // ── Pre-combate: trampas del jugador ────────────
   // 1) Trampa exactamente en la casilla del defensor
-  const trapOnDef = G.p1Field.find(f=>f.r===tr&&f.c===tc&&!f.revealed);
-  if(trapOnDef){
-    setBlog('🪤 TRAMPA',`¡${trapOnDef.card.name} se activa!`,'bb-trap');
-    sfx('trap');
-    const cancelled = activateFieldCard(trapOnDef,'p2',attacker);
-    if(G.gameOver) return;
-    if(cancelled){ renderBoard(); updateHUD(); return; }
+  if(defender.type==='facedown'){
+    if(defender.card.type==='trap'){
+      // Era una trampa → se activa contra el atacante y se consume
+      setBlog('🪤 TRAMPA',`¡${defender.card.name} se activa!`,'bb-trap');
+      sfx('trap');
+      activateFieldCard(G.p1Field.find(f=>f.r===tr&&f.c===tc),'p2',attacker);
+      renderBoard(); updateHUD();
+      return;
+    }
+    // Era una magia: se destruye sin efecto y el atacante ocupa la casilla
+    setBlog('✨ SEÑUELO',`El rival atacó tu ${defender.card.name}: se destruye sin efecto.`,'bb-magic');
+    destroyPiece('p1',tr,tc);
+    sfx('destroy');
+    G.board[fr][fc].piece=null;
+    G.board[tr][tc].piece=attacker;
+    const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
+    if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
+    checkAdjacentTraps(tr,tc,'p2');
+    renderBoard(); updateHUD();
+    return;
   }
 
   // 2) IA ataca monstruo adyacente a trampa del jugador
@@ -7210,7 +7001,7 @@ function aiCombat(fr,fc,tr,tc){
   for(const [dr,dc] of dirs){
     const nr=tr+dr, nc=tc+dc;
     if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const adjTrap=G.p1Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed);
+    const adjTrap=G.p1Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed&&f.card.type==='trap');
     if(adjTrap){
       setBlog('🪤 TRAMPA',`¡${adjTrap.card.name} se activa al intentar atacar!`,'bb-trap');
       sfx('trap');
@@ -7219,6 +7010,9 @@ function aiCombat(fr,fc,tr,tc){
       if(cancelled2){ renderBoard(); updateHUD(); return; }
     }
   }
+
+  // El defensor atacado queda a la vista, sobreviva o no
+  revelarPieza(defender);
 
   const atkTerrain=G.board[fr][fc].terrain;
   const defTerrain=G.board[tr][tc].terrain;
@@ -7286,7 +7080,7 @@ function aiCombat(fr,fc,tr,tc){
 }
 
 function endAITurn(){
-  if(G.gameOver) return;
+  if(G.gameOver || G.turn!=='p2') return;
   G.p2Mons.forEach(m=>{
     m.acted=false;
     // Reset boost temporal de la IA al fin de su turno
@@ -7338,6 +7132,7 @@ function endAITurn(){
 function endGame(winner){
   if(G.gameOver) return;
   G.gameOver=true;
+  detenerReloj();
 
   // Si el tutorial seguía activo cuando terminó la partida, ciérralo: su
   // overlay bloquea toda la pantalla y dejaría la pantalla de fin de
@@ -7825,10 +7620,21 @@ function spawnDmgFx(r, c, dmg, target) {
 })();
 
 function setDiff(d){
+  if(G._campaignLevel!==undefined && !G.gameOver){
+    showToast('La campaña fija la dificultad de cada nivel','#ff9800');
+    return;
+  }
   G.difficulty=d;
+  const orden=['easy','medium','hard'];
+  if(orden.indexOf(d)<orden.indexOf(G.difMin||d)) G.difMin=d;
+  PLAYER.dificultad=d;
+  saveGame();
+  marcarDificultad();
+}
+function marcarDificultad(){
   ['easy','medium','hard'].forEach(x=>{
     const el=$('db-'+x);
-    if(el) el.classList.toggle('active',x===d);
+    if(el) el.classList.toggle('active',x===G.difficulty);
   });
 }
 
@@ -7879,6 +7685,27 @@ function unlockBattleRewards() {
   if(Math.random() < 0.15) unlockAlbumSlots('rare', 1);
   // Épicas y legendarias: NUNCA por batalla
   saveGame();
+}
+
+// Copias de una carta en el mazo activo (personalizado o, si no hay, el inicial)
+function mazoActivo() {
+  if(CUSTOM_DECK.length) return CUSTOM_DECK;
+  return DECKS.find(d=>d.id===PLAYER.starterDeckId)?.cardIds || [];
+}
+// Totales: sin límite. Usadas: en el mazo. Disponibles: las que quedan libres.
+function estadoCopias(cardId) {
+  const total = copiesOwned(cardId);
+  const usadas = mazoActivo().filter(id=>id===cardId).length;
+  const disponibles = Math.max(0, total-usadas);
+  return {total, usadas, disponibles, agotada: total>0 && disponibles===0, tope: usadas>=MAX_COPIES_DECK};
+}
+// Un mazo no puede tener más copias que las que se poseen, ni más de 3, ni más de 40 cartas
+function sanearMazo(ids) {
+  const n = {};
+  return ids.filter(id=>{
+    n[id]=(n[id]||0)+1;
+    return CARDS.some(c=>c.id===id) && n[id]<=Math.min(MAX_COPIES_DECK, copiesOwned(id));
+  }).slice(0,40);
 }
 
 function copiesOwned(cardId) {
@@ -8163,10 +7990,10 @@ function renderDbGrid() {
     } else {
       grid.innerHTML = entries.map(({card,count}) =>
         cardHtml(card, count, `dbRemoveOne(${card.id})`,
-          `<div style="position:absolute;bottom:19px;left:0;right:0;text-align:center;font-size:6px;color:rgba(255,80,80,.8);font-family:'Cinzel',serif">✕ quitar</div>`)
+          `<div class="db-copias"><span>Total <b>${estadoCopias(card.id).total}</b></span><span>Usadas <b>${count}</b></span><span>Libres <b>${estadoCopias(card.id).disponibles}</b></span><em>Quitar una</em></div>`)
       ).join('');
     }
-    $('dbInfo').textContent = `Mazo: ${CUSTOM_DECK.length}/40 · Toca una carta para quitarla · Ve a "Colección" para añadir`;
+    $('dbInfo').textContent = `Mazo: ${CUSTOM_DECK.length}/40 · Toca una carta para quitarla · Usa "Añadir cartas" para sumar otras`;
 
   } else {
     // ── TAB: COLECCIÓN ──
@@ -8183,8 +8010,10 @@ function renderDbGrid() {
       const owned  = copiesOwned(card.id);
       const inDeck = CUSTOM_DECK.filter(id=>id===card.id).length;
       const canAdd = inDeck < Math.min(MAX_COPIES_DECK, owned) && CUSTOM_DECK.length < 40;
-      const inDeckBadge = inDeck>0?`<div style="position:absolute;top:2px;left:2px;background:rgba(0,0,0,.85);border:1px solid var(--gold);border-radius:4px;padding:1px 4px;font-family:'Cinzel',serif;font-size:6px;color:var(--gold2)">✓${inDeck}</div>`:'';
-      const addBadge = canAdd?`<div style="position:absolute;bottom:19px;left:0;right:0;text-align:center;font-size:6px;color:rgba(68,255,136,.9);font-family:'Cinzel',serif">+ añadir</div>`:'';
+      const e = estadoCopias(card.id);
+      const aviso = e.tope?'Máximo 3 en el mazo':e.agotada?'Agotada':canAdd?'Añadir':'Mazo completo';
+      const inDeckBadge = `<div class="db-copias${canAdd?'':' agotada'}"><span>Total <b>${e.total}</b></span><span>Usadas <b>${e.usadas}</b></span><span>Libres <b>${e.disponibles}</b></span><em>${aviso}</em></div>`;
+      const addBadge = '';
       return cardHtml(card, owned, canAdd?`dbAdd(${card.id})`:'', inDeckBadge+addBadge, !canAdd);
     }).join('');
 
@@ -8227,6 +8056,7 @@ function saveCustomDeck() {
 }
 
 function playCustomDeck() {
+  CUSTOM_DECK = sanearMazo(CUSTOM_DECK);
   if(CUSTOM_DECK.length < 20){
     showToast('⚠️ Necesitas al menos 20 cartas en tu mazo para jugar','#ff7070');
     return;
@@ -9137,5 +8967,6 @@ if('serviceWorker' in navigator){
 <script src="av/sfx.js"></script>
 <script src="av/capa-audiovisual.js"></script>
 <script src="av/pantallas.js"></script>
+<script src="av/portada.js"></script>
 </body>
 </html>

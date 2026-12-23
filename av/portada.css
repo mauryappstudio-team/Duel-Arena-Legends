@@ -1,0 +1,159 @@
+/* Duel Arena Legends — portada, navegación, Batalla/Clan/Más/Ajustes, Zonas y
+ * HUD del duelo (orden 20261222-904). Todo bajo html.av-on salvo .hud-reloj y
+ * .db-copias, que también usa el juego sin la capa. */
+:root{--pt-oro:#f2ca50;--pt-oro2:#ffe9a6;--pt-noche:#0d1030;--pt-panel:#1a1c48;--pt-borde:rgba(242,202,80,.38);--pt-txt:#f3efff;--pt-sua:#c3bfe6;--pt-nav:64px}
+
+/* Reloj y copias */
+.hud-reloj{font:700 20px/1 'Rajdhani',sans-serif;color:#fff;min-width:44px;text-align:center;padding:5px 8px;border-radius:10px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,#1f6fd0 calc(var(--resto,1)*100%),#141a3c 0);border:1.5px solid #7fc4ff}
+.hud-reloj.rival{background:linear-gradient(90deg,#a8283c calc(var(--resto,1)*100%),#2a0f1c 0);border-color:#ff9a9a}
+.hud-reloj.urgente{border-color:#ffd666;color:#ffe9a6;animation:ptUrge 1s ease-in-out infinite}
+@keyframes ptUrge{50%{transform:scale(1.08)}}
+.db-copias{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;font:600 11px/1.15 'Rajdhani',sans-serif;color:#d9d4f5;background:#12143a;text-align:center;border-radius:0 0 8px 8px}
+.db-copias span{display:flex;flex-direction:column}.db-copias b{color:#fff;font-size:14px}
+.db-copias em{grid-column:1/-1;font-style:normal;color:#7ff0b0;font-weight:700}
+.db-copias.agotada em{color:#ffb37a}.db-copias.agotada b{color:#ffb37a}
+
+html.av-on .pt-t-prairie{--tx:url("img/terrenos/prairie.webp")}html.av-on .pt-t-forest{--tx:url("img/terrenos/forest.webp")}
+html.av-on .pt-t-ocean{--tx:url("img/terrenos/ocean.webp")}html.av-on .pt-t-volcano{--tx:url("img/terrenos/volcano.webp")}
+html.av-on .pt-t-mountain{--tx:url("img/terrenos/mountain.webp")}html.av-on .pt-t-earth{--tx:url("img/terrenos/earth.webp")}
+html.av-on .pt-t-ice{--tx:url("img/terrenos/ice.webp")}html.av-on .pt-t-dark{--tx:url("img/terrenos/dark.webp")}
+html.av-on .pt-t-mixto{--tx:url("pantallas-img/mapa-campana.webp")}
+
+/* Portada */
+html.av-on #scr-title.pt-activa{background:radial-gradient(120% 60% at 50% 38%,#4b4fc4 0%,#2a2a80 38%,var(--pt-noche) 82%) !important;display:none}
+html.av-on #scr-title.pt-activa.active{display:flex}
+html.av-on #scr-title.pt-activa>.home-content,html.av-on #scr-title.pt-activa>.home-bg{display:none !important}
+#ptPortada{position:relative;z-index:2;flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;overflow-y:auto;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px calc(var(--pt-nav) + 14px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--pt-txt)}
+#ptPortada button,.pt-scr button,#ptNav button,.pt-velo button,.pt-pest button,.pt-zona{font-family:'Rajdhani',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ptPortada button:focus-visible,.pt-scr button:focus-visible,#ptNav button:focus-visible,.pt-zona:focus-visible,.pt-pest button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pt-cab{display:flex;align-items:center;gap:6px}
+.pt-perfil{display:flex;align-items:center;gap:7px;background:none;border:0;color:inherit;padding:0;flex:1;min-width:0;text-align:left}
+.pt-cara{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;border:2px solid var(--pt-oro);background:#3b6fe0}
+.pt-cara svg{width:92px;display:block;margin:-8px 0 0 -16px}
+.pt-quien{min-width:0;display:flex;flex-direction:column;line-height:1.1}.pt-quien b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-quien small{font-size:12px;font-weight:700;filter:brightness(1.3);white-space:nowrap}
+.pt-mon{display:flex;align-items:center;gap:4px;height:34px;padding:0 9px 0 5px;border-radius:17px;border:1px solid rgba(255,255,255,.22);background:#10123a;color:#fff;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.pt-mon svg{width:22px;height:22px}
+.pt-ico{position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:#10123a;color:#fff;padding:8px}
+.pt-ico svg,#ptNav svg,.pt-atajos svg,.pt-rejilla svg,.pt-escudo svg,.pt-zona-est svg,.pt-scr .back-btn svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.pt-ico em{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e8304a;font:700 12px/18px 'Rajdhani',sans-serif;text-align:center}
+.pt-logo{text-align:center}
+.pt-logo h1,.pt-logo h2{margin:0;font-family:'Cinzel Decorative','Cinzel',serif;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff8dc 10%,#ffd75e 48%,#c67f16 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3b1c00) drop-shadow(0 5px 10px rgba(0,0,0,.45))}
+.pt-logo h1{font-size:clamp(32px,10.5vw,50px)}.pt-logo h2{font-size:clamp(20px,6.4vw,30px);letter-spacing:.18em;margin-right:-.18em;margin-top:2px}
+.pt-logo p{margin:7px 0 0;font:700 14px/1 'Rajdhani',sans-serif;letter-spacing:.2em;color:#fff}
+.pt-escena{position:relative;flex:1 0 auto;min-height:clamp(230px,36vh,350px);max-height:420px;margin:0 -12px;overflow:hidden}
+.pt-tablero{position:absolute;left:50%;bottom:4px;width:min(92%,400px);transform:translateX(-50%);perspective:620px;perspective-origin:50% -10%}
+.pt-plano{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:7px;border-radius:12px;aspect-ratio:1;transform:rotateX(52deg) scale(.88);transform-origin:50% 100%;transform-style:preserve-3d;
+  background:linear-gradient(160deg,#ffe9a6,#b8831d 40%,#6b4308);box-shadow:0 14px 0 #4d2f07,0 30px 40px rgba(0,0,0,.6)}
+/* el filtro va en ::before: aplicado a la casilla aplanaría el 3D de las piezas */
+.pt-plano i{position:relative;border-radius:4px;transform-style:preserve-3d}
+.pt-plano i::before{content:'';position:absolute;inset:0;border-radius:4px;background:var(--tx) center/260%;filter:saturate(1.35) brightness(1.4)}
+.pt-plano b{position:absolute;left:-4%;right:-4%;bottom:35%;aspect-ratio:3/4;transform:rotateX(-58deg);transform-origin:50% 100%;border-radius:5px;overflow:hidden;border:2px solid #ffe9a6;box-shadow:0 0 16px rgba(255,240,190,.7)}
+.pt-plano b img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-duelista{position:absolute;bottom:-26px;width:min(44%,185px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.pt-duelista svg{width:100%;display:block}
+.pt-izq{left:-5%}.pt-der{right:-5%;transform:scaleX(-1)}
+.pt-batalla{border:0;border-radius:16px;min-height:58px;width:100%;font-family:'Cinzel',serif !important;font-weight:700;font-size:22px;letter-spacing:.06em;color:#3a1a00;background:linear-gradient(180deg,#fff0ad,#ffc93c 46%,#ef9413);box-shadow:inset 0 2px 0 #fffbe2,0 5px 0 #97500a,0 12px 22px rgba(0,0,0,.4)}
+.pt-batalla:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #fffbe2,0 2px 0 #97500a}
+.pt-temp{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:78px;flex-shrink:0;padding:10px 42% 10px 14px;text-align:left;border-radius:14px;border:1.5px solid var(--pt-borde);color:#fff;overflow:hidden;
+  background:linear-gradient(90deg,#35124f 45%,rgba(53,18,79,.15) 85%),var(--arte) var(--foco)/cover}
+.pt-temp{background-size:auto,60% auto;background-position:0 0,100% 18%;background-repeat:no-repeat}
+.pt-temp small{font-size:13px;font-weight:700;color:var(--pt-oro)}.pt-temp b{font:700 16px/1.15 'Cinzel',serif}.pt-temp span{font-size:13px;color:#e3d6f7;margin-top:2px}
+.pt-atajos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0}
+.pt-atajos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#23266a;color:#fff;font-weight:700;font-size:14px}
+.pt-atajos svg{width:24px;height:24px;color:var(--pt-oro)}
+
+/* Barra inferior */
+#ptNav{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--pt-nav) + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);box-sizing:border-box;display:flex;justify-content:center;background:#10123a;border-top:1.5px solid var(--pt-borde)}
+#ptNav button{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;color:var(--pt-sua);font-size:13px;font-weight:700;padding:0}
+#ptNav svg{width:25px;height:25px}
+#ptNav button[aria-current]{color:var(--pt-oro2)}#ptNav button[aria-current] svg{color:var(--pt-oro);filter:drop-shadow(0 0 7px rgba(242,202,80,.7))}
+#ptNav button:nth-child(3) svg{width:32px;height:32px}
+html.pt-en-duelo #ptNav{display:none}
+html.av-on .screen:not(#scr-battle):not(#scr-title){padding-bottom:calc(var(--pt-nav) + env(safe-area-inset-bottom));box-sizing:border-box}
+
+/* Fondo y cabecera comunes */
+html.av-on #scr-deckselect,html.av-on #scr-deckbuilder,html.av-on #scr-album,html.av-on #scr-arenaselect,html.av-on .pt-scr,
+html.av-on #scr-campaign,html.av-on #scr-dailymissions,html.av-on #scr-battlepass,html.av-on #scr-ranking,html.av-on #scr-shop{background:linear-gradient(180deg,#25276e 0,#171946 34%,var(--pt-noche) 100%) !important;color:var(--pt-txt)}
+html.av-on .screen:not(#scr-battle) .ds-hdr{background:#10123a !important;border-bottom:1.5px solid var(--pt-borde) !important;min-height:54px;box-sizing:border-box}
+html.av-on .screen .ds-htitle{font-family:'Cinzel',serif !important;font-size:17px !important;font-weight:700;letter-spacing:.02em;color:var(--pt-oro2) !important;text-transform:none;white-space:nowrap}
+.pt-scr .back-btn{width:38px;height:38px;padding:8px;box-sizing:border-box;color:var(--pt-oro2)}
+.pt-pest{display:flex;gap:6px;padding:8px 10px;flex-shrink:0;background:#10123a}
+.pt-pest button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#23266a;color:var(--pt-sua);font-weight:700;font-size:15px}
+.pt-pest button[aria-current]{background:var(--pt-oro);color:#321d00;border-color:var(--pt-oro)}
+html.av-on #scr-deckbuilder .ds-hdr button,html.av-on #scr-album .av-cat-btn{font:700 13px 'Rajdhani',sans-serif !important;min-height:34px;padding:0 10px !important}
+html.av-on .alb-tab,html.av-on .db-fil,html.av-on #dbtab-deck,html.av-on #dbtab-col{font:700 13px 'Rajdhani',sans-serif !important;letter-spacing:0;color:var(--pt-sua)}
+html.av-on .alb-tab.active,html.av-on .db-fil.active{color:var(--pt-oro2)}
+html.av-on .db-fil{padding:7px 12px}
+html.av-on #albumBarTxt,html.av-on #dbInfo{font:600 12px/1.3 'Rajdhani',sans-serif !important;letter-spacing:0 !important;color:var(--pt-sua) !important}
+html.av-on #dbInfo{min-height:0 !important}
+
+/* Paneles */
+.pt-cuerpo{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;scrollbar-width:none}
+.pt-panel{border-radius:16px;background:var(--pt-panel);border:1px solid rgba(255,255,255,.14);padding:14px}
+.pt-panel h3{margin:2px 0 8px;font:700 19px/1.2 'Cinzel',serif;color:#fff}.pt-panel p{margin:0;font-size:15px;line-height:1.35;color:var(--pt-sua)}
+.pt-panel small,.pt-panel label{font-size:14px;font-weight:700;color:var(--pt-oro)}
+.pt-sec{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--pt-oro);background:#23266a;color:var(--pt-oro2);font-weight:700;font-size:16px}
+.pt-ancho{width:100%}
+.pt-mazo{display:flex;gap:14px;align-items:center}.pt-mazo-arte{width:92px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid var(--pt-oro);flex-shrink:0;background:#10123a}
+.pt-mazo-arte svg,.pt-mazo-arte img{width:100%;height:100%;object-fit:cover;display:block}
+.pt-zona-act{display:flex;align-items:center;gap:12px;justify-content:space-between;background:linear-gradient(90deg,rgba(13,16,48,.94) 30%,rgba(13,16,48,.55)),var(--tx) center/cover}
+.pt-dif{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pt-dif button{min-height:58px;padding:4px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);background:#23266a;color:var(--pt-sua);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pt-dif b{font-size:17px;color:#fff}.pt-dif span{font-size:12px}
+.pt-dif button[aria-checked=true]{border-color:var(--pt-oro);background:#4a3a10;color:var(--pt-oro2)}
+.pt-linea{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:600}
+.pt-linea input{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:#10123a;color:#fff;font:600 17px 'Rajdhani',sans-serif;padding:0 12px}
+section.pt-panel>.pt-linea{margin-top:8px}
+.pt-clan{text-align:center;padding:32px 20px;margin-top:8vh}.pt-clan p{margin-bottom:18px}.pt-escudo{width:92px;height:92px;margin:0 auto 14px;color:var(--pt-oro)}
+.pt-escudo svg{stroke-width:1.2}
+.pt-rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pt-rejilla button{min-height:104px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,#34389a,#1f2260);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:17px}
+.pt-rejilla svg{width:34px;height:34px;color:var(--pt-oro)}
+.pt-velo{position:fixed;inset:0;z-index:320;background:rgba(6,7,26,.75);display:flex;align-items:flex-end;justify-content:center}
+.pt-hoja{width:100%;max-width:520px;box-sizing:border-box;background:var(--pt-panel);border-radius:20px 20px 0 0;border-top:2px solid var(--pt-oro);padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;color:var(--pt-txt);font-size:16px}
+.pt-hoja h3{margin:0;font:700 19px 'Cinzel',serif;color:var(--pt-oro2)}.pt-hoja p{margin:4px 0}
+.pt-fila{min-height:50px;text-align:left;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#23266a;color:#fff;font-weight:600;font-size:16px}
+.pt-det-copias{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;font:600 13px/1.15 'Rajdhani',sans-serif;color:var(--pt-sua)}.pt-det-copias b{display:block;font-size:22px;color:#fff}
+
+/* Zonas */
+.pt-zona{display:flex;align-items:flex-end;gap:10px;width:100%;min-height:128px;margin-bottom:12px;padding:12px;text-align:left;border-radius:16px;border:2px solid rgba(255,255,255,.22);color:#fff;
+  background:linear-gradient(0deg,rgba(9,10,34,.95) 12%,rgba(9,10,34,.62) 60%,rgba(9,10,34,.12)),var(--tx) center/cover}
+.pt-zona.act{border-color:var(--pt-oro);box-shadow:0 0 0 2px rgba(242,202,80,.35)}
+.pt-zona:disabled{filter:saturate(.35)}
+.pt-zona-txt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.25}.pt-zona-txt b{font:700 18px 'Cinzel',serif}.pt-zona-txt em{font-style:normal;font-weight:700;color:var(--pt-oro2)}
+.pt-zona-est{flex-shrink:0;font-weight:700;font-size:14px;padding:7px 11px;border-radius:10px;background:#10123a;border:1px solid var(--pt-borde);color:var(--pt-oro2);text-align:center}
+.pt-zona-est svg{width:20px;height:20px;margin:0 auto 2px}
+
+/* Duelo: HUD, mano e información legibles en el teléfono */
+html.av-on #scr-battle{background:radial-gradient(90% 50% at 50% 42%,#3c3fa6,#1a1c55 55%,var(--pt-noche)) !important}
+html.av-on #scr-battle>div:first-child{background:#10123a !important;padding:6px 8px !important;border-bottom:1.5px solid var(--pt-borde) !important}
+html.av-on #hudLp1,html.av-on #hudLp2{font:700 16px/1 'Rajdhani',sans-serif !important;white-space:nowrap}
+html.av-on #hudTurn{font:700 11px/1.1 'Rajdhani',sans-serif !important;letter-spacing:.04em !important;margin-top:3px;white-space:nowrap}
+html.av-on #hudPhaseSmall{font:600 11px/1.1 'Rajdhani',sans-serif !important;color:var(--pt-sua) !important;white-space:nowrap}
+/* La dificultad se elige en la pantalla Batalla, antes del duelo */
+html.av-on #scr-battle .diff-btn{display:none}
+html.av-on #scr-battle>div:first-child button{min-width:36px;min-height:36px;font-size:15px !important}
+html.av-on #blogTxt{font-size:14px !important;color:#fff !important;font-style:normal !important;white-space:normal !important;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.av-on #blogBadge{font:700 11px 'Rajdhani',sans-serif !important;padding:3px 7px !important}
+html.av-on #scr-battle .act-btn{min-height:38px;padding:0 14px !important;font:700 14px 'Rajdhani',sans-serif !important}
+html.av-on #ctxHint,html.av-on #handLbl{font:600 13px 'Rajdhani',sans-serif !important;color:var(--pt-sua) !important;letter-spacing:0 !important}
+html.av-on #cipName{font-size:15px !important}html.av-on #cipStats,html.av-on #cipEffect{font-size:13px !important;color:#e8e2ff !important;font-style:normal !important}
+html.av-on #scr-battle .cip-badge{font:700 11px 'Rajdhani',sans-serif}
+html.av-on .hcard{width:78px !important;height:112px !important}
+html.av-on .hcard-name{font:700 11px/1.05 'Rajdhani',sans-serif !important}
+html.av-on .hcard-atk,html.av-on .hcard-def,html.av-on .hcard-type{font:700 13px 'Rajdhani',sans-serif !important}
+html.av-on .hcard-lvl{font:700 10px 'Rajdhani',sans-serif !important}
+html.av-on .hcard-stars,html.av-on .hcard-rar{display:none}
+html.av-on .hand-cards{padding-top:10px !important}
+@media(max-height:700px){html.av-on .hcard{width:62px !important;height:88px !important}.pt-escena{min-height:176px}.pt-tablero{width:76%}.pt-duelista{width:36%}.pt-temp{min-height:60px}.pt-temp span{display:none}.pt-batalla{min-height:50px}#ptPortada{gap:7px}}
+@media(prefers-reduced-motion:reduce){.hud-reloj.urgente{animation:none}}
+html.av-on #albumCounter,html.av-on #dbCount{white-space:nowrap;font:700 13px 'Rajdhani',sans-serif !important}
+/* La tarjeta es un contenedor con posición: la franja de copias va bajo el nombre */
+html.av-on .av-carta .db-copias{position:absolute;z-index:4;left:0;right:0;bottom:0;border-radius:0;background:#12143a}
+html.av-on .av-carta:has(.db-copias) .av-c-pie{bottom:38px}
+html.av-on .av-carta:has(.db-copias em) .av-c-pie{bottom:50px}
+html.av-on #dbGrid .av-c-meta,html.av-on #dbGrid .av-c-cnt{display:none}
+html.av-on #dbGrid .av-c-dim{opacity:1}html.av-on #dbGrid .av-c-dim .av-c-arte{filter:brightness(.5)}
+html.av-on #scr-title.pt-activa::before,html.av-on #scr-title.pt-activa::after{display:none !important}

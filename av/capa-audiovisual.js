@@ -573,7 +573,7 @@
   if (typeof window.cardHtml === 'function') {
     const origCard = window.cardHtml;
     window.cardHtml = function (card, count, onclick, extraBadge, dimmed) {
-      try { return avCarta(card, { tag: 'db', cnt: count, onclick, dim: !!dimmed }) + (extraBadge || ''); }
+      try { return avCarta(card, { tag: 'db', cnt: count, onclick, dim: !!dimmed }).replace(/<\/div>\s*$/, (extraBadge || '') + '</div>'); }
       catch (e) { AV.errores.push('cardHtml:' + e.message); return origCard.apply(this, arguments); }
     };
     window.cardHtml._avOrig = origCard;

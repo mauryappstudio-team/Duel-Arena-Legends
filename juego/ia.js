@@ -1,0 +1,285 @@
+/* ══════════════════════════════════════════════════════════════════
+ *  Duel Arena Legends — Decisiones de la IA (juego/ia.js)
+ *
+ *  Funciones puras: reciben una VISTA del duelo y devuelven una decisión.
+ *  No tocan el tablero ni el DOM; index.html ejecuta lo que se decide aquí.
+ *
+ *  Información legítima: vista() es el único lugar que lee el estado real.
+ *  De las cartas boca abajo del jugador solo entrega la casilla: ni nombre,
+ *  ni tipo, ni ATK/DEF, ni modo. Tampoco entrega su mano ni su mazo, solo
+ *  cuántas cartas tienen. Las decisiones no pueden usar lo que no está ahí.
+ * ══════════════════════════════════════════════════════════════════ */
+(function (root) {
+  'use strict';
+
+  const N = 7;
+  const CARDINALES = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  const DIAGONALES = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const ATK_AVATAR = 500;
+  const DEF_OCULTA = 1400; // supuesto fijo sobre una carta que no se conoce
+  const LP_MAX = 4000;
+  const MAX_CAMPO = 5;
+
+  // Trampas cuyo efecto actual funciona cuando la coloca la IA
+  const TRAMPAS_UTILES = ['noAtk', 'freeze', 'web', 'weaken800', 'gravityTrap', 'slow', 'abyss', 'blockDirect', 'negate1'];
+
+  const clave = (r, c) => r * N + c;
+  const dentro = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+  const dist = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+
+  function vista(G, enHabitat) {
+    const ocup = {};
+    const v = {
+      dificultad: G.difficulty,
+      noInvocar: !!G.p2NoSummon,
+      yo: { lp: G.p2LP, pos: { ...G.p2Pos }, mano: G.p2Hand.slice(), mons: [], campo: G.p2Field.map((f) => ({ r: f.r, c: f.c, card: f.card })) },
+      rival: { lp: G.p1LP, pos: { ...G.p1Pos }, visibles: [], ocultas: [], cartasEnMano: G.p1Hand.length },
+      ocup,
+      terreno: [],
+    };
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const celda = G.board[r][c];
+        v.terreno[clave(r, c)] = celda.terrain;
+        const p = celda.piece;
+        if (!p) continue;
+        if (p.type === 'avatar') { ocup[clave(r, c)] = p.player === 'p2' ? 'yo' : 'rival'; continue; }
+        if (p.player === 'p2') {
+          ocup[clave(r, c)] = 'yo';
+          if (p.type !== 'monster') continue;
+          const m = G.p2Mons.find((x) => x.r === r && x.c === c);
+          if (!m) continue;
+          v.yo.mons.push({
+            r, c, card: p.card, mode: p.mode, oculto: !!p.facedown,
+            puede: !m.acted && !p.acted && !(p.frozen > 0),
+            atk: p.card.atk + (enHabitat(p.card, celda.terrain) ? Math.floor(p.card.atk * 0.2) : 0) + (p.boosted || 0),
+          });
+        } else {
+          ocup[clave(r, c)] = 'rival';
+          if (p.type === 'monster' && !p.facedown) {
+            const hab = enHabitat(p.card, celda.terrain);
+            const atk = p.card.atk + (hab ? Math.floor(p.card.atk * 0.2) : 0) + (p.boosted || 0);
+            v.rival.visibles.push({
+              r, c, mode: p.mode, atk, alcance: hab ? 2 : 1,
+              // valor con el que resiste un ataque (misma fórmula que aiCombat)
+              resiste: p.mode === 'atk' ? p.card.atk : p.card.def + (hab ? Math.floor(p.card.def * 0.2) : 0),
+              congelado: p.frozen > 0,
+            });
+          } else {
+            v.rival.ocultas.push({ r, c });
+          }
+        }
+      }
+    }
+    v.enHabitat = enHabitat;
+    return v;
+  }
+
+  // Casillas a las que llega una pieza. No se puede saltar piezas.
+  function alcance(ocup, r, c, rango) {
+    const out = [];
+    const add = (nr, nc, dos) => { if (dentro(nr, nc)) out.push({ r: nr, c: nc, dos: !!dos }); };
+    CARDINALES.forEach(([dr, dc]) => add(r + dr, c + dc));
+    if (rango === 2) {
+      DIAGONALES.forEach(([dr, dc]) => add(r + dr, c + dc));
+      CARDINALES.forEach(([dr, dc]) => { if (dentro(r + dr, c + dc) && !ocup[clave(r + dr, c + dc)]) add(r + 2 * dr, c + 2 * dc, true); });
+    }
+    return out;
+  }
+  const rangoDe = (v, card, r, c) => (v.enHabitat(card, v.terreno[clave(r, c)]) ? 2 : 1);
+
+  // Daño que el rival VISIBLE puede hacer el próximo turno en una casilla
+  function amenaza(v, celda, ocup) {
+    const oc = ocup || v.ocup;
+    let total = 0; let max = 0;
+    v.rival.visibles.forEach((e) => {
+      if (e.congelado) return;
+      if (alcance(oc, e.r, e.c, e.alcance).some((x) => x.r === celda.r && x.c === celda.c)) { total += e.atk; max = Math.max(max, e.atk); }
+    });
+    return { total, max };
+  }
+
+  function costoAmenaza(v, celda, ocup) {
+    const t = amenaza(v, celda, ocup).total;
+    const ocultasCerca = v.rival.ocultas.filter((o) => dist(o, celda) === 1).length;
+    return (t >= v.yo.lp ? 100000 : 0) + t * 2 + ocultasCerca * 150;
+  }
+
+  // Casillas legales para colocar: junto al avatar, luego radio 2, luego cualquiera (igual que el jugador)
+  function casillasColocar(v) {
+    const { r, c } = v.yo.pos;
+    const libre = (nr, nc) => dentro(nr, nc) && !v.ocup[clave(nr, nc)];
+    const lista = (f) => { const o = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (f(Math.max(Math.abs(i - r), Math.abs(j - c))) && libre(i, j)) o.push({ r: i, c: j }); return o; };
+    for (const f of [(d) => d === 1, (d) => d === 2, () => true]) { const o = lista(f); if (o.length) return o; }
+    return [];
+  }
+
+  // Cuánto protege una casilla: cercanía al avatar propio en la dirección del peligro
+  function valorGuardia(v, celda) {
+    const peligros = v.rival.visibles.concat(v.rival.ocultas, [v.rival.pos]);
+    const p = peligros.sort((a, b) => dist(a, v.yo.pos) - dist(b, v.yo.pos))[0];
+    return dist(v.yo.pos, p) - dist(celda, p);
+  }
+
+  // ── Avatar: atacar, retirarse o acompañar ─────────────────────────
+  function decidirAvatar(v) {
+    const { pos, lp } = v.yo;
+    const opciones = [{ tipo: 'quieto', r: pos.r, c: pos.c }];
+    CARDINALES.forEach(([dr, dc]) => {
+      const r = pos.r + dr; const c = pos.c + dc;
+      if (!dentro(r, c)) return;
+      if (!v.ocup[clave(r, c)]) opciones.push({ tipo: 'mover', r, c });
+      else if (v.rival.pos.r === r && v.rival.pos.c === c) opciones.push({ tipo: 'atacar', r, c, bono: v.rival.lp <= ATK_AVATAR ? 1e6 : 700 });
+      else {
+        const e = v.rival.visibles.find((x) => x.r === r && x.c === c);
+        if (e && ATK_AVATAR > e.resiste) opciones.push({ tipo: 'atacar', r, c, avanza: true, bono: 500 });
+      }
+    });
+    const ideal = lp <= LP_MAX / 2 ? 6 : 4; // con pocos LP se mantiene lejos
+    const puntuar = (o) => {
+      const fin = o.tipo === 'atacar' && !o.avanza ? pos : { r: o.r, c: o.c };
+      const oc = { ...v.ocup }; delete oc[clave(pos.r, pos.c)]; oc[clave(fin.r, fin.c)] = 'yo';
+      const cercania = Math.min(6, ...v.rival.visibles.concat(v.rival.ocultas).map((e) => dist(e, fin)));
+      const guardias = v.yo.mons.filter((m) => dist(m, fin) <= 2).length;
+      return (o.bono || 0) - costoAmenaza(v, fin, oc) - Math.abs(dist(fin, v.rival.pos) - ideal) * 20
+        + (lp <= LP_MAX / 2 ? cercania * 40 : cercania * 5) + guardias * 25;
+    };
+    return mejor(opciones, puntuar);
+  }
+
+  function mejor(lista, f) {
+    let b = null; let s = -Infinity;
+    lista.forEach((x) => { const p = f(x); if (p > s) { s = p; b = x; } });
+    return b;
+  }
+
+  // ── Magias ────────────────────────────────────────────────────────
+  function convieneMagia(v, card) {
+    const enPeligro = amenaza(v, v.yo.pos).total;
+    if (card.type !== 'spell') return false;
+    if (card.heal) return LP_MAX - v.yo.lp >= card.heal && (v.yo.lp <= 2200 || enPeligro >= v.yo.lp);
+    if (card.destroyAll) return v.rival.visibles.length >= 2;
+    if (card.aoe && card.dmg) return v.rival.visibles.length >= 2;
+    if (card.dmg) return v.rival.lp <= card.dmg || v.dificultad !== 'easy';
+    if (card.special === 'destroy1') {
+      return v.rival.visibles.some((e) => e.atk >= 1800 || alcance(v.ocup, e.r, e.c, e.alcance).some((x) => x.r === v.yo.pos.r && x.c === v.yo.pos.c));
+    }
+    if (card.special === 'double') return v.dificultad === 'hard' && !!fuerte(v) && objetivos(v, fuerte(v)).some((o) => o.tipo === 'avatar');
+    return false;
+  }
+  const fuerte = (v) => v.yo.mons.slice().sort((a, b) => b.card.atk - a.card.atk)[0];
+
+  // Devuelve { card, desde:'mano'|'campo', r, c } o null
+  function decidirMagia(v) {
+    const c = v.yo.mano.find((x) => convieneMagia(v, x));
+    if (c) return { card: c, desde: 'mano' };
+    const f = v.yo.campo.find((x) => convieneMagia(v, x.card));
+    return f ? { card: f.card, desde: 'campo', r: f.r, c: f.c } : null;
+  }
+
+  // ── Invocación ────────────────────────────────────────────────────
+  function decidirInvocacion(v, sacrificios) {
+    if (v.noInvocar) return null;
+    const porValor = v.yo.mons.slice().sort((a, b) => Math.max(a.card.atk, a.card.def) - Math.max(b.card.atk, b.card.def));
+    const cands = v.yo.mano.filter((c) => c.type === 'monster').map((card) => {
+      const n = sacrificios(card);
+      if (porValor.length < n || porValor.length - n >= MAX_CAMPO) return null;
+      const sac = porValor.slice(0, n);
+      const coste = sac.reduce((s, m) => s + Math.max(m.card.atk, m.card.def), 0) * (v.dificultad === 'easy' ? 0.4 : 0.6);
+      return { card, sac, neto: Math.max(card.atk, card.def) - coste };
+    }).filter((x) => x && (x.neto > 0 || !x.sac.length));
+    const el = mejor(cands, (x) => x.neto);
+    if (!el) return null;
+    const { card, sac } = el;
+    // Las casillas de los sacrificados quedan libres antes de colocar
+    const w = { ...v, ocup: { ...v.ocup } };
+    sac.forEach((m) => delete w.ocup[clave(m.r, m.c)]);
+    const enemigoFuerte = Math.max(0, ...v.rival.visibles.map((e) => e.atk));
+    const defiende = card.def > card.atk || (card.atk < enemigoFuerte && card.def >= card.atk * 0.8) || (v.yo.lp <= 1500 && !sac.length);
+    const celda = mejor(casillasColocar(w), (x) => {
+      const oc = { ...w.ocup, [clave(x.r, x.c)]: 'yo' };
+      const hab = v.enHabitat(card, v.terreno[clave(x.r, x.c)]) ? 220 : 0;
+      const riesgo = amenaza(w, x, oc).max > (defiende ? card.def : card.atk) ? 350 : 0;
+      return hab + valorGuardia(v, x) * 90 - riesgo - costoAmenaza(w, v.yo.pos, oc) * 0.5;
+    });
+    return celda ? { card, sac: sac.map((m) => ({ r: m.r, c: m.c })), modo: defiende ? 'def' : 'atk', r: celda.r, c: celda.c } : null;
+  }
+
+  // ── Trampas y señuelos ────────────────────────────────────────────
+  const trampaUtil = (c) => c.type === 'trap' && ((c.dmg && !c.onDestroy) || TRAMPAS_UTILES.includes(c.special));
+
+  function decidirCampo(v) {
+    if (v.yo.campo.length >= MAX_CAMPO) return [];
+    const celdas = casillasColocar(v).sort((a, b) => valorGuardia(v, b) - valorGuardia(v, a));
+    const out = [];
+    const trampa = v.yo.mano.filter(trampaUtil).sort((a, b) => (b.dmg || 450) - (a.dmg || 450))[0];
+    if (trampa && celdas.length > 1) out.push({ card: trampa, uso: 'trampa', ...celdas.shift() });
+    // Señuelo: una magia que ahora no sirve se coloca boca abajo como falsa trampa
+    const senuelos = v.yo.campo.filter((f) => f.card.type === 'spell').length;
+    if (v.dificultad !== 'easy' && senuelos < 2 && v.yo.campo.length + out.length < MAX_CAMPO && celdas.length > 1) {
+      const s = v.yo.mano.find((c) => c.type === 'spell' && !convieneMagia(v, c) && !(c.dmg && !c.aoe));
+      if (s) out.push({ card: s, uso: 'senuelo', ...celdas.shift() });
+    }
+    return out;
+  }
+
+  // ── Monstruos ─────────────────────────────────────────────────────
+  function objetivos(v, m) {
+    return alcance(v.ocup, m.r, m.c, rangoDe(v, m.card, m.r, m.c))
+      .filter((x) => v.ocup[clave(x.r, x.c)] === 'rival')
+      .map((x) => {
+        if (v.rival.pos.r === x.r && v.rival.pos.c === x.c) return { ...x, tipo: 'avatar' };
+        const e = v.rival.visibles.find((y) => y.r === x.r && y.c === x.c);
+        return e ? { ...x, tipo: 'visible', e } : { ...x, tipo: 'oculta' };
+      });
+  }
+
+  // azar (0-1): en Fácil, 4 de cada 10 veces toma su segunda mejor opción
+  function decidirMonstruo(v, m, azar = 1) {
+    if (!m || !m.puede) return null;
+    const peligroAvatar = costoAmenaza(v, v.yo.pos);
+    const valor = Math.max(m.card.atk, m.card.def);
+    const ops = [];
+    objetivos(v, m).forEach((o) => {
+      let p;
+      if (o.tipo === 'avatar') p = m.atk >= v.rival.lp ? 1e7 : 900 + m.atk;
+      else if (o.tipo === 'visible') {
+        const amenazaAvatar = alcance(v.ocup, o.e.r, o.e.c, o.e.alcance).some((x) => x.r === v.yo.pos.r && x.c === v.yo.pos.c);
+        if (m.atk > o.e.resiste) p = 500 + o.e.atk * 0.6 + (amenazaAvatar ? 2500 : 0);
+        else if (m.atk === o.e.resiste) p = o.e.atk - valor + (amenazaAvatar ? 2000 : 0);
+        else p = m.atk - o.e.resiste - valor;
+      } else p = (m.atk - DEF_OCULTA) * 0.5 + (dist(o, v.yo.pos) <= 1 ? 250 : 0);
+      ops.push({ tipo: 'atacar', r: o.r, c: o.c, p });
+    });
+
+    const vencibles = v.rival.visibles.filter((e) => m.atk > e.resiste);
+    const cerca = vencibles.sort((a, b) => dist(a, m) - dist(b, m))[0];
+    const meta = cerca && dist(cerca, m) < dist(v.rival.pos, m) ? cerca : v.rival.pos;
+    const defensor = m.card.def > m.card.atk || v.yo.lp <= 1200;
+    const celdas = [{ r: m.r, c: m.c, quieto: true }]
+      .concat(alcance(v.ocup, m.r, m.c, rangoDe(v, m.card, m.r, m.c)).filter((x) => !v.ocup[clave(x.r, x.c)]));
+    celdas.forEach((x) => {
+      const oc = { ...v.ocup }; delete oc[clave(m.r, m.c)]; oc[clave(x.r, x.c)] = 'yo';
+      const golpe = amenaza(v, x, oc).max;
+      const aguante = Math.max(m.card.def, m.mode === 'atk' ? m.card.atk : 0);
+      let p = (peligroAvatar - costoAmenaza(v, v.yo.pos, oc)) * 0.8; // cortar el paso hacia el avatar
+      if (golpe > aguante) p -= 500 + valor * 0.2; // retirarse de quien lo destruiría
+      p -= dist(x, meta) * (defensor ? 5 : 60);
+      if (defensor) p += valorGuardia(v, x) * 25 - Math.max(0, dist(x, v.yo.pos) - 1) * 80;
+      if (m.oculto && x.dos) p -= 120; // avanzar 2 casillas lo revela
+      if (v.enHabitat(m.card, v.terreno[clave(x.r, x.c)])) p += 40;
+      ops.push({ tipo: x.quieto ? 'quieto' : 'mover', r: x.r, c: x.c, dos: x.dos, p, golpe });
+    });
+    const ordenadas = ops.sort((a, b) => b.p - a.p);
+    const el = v.dificultad === 'easy' && azar < 0.4 && ordenadas[1] ? ordenadas[1] : ordenadas[0];
+    if (el.tipo !== 'atacar') {
+      // Postura al terminar: defensa si ahí lo pueden destruir en ataque y su DEF es mejor
+      el.modo = m.oculto ? 'def' : (el.golpe >= m.card.atk && m.card.def > m.card.atk) ? 'def' : 'atk';
+    }
+    return el;
+  }
+
+  const API = { vista, alcance, amenaza, casillasColocar, decidirAvatar, decidirMagia, convieneMagia, decidirInvocacion, decidirCampo, decidirMonstruo, trampaUtil };
+  root.DAL_IA = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
