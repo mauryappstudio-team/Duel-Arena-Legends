@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="av/capa-audiovisual.css">
 <link rel="stylesheet" href="av/pantallas.css">
+<link rel="stylesheet" href="av/portada.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1715,7 +1716,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   </div>
 
   <!-- AI BAR -->
-  <div class="ai-bar" id="aiBar">IA pensando...</div>
+  <div class="ai-bar" id="aiBar" style="display:none">IA pensando...</div>
 </div>
 
 <!-- ══ SPLASH SCREEN ══ -->
@@ -1884,10 +1885,10 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   <!-- Tabs: MI MAZO | COLECCIÓN -->
   <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;">
     <div id="dbtab-deck" onclick="setDbTab('deck')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--gold2);border-bottom:2px solid var(--gold);cursor:pointer;">
-      ⚔ Mi Mazo (<span id="dbDeckCount">0</span>/40)
+      En el mazo (<span id="dbDeckCount">0</span>/40)
     </div>
     <div id="dbtab-col" onclick="setDbTab('col')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;color:var(--dim);border-bottom:2px solid transparent;cursor:pointer;">
-      📦 Colección (<span id="dbColCount">0</span>)
+      Añadir cartas (<span id="dbColCount">0</span>)
     </div>
   </div>
 
@@ -7989,10 +7990,10 @@ function renderDbGrid() {
     } else {
       grid.innerHTML = entries.map(({card,count}) =>
         cardHtml(card, count, `dbRemoveOne(${card.id})`,
-          `<div style="position:absolute;bottom:19px;left:0;right:0;text-align:center;font-size:6px;color:rgba(255,80,80,.8);font-family:'Cinzel',serif">✕ quitar</div>`)
+          `<div class="db-copias"><span>Total <b>${estadoCopias(card.id).total}</b></span><span>Usadas <b>${count}</b></span><span>Libres <b>${estadoCopias(card.id).disponibles}</b></span><em>Quitar una</em></div>`)
       ).join('');
     }
-    $('dbInfo').textContent = `Mazo: ${CUSTOM_DECK.length}/40 · Toca una carta para quitarla · Ve a "Colección" para añadir`;
+    $('dbInfo').textContent = `Mazo: ${CUSTOM_DECK.length}/40 · Toca una carta para quitarla · Usa "Añadir cartas" para sumar otras`;
 
   } else {
     // ── TAB: COLECCIÓN ──
@@ -8966,5 +8967,6 @@ if('serviceWorker' in navigator){
 <script src="av/sfx.js"></script>
 <script src="av/capa-audiovisual.js"></script>
 <script src="av/pantallas.js"></script>
+<script src="av/portada.js"></script>
 </body>
 </html>

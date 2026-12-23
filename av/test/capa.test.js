@@ -70,21 +70,24 @@ test('el secuenciador musical programa notas sin errores', () => {
   assert.ok(notas > 300, `notas=${notas}`);
 });
 
-test('index.html: el script del juego es idéntico a main (solo se agregan líneas de carga de av/)', (t) => {
+// Hasta la orden 20261220 el motor debía ser idéntico a main. La 20261222-904 pide
+// corregir reglas, así que se protege lo que sigue sin poder cambiar: catálogo,
+// mazos, terrenos, zonas, divisiones y constantes del duelo.
+test('index.html: catálogo, mazos, terrenos, zonas, divisiones y constantes idénticos a main', (t) => {
   let base;
   try { base = execSync('git show origin/main:index.html', { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 24 }); }
   catch (e) { t.skip('sin origin/main disponible'); return; }
-  const agregadas = [
-    '<link rel="stylesheet" href="av/capa-audiovisual.css">',
-    '<link rel="stylesheet" href="av/pantallas.css">',
-    '<!-- Capa audiovisual v0.1 (solo presentación; desactivar con ?av=0) -->',
-    '<script src="av/arte.js"></script>', '<script src="av/musica.js"></script>', '<script src="av/sfx.js"></script>', '<script src="av/capa-audiovisual.js"></script>',
-    '<script src="av/pantallas.js"></script>',
-  ];
-  // Normaliza CRLF/LF: en Windows git puede convertir los saltos de línea del clon
-  const lf = (t) => t.replace(/\r\n/g, '\n');
-  const limpio = lf(html).split('\n').filter((l) => !agregadas.includes(l)).join('\n');
-  assert.strictEqual(limpio, lf(base));
+  const lf = (x) => x.replace(/\r\n/g, '\n');
+  const bloque = (src, nombre) => {
+    const m = lf(src).match(new RegExp('^const ' + nombre + '\\s*= ?(?:\\[|\\{)[\\s\\S]*?^(?:\\]|\\});', 'm'));
+    assert.ok(m, 'no se encontró ' + nombre);
+    return m[0];
+  };
+  for (const n of ['CARDS', 'DECKS', 'TERRAINS', 'HABITAT', 'ARENAS', 'RANKS', 'CAMPAIGN_WORLDS', 'MISSION_POOL']) assert.strictEqual(bloque(html, n), bloque(base, n), n);
+  for (const n of ['MAX_MONSTERS', 'BOARD_SIZE', 'START_LP', 'START_HAND', 'MAX_COPIES_DECK']) {
+    const linea = (src) => lf(src).match(new RegExp('^const ' + n + '.*$', 'm'))[0];
+    assert.strictEqual(linea(html), linea(base), n);
+  }
 });
 
 test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos', () => {
