@@ -21,3 +21,21 @@ test('tablero de portada 7×7 con los ocho territorios y sus texturas', () => {
   assert.deepStrictEqual([...usados].sort(), Object.keys(P.TERRENO).sort());
   for (const t of Object.values(P.TERRENO)) assert.ok(fs.existsSync(path.join(raiz, 'av/img/terrenos', t + '.webp')), t);
 });
+test('ocho accesos en el orden de la portada oficial, cada uno con pantalla y lugar de icono', () => {
+  assert.deepStrictEqual(P.ACCESOS.map((a) => a.txt), ['Campaña', 'Misiones diarias', 'Pase de batalla', 'Crear mazo', 'Mi álbum de cartas', 'Zona de batalla', 'Mi ranking', 'Tienda']);
+  const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+  for (const a of P.ACCESOS) {
+    assert.ok(html.includes(`id="scr-${a.ir}"`), a.ir);
+    const [cols, filas] = P.PIEZAS[a.icono[0]];
+    assert.ok(a.icono[1] < cols * filas, a.txt);
+  }
+  assert.strictEqual(new Set(P.ACCESOS.map((a) => a.icono.join())).size, 8);
+});
+test('piezas de la portada: solo se activan las que existen y están en la caché sin conexión', () => {
+  const sw = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8');
+  for (const id of P.PIEZAS_LISTAS) {
+    assert.ok(P.PIEZAS[id], 'pieza desconocida: ' + id);
+    assert.ok(fs.existsSync(path.join(raiz, 'av/portada-img', id + '.webp')), id);
+    assert.ok(sw.includes(`'./av/portada-img/${id}.webp'`), 'falta en sw.js: ' + id);
+  }
+});
