@@ -8,13 +8,14 @@
   python rutina.py portada               encargos de la portada que faltan y cupo restante
   python rutina.py intento-portada <pieza>   anota UNA imagen de portada (mismo máximo diario)
   python rutina.py procesar-portada <bandeja>  integra portada_<pieza>.png en av/portada-img (recorta el fondo verde)
+  python rutina.py cuenta "<salida>"     anota lo que devolvió verificar_cuenta.js; sin un OK reciente no se puede pedir ninguna imagen
   python rutina.py estado                resumen para el informe diario
 
 Un día reservado para la portada («reservas» del registro) no genera cartas.
 Solo toca av/img/cartas, av/portada-img, los bloques «rutina-diaria» de av/arte.js y sw.js, el registro y el inventario.
 Nunca borra ni sobrescribe originales. No cambia reglas, nombres ni estadísticas.
 """
-import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys
+import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image, ImageOps
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -43,6 +44,18 @@ console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.
     return json.loads(s.decode("utf-8"))
 def usados(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada")
 def reservado(r): return r.get("reservas", {}).get(hoy())
+CUENTA = os.path.join(tempfile.gettempdir(), "dal-cuenta-verificada.json")
+CUENTA_MIN = 60  # minutos que vale una verificación
+def cuenta(salida):
+    if os.path.exists(CUENTA): os.remove(CUENTA)
+    m = re.fullmatch(r"OK\|gemini\|Pro\|(/u/\d+)\|(\d{13})", salida.strip())
+    if not m or not -60 < time.time() - int(m[2]) / 1000 < CUENTA_MIN * 60: print("DETENER: cuenta o plan no verificados: " + salida); sys.exit(3)
+    json.dump({"ruta": m[1], "ts": int(m[2]) / 1000}, open(CUENTA, "w"))
+    print(f"cuenta Maury App Studio con plan Pro verificada en {m[1]}; vale {CUENTA_MIN} minutos")
+def exigir_cuenta():
+    try: ok = -60 < time.time() - json.load(open(CUENTA))["ts"] < CUENTA_MIN * 60
+    except (OSError, ValueError, KeyError): ok = False
+    if not ok: print("DETENER: falta verificar la cuenta Maury App Studio Pro (verificar_cuenta.js y rutina.py cuenta)"); sys.exit(3)
 def ultimo(r, cid):
     for i in reversed(r["intentos"]):
         if i["id"] == cid and i["estado"] == "pedida": return i
@@ -64,6 +77,7 @@ def siguiente(n=None):
     print(json.dumps({"fecha": hoy(), "cupo_restante": cupo, "cartas": lista}, ensure_ascii=False, indent=1))
 
 def intento(cid, texto):
+    exigir_cuenta()
     r = leer(); cid = int(cid)
     if reservado(r): print("SIN CUPO: día reservado para " + reservado(r)); sys.exit(2)
     if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
@@ -127,6 +141,7 @@ def portada():
     r = leer(); hechas = r.get("portada", {})
     print(json.dumps({"fecha": hoy(), "cupo_restante": MAX_DIA - usados(r), "faltan": {k: v for k, v in encargos()["piezas"].items() if k not in hechas}, "estilo": encargos()["estilo"]}, ensure_ascii=False, indent=1))
 def intento_portada(pieza):
+    exigir_cuenta()
     r = leer(); e = encargos()["piezas"]
     if pieza not in e: sys.exit("pieza desconocida")
     if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
@@ -171,4 +186,4 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     cmd, *a = sys.argv[1:] or ["estado"]
     {"siguiente": siguiente, "intento": intento, "anular": lambda i, m: cerrar(i, "anulada", m),
-     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "portada": portada, "intento-portada": intento_portada, "procesar-portada": procesar_portada, "estado": estado}[cmd](*a)
+     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "portada": portada, "intento-portada": intento_portada, "procesar-portada": procesar_portada, "cuenta": cuenta, "estado": estado}[cmd](*a)
