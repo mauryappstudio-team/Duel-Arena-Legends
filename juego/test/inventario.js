@@ -17,8 +17,8 @@ const basica = (c) => c.type === 'monster' && /^(unidad de combate básica)|sin 
 // nivel, y corta en 50/26/14/8/2 %. Es una propuesta: el juego usa la actual.
 const base = { common: 0, rare: 10, epic: 20, legendary: 30 };
 const orden = [...C].sort((a, b) => { const p = (c) => base[c.rarity] + (R.AVANZADAS.includes(c.id) ? 12 : 0) - (basica(c) ? 3 : 0); return p(b) - p(a) || a.id - b.id; });
-const cortes = [['Legendaria', 4], ['Épica', 16], ['Rara', 28], ['Poco común', 52], ['Común', 100]]; const rareza = {};
-{ let i = 0; cortes.forEach(([n, k]) => { for (let q = 0; q < k; q++) rareza[orden[i++].id] = n; }); }
+const cortes = [['Legendaria', 0.02], ['Épica', 0.08], ['Rara', 0.14], ['Poco común', 0.26], ['Común', 1]].map(([n, k]) => [n, Math.round(k * C.length)]); const rareza = {};
+{ let i = 0; cortes.forEach(([n, k]) => { for (let q = 0; q < k && i < orden.length; q++) rareza[orden[i++].id] = n; }); }
 
 // Problemas que se ven comparando el catálogo consigo mismo o leyendo el efecto
 const NOTA = {
@@ -35,12 +35,12 @@ const problemas = (c) => {
   return l.join(' ');
 };
 const DISP = { lanzamiento: 'Lanzamiento', progresion: 'Progresión', reserva: 'Reservada' };
-const CLASE = { universal: 'Universal', combinacion: 'De combinación', monstruo: '' };
+const CLASE = { universal: 'Universal', combinacion: 'De combinación', especializada: 'Especializada', monstruo: '' };
 const filas = C.map((c) => {
   const d = F(c); const r = R.reinoDe(c); const di = R.disponibilidad(c);
   const barajas = R.REINOS.filter((x) => x.mazo[c.id] || x.reserva[c.id]).map((x) => x.nombre);
   return { Id: c.id, Nombre: c.name, Tipo: d.tipo, Nivel: c.lv || '', ATK: c.atk || '', DEF: c.def || '', 'Hábitat': c.type === 'monster' ? d.habitat : '', 'Reino o afinidad': r ? r.nombre : '', 'Barajas iniciales': barajas.join(' / '), 'Rareza actual': d.rareza, 'Rareza propuesta': rareza[c.id],
-    Sacrificios: c.type === 'monster' ? REG.sacrificios(c, 'nueva') : '', Efecto: c.effect || '', 'Se activa': d.cuando || '', 'Duración': d.dura || '', Clase: CLASE[R.clase(c)], 'Código del efecto': basica(c) ? 'No necesita' : c.type !== 'monster' || LOS52.includes(c.id) ? 'Implementado, con prueba propia' : 'Implementado',
+    Sacrificios: c.type === 'monster' ? REG.sacrificios(c, 'nueva') : '', Efecto: c.effect || '', 'Se activa': d.cuando || '', 'Duración': d.dura || '', Clase: CLASE[R.clase(c)], 'Código del efecto': basica(c) ? 'No necesita' : c.type !== 'monster' || LOS52.includes(c.id) || c.id > 200 ? 'Implementado, con prueba propia' : 'Implementado',
     'Ilustración': arte.has(c.id) ? 'Realista' : 'Boceto', Disponibilidad: DISP[di], 'Temporada o desbloqueo': di === 'reserva' ? `Al abrir ${d.habitat}` : di === 'progresion' ? 'Oro I o sobre premium' : 'Temporada 1', 'Posibles problemas': problemas(c), _c: c };
 });
 module.exports = { filas, C, mon, arte, basica, rareza, problemas };
@@ -61,7 +61,7 @@ if (require.main === module) {
   const META = { 1: 2, 2: 4, 3: 4, 4: 5, 5: 3, 6: 3, 7: 2, 8: 1, 9: 1 }; let tf = 0, ts = 0;
   R.REINOS.forEach((r) => { const v = []; let f = 0, s = 0; for (let l = 1; l <= 9; l++) { const k = mon.filter((c) => c.habitat === r.habitat && c.lv === l).length; f += Math.max(0, META[l] - k); s += Math.max(0, k - META[l]); v.push(`${k}/${Math.max(0, META[l] - k)}`); } tf += f; ts += s; console.log(r.nombre, v.join(' '), 'faltan', f, 'sobran', s, 'neto', f - s); });
   console.log('total faltan', tf, 'sobran', ts);
-  const cl = (t, k) => filas.filter((f) => f._c.type === t && R.clase(f._c) === k).length; console.log('magias', cl('spell', 'universal'), cl('spell', 'combinacion'), 'trampas', cl('trap', 'universal'), cl('trap', 'combinacion'));
+  const cl = (t, k) => filas.filter((f) => f._c.type === t && R.clase(f._c) === k).length; console.log('magias', cl('spell', 'universal'), cl('spell', 'combinacion'), cl('spell', 'especializada'), 'trampas', cl('trap', 'universal'), cl('trap', 'combinacion'));
   console.log('disp', JSON.stringify(filas.reduce((a, f) => { const k = f.Disponibilidad + '/' + f.Tipo; a[k] = (a[k] || 0) + 1; return a; }, {})));
   const en = filas.filter((f) => f['Barajas iniciales']); console.log('en barajas', en.length, 'sin arte', en.filter((f) => f['Ilustración'] === 'Boceto').length, '| lanzamiento sin arte', filas.filter((f) => f.Disponibilidad === 'Lanzamiento' && f['Ilustración'] === 'Boceto').length, '| arte total', arte.size, 'de reservadas', filas.filter((f) => f.Disponibilidad === 'Reservada' && f['Ilustración'] === 'Realista').length);
   filas.filter((f) => f['Posibles problemas'] && !R.AVANZADAS.includes(f.Id)).forEach((f) => console.log(f.Id, f.Nombre, '|', f.Disponibilidad, '|', f['Posibles problemas']));

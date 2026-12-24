@@ -42,6 +42,7 @@
     web: 'Lo que queda del turno y los 2 turnos siguientes del monstruo.',
     abyss: 'Lo que queda del turno y los 3 turnos siguientes del monstruo.',
     iceStorm: 'Lo que queda del turno y el turno siguiente del monstruo.',
+    whirlTrap: 'Lo que queda del turno y 1 o 2 turnos siguientes del monstruo.', roots: 'Lo que queda del turno y 1 o 2 turnos siguientes del monstruo.', avalanche: 'La pérdida de ATK es permanente.',
     slow: 'El próximo turno del monstruo.',
     weaken800: 'Permanente.', gravityTrap: 'Permanente.',
     quake: 'Hasta el final de tu próximo turno.',
@@ -51,6 +52,7 @@
     fog: 'Hasta el final del próximo turno del rival.', dmgMirror: 'Hasta que recibas el próximo daño.',
     // Magias
     shield: 'Este turno y el turno siguiente del rival.', double: 'Hasta el final de tu turno.', noSummon: 'El próximo turno del rival.',
+    tide: 'Este turno.', fury: 'Hasta el final de tu turno.', bastion: 'Hasta el final del próximo turno del rival.',
     revealTraps: 'Este turno.', alertReveal: 'Este turno.', weaken: 'Este turno.', stealPower: 'Hasta el final de tu turno.',
     massSummon: 'Este turno.', luckyDraw: 'Este turno.', defBarrier: '2 turnos.', extraMove: 'Este turno.', tailwind: 'Este turno.',
     paralyze: 'El próximo turno del monstruo.', crystalize: 'Los 2 próximos turnos del monstruo.', powerPotion: 'Hasta el final de tu turno.',
@@ -123,7 +125,7 @@
     if (N && op.coleccion) {
       const r = N.reinoDe(card); const e = N.disponibilidad(card);
       if (r) d.filas.push([card.type === 'monster' ? 'Reino' : 'Afinidad', r.nombre]);
-      if (card.type !== 'monster') d.filas.push(['Uso', N.clase(card) === 'combinacion' ? 'De combinación: sirve en cualquier mazo' : 'Universal: sirve en cualquier mazo']);
+      if (card.type !== 'monster') d.filas.push(['Uso', N.clase(card) === 'especializada' ? `Especializada: pensada para monstruos o casillas de ${TERRENO[card.clan]}` : N.clase(card) === 'combinacion' ? 'De combinación: sirve en cualquier mazo' : 'Universal: sirve en cualquier mazo']);
       d.filas.push(['Cómo se consigue', { lanzamiento: 'Duelos, campaña, misiones y sobres', progresion: 'Sobres premium, o en cualquier sobre desde Oro I', reserva: 'Llegará con su reino, en otra temporada' }[e]]);
     }
     if (d.cuando) d.filas.push(['Se activa', d.cuando]);

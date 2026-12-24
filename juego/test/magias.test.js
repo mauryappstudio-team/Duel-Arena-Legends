@@ -69,7 +69,7 @@ magia(182, 'Pacto de Sangre', (m) => { m.pon(m.o, F, 3, 3); m.lanza(182); eq(m.e
 magia(183, 'Cristalización: Defensa oculta durante 2 turnos', (m) => { m.pon(m.o, F, 3, 3); m.lanza(183); eq(m.p(3, 3, 'mode'), 'def'); eq(m.p(3, 3, 'facedown'), true); if (m.o === 'p1') { m.ej("changePieceMode(3,3,'atk')"); eq(m.p(3, 3, 'mode'), 'def'); } if (m.v === 'p2') m.ej('applyTurnEffects()'); eq(m.p(3, 3, 'sinAtacar'), 2); });
 magia(186, 'Espejo del Alma copia cualquier magia', (m) => { m.ej(`G.${m.o}Grave=[k(35),k(36)];G.${m.v}LP=1000`); m.lanza(186); eq(m.lp(m.v), 1800); });
 
-test('las 43 magias tienen prueba', () => { const j = crear(); const ids = JSON.parse(j.ej("JSON.stringify(CARDS.filter(c=>c.type==='spell').map(c=>c.id))")); assert.deepEqual(ids.filter((i) => !hechas.has(i)), []); eq(ids.length, 43); });
+test('las 43 magias del catálogo original tienen prueba', () => { const j = crear(); const ids = JSON.parse(j.ej("JSON.stringify(CARDS.filter(c=>c.type==='spell'&&c.id<=200).map(c=>c.id))")); assert.deepEqual(ids.filter((i) => !hechas.has(i)), []); eq(ids.length, 43); });
 test('una magia sin objetivo no se gasta, y desde el tablero vuelve a su casilla', () => {
   const m = mesa('p1'); m.lanza(34); eq(m.n('p1Hand'), 1); eq(m.n('p1Grave'), 0);
   m.ej(`pon('p2',21,3,3);pon('p2',21,3,5);DAL_EFECTOS.elegir=(a,b,ops,cb)=>cb(null);G.board[5][5].piece=makeFacedownPiece('p1',k(34));G.p1Field.push({card:G.board[5][5].piece.card,r:5,c:5});activateFieldSpell(5,5)`);

@@ -29,28 +29,28 @@
     { id: 'reino_oceano', habitat: 'ocean', nombre: 'Imperio del Océano', ico: '🌊', borde: '#2aa9e0', fondo: 'linear-gradient(135deg,#00182e,#00456b)', insignia: 63,
       lema: 'Quien domina la marea decide dónde se combate.', estilo: 'Control y movilidad',
       fuertes: ['Aturde y congela a quien la ataca', 'Muros que cierran el paso', 'Mueve y frena a los monstruos rivales'], ejemplos: [61, 65, 85],
-      mazo: { 90: 3, 119: 3, 85: 2, 163: 2, 27: 1, 110: 2, 157: 1, 18: 1, 13: 1, 94: 1, 156: 2, 158: 2, 75: 1, 10: 1, 78: 1, 8: 1, 82: 1, 36: 1, 44: 1, 45: 1, 140: 1, 35: 1, 131: 1, 40: 1, 129: 1, 60: 1, 57: 1, 192: 1, 50: 1, 152: 1, 58: 1 },
-      reserva: { 173: 1, 75: 1, 105: 2, 110: 1, 72: 1, 181: 1, 37: 1, 146: 1, 155: 1 } },
+      mazo: { 90: 2, 119: 2, 85: 2, 163: 1, 27: 1, 110: 1, 157: 1, 18: 1, 156: 2, 158: 2, 75: 1, 10: 1, 78: 1, 8: 1, 36: 1, 44: 1, 45: 1, 140: 1, 35: 1, 40: 1, 129: 1, 60: 1, 57: 1, 192: 1, 50: 1, 152: 1, 201: 1, 202: 1, 203: 2, 204: 1, 216: 1, 217: 1, 13: 1, 94: 1 },
+      reserva: { 173: 1, 75: 1, 105: 1, 110: 1, 72: 1, 181: 1, 37: 1, 146: 1, 155: 1, 202: 1 } },
     { id: 'reino_fuego', habitat: 'volcano', nombre: 'Imperio del Fuego', ico: '🔥', borde: '#ff6a2b', fondo: 'linear-gradient(135deg,#2a0600,#6b1c00)', insignia: 1,
       lema: 'Golpea primero y no dejes nada en pie.', estilo: 'Ofensiva y daño adicional',
       fuertes: ['Dragones que se refuerzan entre sí', 'Daño extra al avatar rival', 'Destruye cartas ocultas'], ejemplos: [96, 69, 80],
-      mazo: { 112: 3, 178: 3, 120: 3, 96: 3, 117: 1, 108: 1, 26: 1, 172: 1, 115: 1, 15: 2, 9: 1, 69: 2, 88: 1, 12: 1, 80: 1, 166: 1, 35: 1, 42: 1, 45: 1, 185: 1, 38: 1, 135: 1, 44: 1, 40: 1, 51: 1, 58: 1, 147: 1, 194: 1, 150: 1, 197: 1 },
-      reserva: { 9: 1, 15: 1, 94: 1, 19: 1, 13: 1, 22: 1, 33: 1, 129: 1, 55: 1, 57: 1 } },
+      mazo: { 112: 2, 178: 2, 120: 2, 96: 3, 117: 1, 26: 1, 15: 2, 9: 1, 69: 2, 88: 1, 12: 1, 80: 1, 166: 1, 35: 1, 42: 1, 45: 1, 135: 1, 44: 1, 40: 1, 51: 1, 147: 1, 194: 1, 150: 1, 197: 1, 206: 1, 208: 1, 209: 1, 207: 1, 205: 1, 218: 1, 219: 1, 172: 1, 185: 1 },
+      reserva: { 9: 1, 15: 1, 19: 1, 13: 1, 22: 1, 33: 1, 129: 1, 55: 1, 57: 1, 208: 1 } },
     { id: 'reino_bosque', habitat: 'forest', nombre: 'Guardianes del Bosque', ico: '🌿', borde: '#5fc24a', fondo: 'linear-gradient(135deg,#04170a,#14501f)', insignia: 74,
       lema: 'El bosque se cura, espera y devuelve cada golpe.', estilo: 'Recuperación y cooperación',
       fuertes: ['Recupera puntos de vida', 'Veneno que desgasta al rival', 'Trampas y refuerzos entre aliados'], ejemplos: [167, 8, 91],
-      mazo: { 106: 1, 114: 2, 174: 1, 26: 2, 108: 2, 13: 2, 19: 2, 83: 2, 91: 2, 115: 1, 88: 2, 100: 2, 165: 1, 167: 1, 8: 1, 74: 1, 82: 1, 36: 1, 42: 1, 130: 1, 41: 1, 44: 1, 185: 1, 33: 1, 132: 1, 52: 1, 56: 1, 151: 1, 197: 1, 192: 1, 57: 1 },
-      reserva: { 106: 1, 174: 1, 165: 1, 90: 1, 180: 1, 18: 1, 136: 1, 184: 1, 195: 1, 58: 1 } },
+      mazo: { 114: 1, 174: 1, 26: 1, 13: 2, 19: 2, 83: 2, 91: 2, 88: 1, 100: 2, 165: 1, 167: 1, 8: 1, 74: 1, 82: 1, 36: 1, 130: 1, 41: 1, 44: 1, 185: 1, 33: 1, 132: 1, 52: 1, 56: 1, 151: 1, 197: 1, 192: 1, 210: 2, 211: 2, 212: 2, 213: 1, 220: 1, 221: 1 },
+      reserva: { 106: 1, 174: 1, 165: 1, 180: 1, 18: 1, 136: 1, 184: 1, 195: 1, 58: 1, 212: 1 } },
     { id: 'reino_montana', habitat: 'mountain', nombre: 'Guardianes de la Montaña', ico: '⛰️', borde: '#a9c4dc', fondo: 'linear-gradient(135deg,#0d1722,#3a5068)', insignia: 82,
       lema: 'La montaña no se mueve: se mueve quien la ataca.', estilo: 'Resistencia y control',
       fuertes: ['Hielo que inmoviliza', 'Defensas altas', 'Guerreros y alados que resisten'], ejemplos: [78, 157, 62],
-      mazo: { 110: 1, 117: 2, 172: 2, 177: 2, 115: 2, 180: 2, 18: 1, 89: 1, 94: 1, 157: 2, 27: 1, 17: 1, 7: 1, 10: 1, 72: 2, 81: 1, 168: 1, 78: 1, 82: 1, 32: 1, 132: 1, 140: 1, 45: 1, 44: 1, 36: 1, 33: 1, 41: 1, 193: 1, 59: 1, 54: 1, 60: 1, 144: 1, 192: 1 },
-      reserva: { 18: 1, 164: 1, 89: 1, 22: 1, 85: 1, 83: 1, 183: 1, 128: 1, 56: 1, 58: 1 } },
+      mazo: { 117: 1, 172: 1, 177: 2, 115: 2, 180: 2, 18: 1, 89: 1, 94: 1, 157: 2, 27: 1, 17: 1, 7: 1, 10: 1, 72: 2, 81: 1, 168: 1, 78: 1, 82: 1, 32: 1, 132: 1, 140: 1, 45: 1, 44: 1, 36: 1, 33: 1, 193: 1, 59: 1, 54: 1, 60: 1, 144: 1, 215: 2, 214: 1, 222: 1, 223: 1 },
+      reserva: { 18: 1, 164: 1, 89: 1, 22: 1, 83: 1, 183: 1, 128: 1, 56: 1, 58: 1, 214: 1 } },
   ];
 
   // ── Magias y trampas: clase según lo que hace el código, no por su nombre ──
-  // Hoy ninguna mira el hábitat ni la clase del monstruo, así que no hay
-  // especializadas. La afinidad solo dice qué reino les saca más partido.
+  // Especializada: su efecto mira el hábitat (campo `clan`, juego/cartas.js).
+  // En las demás, la afinidad solo dice qué reino les saca más partido.
   const COMBINACION = [37, 131, 184, 139, 38, 126, 185, 30, 122, 127, 186, 199, 190, 191, 143];
   const AFINIDAD = {
     ocean: [37, 45, 50, 57, 60, 131, 139, 140, 146, 152, 155, 181, 196, 198],
@@ -60,9 +60,10 @@
   };
   function clase(card) {
     if (card.type === 'monster') return 'monstruo';
+    if (card.clan) return 'especializada';
     return COMBINACION.includes(card.id) ? 'combinacion' : 'universal';
   }
-  const afinidad = (card) => (card.type === 'monster' ? card.habitat : Object.keys(AFINIDAD).find((h) => AFINIDAD[h].includes(card.id)) || null);
+  const afinidad = (card) => (card.type === 'monster' ? card.habitat : card.clan || Object.keys(AFINIDAD).find((h) => AFINIDAD[h].includes(card.id)) || null);
   const reinoDe = (card) => REINOS.find((r) => r.habitat === afinidad(card)) || null;
 
   /** 'lanzamiento' | 'progresion' | 'reserva' */

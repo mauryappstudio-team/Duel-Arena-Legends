@@ -1941,6 +1941,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <div id="fxLayer"></div>
 
 <script src="juego/reglas.js"></script>
+<script src="juego/cartas.js"></script>
 <script src="juego/reinos.js"></script>
 <script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
@@ -2450,6 +2451,7 @@ const DECKS = [
     ],
   },
 ];
+DAL_CARTAS.sumar(CARDS); // cartas nuevas (juego/cartas.js)
 DAL_REINOS.preparar(DECKS); // barajas de los cuatro reinos (juego/reinos.js)
 
 // ─── GENERADOR DE TABLERO ALEATORIO ──────────────
@@ -4795,7 +4797,8 @@ function selectPiece(r, c) {
     const card = piece.card;
     const terrain = G.board[r][c].terrain;
     const onHab = inHabitat(card, terrain);
-    const n = DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), card, r, c) + pasosExtra(piece);
+    const t = DAL_REGLAS.tablero(G,'p1');
+    const n = DAL_REGLAS.frenado(t, r, c, 'yo') ? 1 : DAL_REGLAS.pasos(t, card, r, c) + pasosExtra(piece);
     setCtx(`${card.name} · ${onHab?'En su hábitat: ':''}${n===1?'1 paso':'hasta '+n+' pasos'} · Verde = mover · Rojo = atacar`);
     setBlog('⚔ MONSTRUO',`${card.name} ${piece.facedown?'(boca abajo)':piece.mode==='atk'?'· Modo Ataque':'· Modo Defensa'}`,'bb-info');
   }
@@ -4806,7 +4809,7 @@ function calcHighlights(r, c, piece) { G.highlights = getMoves(r, c, piece); }
 // Pasos añadidos por Viento Favorable e Impulso
 function pasosExtra(piece) {
   if(piece.player!=='p1' || piece.type!=='monster') return 0;
-  return (G.p1TailWind?1:0) + (G.p1ExtraMove?1:0);
+  return (G.p1TailWind?1:0) + (G.p1ExtraMove?1:0) + (G.p1Marea && piece.card.habitat==='ocean'?1:0);
 }
 
 // Casillas a las que puede moverse o atacar una pieza propia. Las reglas
@@ -4918,7 +4921,7 @@ function movePiece(fr, fc, tr, tc, camino) {
     const mon = G.p1Mons.find(m=>m.r===fr&&m.c===fc);
     if(!mon) return;
     // Impulso sirve a un solo monstruo y se gasta cuando aprovecha el paso extra
-    if(G.p1ExtraMove && camino.length > DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), piece.card, fr, fc) + (G.p1TailWind?1:0)) G.p1ExtraMove = false;
+    if(G.p1ExtraMove && camino.length > DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), piece.card, fr, fc) + pasosExtra(piece) - 1) G.p1ExtraMove = false;
     piece.movio = true;
     const sigue = !piece.ataco && DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[fr][fc].terrain));
     mon.acted = piece.acted = !sigue;
@@ -5550,7 +5553,7 @@ function tryPlaceCard(r, c) {
 // ══════════════════════════════════════════════════
 //  MAGIAS DESDE MANO
 // ══════════════════════════════════════════════════
-// Efectos de las 43 magias: juego/magias.js, igual para el jugador y la IA.
+// Efectos de las magias: juego/magias.js, igual para el jugador y la IA.
 // `origen`: casilla de la que salió si estaba boca abajo en el tablero
 function castSpellFromHand(handIdx, origen) {
   closeModal('modalCard');

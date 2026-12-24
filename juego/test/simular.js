@@ -13,7 +13,7 @@ const MAZOS = process.env.MAZOS === 'antiguos' ? ['dragons', 'undead', 'nature',
 const LOS52 = require('./auditoria52.json'); const uso = { p1: {}, p2: {} };
 const cruces = {};
 const BOT = `
-globalThis.espejo=()=>({difficulty:'${yo}',p2NoSummon:false,p2LP:G.p1LP,p1LP:G.p2LP,p2Pos:G.p1Pos,p1Pos:G.p2Pos,p2Hand:G.p1Hand,p1Hand:G.p2Hand,p2Deck:G.p1Deck,p2Grave:G.p1Grave,p1Grave:G.p2Grave,p2Shield:G.p1Shield,p2Fuerza:G.p1Fuerza,p2Field:G.p1Field,p1Field:G.p2Field,p2Mons:G.p1Mons,p1Mons:G.p2Mons,turnNum:G.turnNum,_bloqueo:G._bloqueo,caidos:G.caidos&&{p1:G.caidos.p2,p2:G.caidos.p1},
+globalThis.espejo=()=>({difficulty:'${yo}',p2NoSummon:false,p2LP:G.p1LP,p1LP:G.p2LP,p2Pos:G.p1Pos,p1Pos:G.p2Pos,p2Hand:G.p1Hand,p1Hand:G.p2Hand,p2Deck:G.p1Deck,p2Grave:G.p1Grave,p1Grave:G.p2Grave,p2Shield:G.p1Shield,p2Fuerza:G.p1Fuerza,p2Marea:G.p1Marea,p2Field:G.p1Field,p1Field:G.p2Field,p2Mons:G.p1Mons,p1Mons:G.p2Mons,turnNum:G.turnNum,_bloqueo:G._bloqueo,caidos:G.caidos&&{p1:G.caidos.p2,p2:G.caidos.p1},
   board:G.board.map(f=>f.map(x=>({terrain:x.terrain,piece:x.piece&&{...x.piece,player:x.piece.player==='p1'?'p2':'p1'}})))});
 globalThis.colocar=(card,r,c,mode)=>{G.pendingCard={card,handIdx:G.p1Hand.indexOf(card),mode};G.highlights=[{r,c,type:'hl-place'}];tryPlaceCard(r,c);};
 globalThis.turnoBot=()=>{

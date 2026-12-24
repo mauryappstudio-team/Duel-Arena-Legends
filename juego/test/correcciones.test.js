@@ -215,7 +215,7 @@ test('la IA no distingue qué carta oculta tiene delante', () => {
 });
 
 // ── Ficha y efectos corregidos ──────────────────────────────────────
-test('la ficha de las 200 cartas tiene todos sus datos', () => {
+test('la ficha de todas las cartas tiene todos sus datos', () => {
   const j = crear();
   for (const [id, tipo] of plano(j, 'CARDS.map(c=>[c.id,c.type])')) {
     const d = plano(j, `DAL_FICHA.datos(carta0(${id}))`.replace('carta0(' + id + ')', `CARDS.find(c=>c.id===${id})`));

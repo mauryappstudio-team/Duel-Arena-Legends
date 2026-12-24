@@ -2,23 +2,23 @@
 
 Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Los sacrificios salen de `juego/reglas.js`.
 
-200 cartas: 113 monstruos, 43 magias y 44 trampas. No hay monstruos de nivel 10.
+223 cartas: 128 monstruos, 47 magias y 48 trampas. No hay monstruos de nivel 10.
 
 ## Resumen por nivel
 
 | Nivel | Cartas | ATK medio | ATK mín-máx | DEF media | Sacrificios antes | Sacrificios ahora |
 |---|---|---|---|---|---|---|
-| 1 | 12 | 663 | 500-800 | 704 | 0 | 0 |
-| 2 | 18 | 1064 | 900-1300 | 908 | 0 | 0 |
-| 3 | 8 | 1100 | 600-1400 | 1275 | 0 | 0 |
-| 4 | 22 | 1659 | 1300-2000 | 1373 | 1 | **0** |
+| 1 | 14 | 682 | 500-850 | 696 | 0 | 0 |
+| 2 | 20 | 1068 | 900-1300 | 920 | 0 | 0 |
+| 3 | 14 | 1189 | 600-1450 | 1229 | 0 | 0 |
+| 4 | 25 | 1660 | 1300-2000 | 1352 | 1 | **0** |
 | 5 | 14 | 1757 | 1500-2000 | 1536 | 1 | 1 |
-| 6 | 14 | 2171 | 1800-2600 | 1900 | 2 | **1** |
-| 7 | 12 | 2200 | 1700-2600 | 2225 | 2 | 2 |
+| 6 | 15 | 2147 | 1800-2600 | 1933 | 2 | **1** |
+| 7 | 13 | 2208 | 1700-2600 | 2223 | 2 | 2 |
 | 8 | 7 | 2871 | 2600-3200 | 2771 | 3 | **2** |
 | 9 | 6 | 3217 | 3000-3500 | 2417 | 3 | 3 |
 
-La regla nueva cambia los niveles 4, 6 y 8: 43 monstruos piden un sacrificio menos. Ninguno pide más.
+La regla nueva cambia los niveles 4, 6 y 8: 47 monstruos piden un sacrificio menos. Ninguno pide más.
 
 ## Monstruos cuyo efecto no tiene código propio
 
@@ -28,9 +28,11 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 
 | Id | Carta | Nivel | ATK | DEF | Hábitat | Sacr. antes | Sacr. ahora | Efecto |
 |---|---|---|---|---|---|---|---|---|
+| 205 | Chispa Errante | 1 | 850 | 500 | Volcán | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 25 | Gnomo Explorador | 1 | 800 | 900 | Pradera | 0 | 0 | Al moverse junto a una carta boca abajo rival, la revela automáticamente. |
 | 105 | Pez Eléctrico | 1 | 800 | 700 | Océano | 0 | 0 | Al ser destruido inflige 200 de daño al monstruo que lo destruyó. |
 | 176 | Murciélago de Cueva | 1 | 750 | 550 | Oscuridad | 0 | 0 | Sin efecto especial. Criatura nocturna básica. |
+| 214 | Cabra de Risco | 1 | 750 | 800 | Montaña | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 28 | Fantasma Menor | 1 | 700 | 700 | Oscuridad | 0 | 0 | Puede moverse a través de monstruos rivales sin activar trampas al paso. |
 | 111 | Goblin Ladrón | 1 | 700 | 600 | Oscuridad | 0 | 0 | Al moverse a casilla adyacente a carta boca abajo rival: puede moverla 1 casilla. |
 | 174 | Pixie Traviesa | 1 | 700 | 600 | Bosque | 0 | 0 | Al moverse: puede intercambiarse de posición con 1 monstruo aliado adyacente. |
@@ -41,6 +43,7 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 106 | Eslime Venenoso | 1 | 500 | 800 | Bosque | 0 | 0 | El monstruo que lo destruya no puede atacar el turno siguiente. |
 | 114 | Sapo Venenoso | 1 | 500 | 900 | Bosque | 0 | 0 | Al ser destruido: el rival pierde 150 LP por veneno. |
 | 24 | Lobo de la Estepa | 2 | 1300 | 700 | Pradera | 0 | 0 | Gana +100 ATK por cada otro Lobo de la Estepa aliado presente en el campo. |
+| 201 | Recluta de Coral | 2 | 1250 | 900 | Océano | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 21 | Guerrero Común | 2 | 1200 | 1000 | Pradera | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 108 | Hobgoblin | 2 | 1200 | 800 | Bosque | 0 | 0 | Gana +150 ATK si hay otro Hobgoblin aliado en campo. |
 | 178 | Lagarto de Fuego | 2 | 1150 | 750 | Volcán | 0 | 0 | Al estar en volcán gana +200 ATK. |
@@ -55,14 +58,21 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 104 | Enano Minero | 2 | 1000 | 1200 | Tierra | 0 | 0 | Al estar adyacente a una casilla de tierra gana +200 DEF. |
 | 110 | Tritón Joven | 2 | 1000 | 1100 | Océano | 0 | 0 | En casilla de océano no puede ser objetivo de trampas de daño menor a 300. |
 | 116 | Cuervos Oscuros | 2 | 1000 | 800 | Oscuridad | 0 | 0 | Al moverse: puede pasar por casillas ocupadas por trampas propias sin activarlas. |
+| 202 | Raya Centinela | 2 | 950 | 1150 | Océano | 0 | 0 | Mientras está en océano gana +200 DEF. |
 | 103 | Escarabajo Arcano | 2 | 900 | 1100 | Tierra | 0 | 0 | Al moverse a una casilla de tierra: roba 1 carta del mazo. |
 | 107 | Sacerdote Novato | 2 | 900 | 1000 | Pradera | 0 | 0 | Al ser invocado: recuperas 200 LP. |
 | 175 | Escudero Fiel | 2 | 900 | 1300 | Pradera | 0 | 0 | El avatar aliado adyacente no puede ser atacado directamente. |
+| 211 | Cazadora de Zarzas | 3 | 1450 | 1000 | Bosque | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 115 | Monje Errante | 3 | 1400 | 900 | Montaña | 0 | 0 | Puede moverse 2 casillas en diagonal en su hábitat sin revelarse. |
+| 206 | Salamandra de Ceniza | 3 | 1400 | 900 | Volcán | 0 | 0 | Al destruir un monstruo rival en combate, el rival pierde 150 LP. |
 | 119 | Pez Espada | 3 | 1350 | 1050 | Océano | 0 | 0 | Puede atacar a monstruos a 2 casillas de distancia en línea recta. |
+| 207 | Forjador de Brasas | 3 | 1350 | 1200 | Volcán | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 113 | Centinela de Pradera | 3 | 1300 | 1100 | Pradera | 0 | 0 | Los avatares aliados adyacentes no reciben daño de trampas. |
 | 180 | Oso Polar | 3 | 1250 | 1150 | Montaña | 0 | 0 | En montaña no puede ser objetivo de magias de daño directo. |
+| 212 | Guardabosques | 3 | 1250 | 1200 | Bosque | 0 | 0 | Gana +150 ATK mientras tenga contiguo otro monstruo tuyo de Bosque. |
 | 120 | Minero de Obsidiana | 3 | 1200 | 1300 | Volcán | 0 | 0 | Al destruir una carta boca abajo rival: el rival pierde 200 LP. |
+| 210 | Ciervo de Musgo | 3 | 1200 | 1300 | Bosque | 0 | 0 | Mientras está en bosque, tus monstruos contiguos ganan +100 DEF. |
+| 215 | Vigía de la Cumbre | 3 | 1200 | 1400 | Montaña | 0 | 0 | Mientras está en montaña, los efectos de las cartas rivales no pueden moverlo. |
 | 23 | Golem Pequeño | 3 | 900 | 1400 | Tierra | 0 | 0 | No es destruido si el ATK del monstruo atacante es menor que su DEF. |
 | 173 | Cangrejo Blindado | 3 | 800 | 1500 | Océano | 0 | 0 | No puede ser movido por efectos de cartas del rival. |
 | 27 | Tortuga Arcana | 3 | 600 | 1800 | Océano | 0 | 0 | Ninguna pieza rival puede pasar a través de su casilla. Actúa como muro. |
@@ -70,11 +80,13 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 84 | Caballero del Alba | 4 | 1900 | 1100 | Pradera | 1 | 0 | En el turno 1 de la partida tiene ATK doble. |
 | 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | Montaña | 1 | 0 | Puede atacar al avatar rival desde cualquier casilla si no hay monstruos en medio. |
 | 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | Montaña | 1 | 0 | Gana +150 ATK por cada casilla de hielo adyacente a su posición. |
+| 208 | Jinete de Magma | 4 | 1850 | 1000 | Volcán | 1 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 13 | Elfo Arquero | 4 | 1800 | 1200 | Bosque | 1 | 0 | Puede atacar directamente al avatar rival si no hay monstruos rivales entre ambos. |
 | 18 | Grifo Dorado | 4 | 1800 | 1600 | Montaña | 1 | 0 | Puede moverse hasta 2 casillas en cualquier dirección incluso estando en modo Ataque. |
 | 90 | Guerrero del Océano | 4 | 1800 | 1400 | Océano | 1 | 0 | En casillas de océano puede atacar sin que el rival active trampas adyacentes. |
 | 96 | Dragón Joven | 4 | 1800 | 1300 | Volcán | 1 | 0 | Gana +200 ATK por cada dragón aliado en campo. |
 | 164 | Pegaso Negro | 4 | 1800 | 1400 | Montaña | 1 | 0 | Puede saltar sobre 1 pieza aliada al moverse (no a rivales). |
+| 203 | Arponero Abisal | 4 | 1750 | 1200 | Océano | 1 | 0 | El monstruo que ataca y sobrevive al combate no puede moverse en su próximo turno. |
 | 14 | Zombie Guerrero | 4 | 1700 | 900 | Oscuridad | 1 | 0 | Al ser destruido en combate: coloca un Fantasma Menor boca abajo en su casilla. |
 | 16 | Caballero Lunar | 4 | 1700 | 1900 | Oscuridad | 1 | 0 | Durante el turno del rival su DEF aumenta en 300 puntos automáticamente. |
 | 89 | Mago de Trueno | 4 | 1700 | 1300 | Montaña | 1 | 0 | Al activar una magia de daño: ese daño se incrementa en 200. |
@@ -86,6 +98,7 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 83 | Araña Tejedora | 4 | 1400 | 1600 | Bosque | 1 | 0 | Al colocar una trampa en campo: el rival pierde 200 LP inmediatamente. |
 | 91 | Dríada del Bosque | 4 | 1400 | 1800 | Bosque | 1 | 0 | Al inicio de tu turno recuperas 50 LP si está en su hábitat. Máximo 6 turnos (300 LP total). |
 | 98 | Elemental de Tierra | 4 | 1400 | 2000 | Tierra | 1 | 0 | Los monstruos aliados en casillas de Tierra adyacentes ganan +200 DEF. |
+| 209 | Sacerdotisa de la Llama | 4 | 1400 | 1400 | Volcán | 1 | 0 | Cada vez que usas una magia de daño, recuperas 100 LP. |
 | 85 | Sirena Encantadora | 4 | 1300 | 1700 | Océano | 1 | 0 | El monstruo rival que la ataque queda aturdido: no puede atacar el siguiente turno. |
 | 163 | Golem de Sal | 4 | 1300 | 1900 | Océano | 1 | 0 | No puede ser destruido por magias. Solo por combate directo. |
 | 88 | Oso Berserker | 5 | 2000 | 1200 | Bosque | 1 | 1 | Si recibe un ataque y sobrevive (el atacante es destruido): gana +400 ATK hasta el fin del turno siguiente. |
@@ -116,12 +129,14 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 77 | Brujo del Pantano | 6 | 2000 | 1900 | Oscuridad | 2 | 1 | Al activar una trampa tuya: el monstruo que la activó pierde 600 ATK permanente. |
 | 75 | Espíritu del Mar | 6 | 1900 | 2400 | Océano | 2 | 1 | Al inicio de tu turno recuperas 50 LP si está en casilla de océano. Máximo 6 turnos (300 LP total). |
 | 81 | Oráculo Ancestral | 6 | 1800 | 2300 | Montaña | 2 | 1 | Al ser invocado: revela todas las cartas boca abajo del rival durante 1 turno. |
+| 213 | Ent Centenario | 6 | 1800 | 2400 | Bosque | 2 | 1 | Cada vez que recibe un ataque y no es destruido, recuperas 100 LP. |
 | 74 | Mantis Cazadora | 7 | 2600 | 1300 | Bosque | 2 | 2 | Si ataca primero antes de que el rival se mueva, gana +800 ATK ese turno. |
 | 8 | Bestia Salvaje | 7 | 2500 | 1400 | Bosque | 2 | 2 | En su hábitat puede moverse y atacar en el mismo turno sin restricción. |
 | 82 | Troll de Montaña | 7 | 2500 | 2200 | Montaña | 2 | 2 | Gana +150 ATK y DEF por cada turno que permanezca en campo. Máximo 3 turnos (+450). |
 | 12 | Dragón Tormenta | 7 | 2400 | 2000 | Volcán | 2 | 2 | Gana +500 ATK durante el turno en que es invocado. |
 | 80 | Quimera Infernal | 7 | 2400 | 1700 | Volcán | 2 | 2 | Puede atacar a dos monstruos rivales adyacentes entre sí en un solo ataque. |
 | 166 | Coloso de Magma | 7 | 2300 | 2400 | Volcán | 2 | 2 | Al atacar: el monstruo defensor pierde 300 DEF permanentemente aunque sobreviva. |
+| 204 | Guardián de la Fosa | 7 | 2300 | 2200 | Océano | 2 | 2 | Mientras está boca arriba, los monstruos rivales que empiezan contiguos a él se mueven un paso como máximo. |
 | 78 | Dragón de Hielo | 7 | 2200 | 2100 | Montaña | 2 | 2 | Congela a todos los monstruos rivales adyacentes al ser invocado por 1 turno. |
 | 170 | Nigromante Supremo | 7 | 2100 | 2000 | Oscuridad | 2 | 2 | Al inicio de tu turno puede invocar 1 monstruo zombie común del cementerio boca abajo. |
 | 168 | Titán de Hielo | 7 | 2000 | 2900 | Montaña | 2 | 2 | Todos los monstruos rivales adyacentes pierden 200 ATK mientras este esté en campo. |
@@ -189,6 +204,10 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 184 | Viento Favorable | Todos tus monstruos pueden moverse 1 casilla adicional este turno. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Este turno. |
 | 185 | Poción de Fuerza | 1 monstruo tuyo gana +600 ATK hasta el fin del turno. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Hasta el final de tu turno. |
 | 186 | Espejo del Alma | Copia el efecto de la última magia usada por el rival y lo aplica a tu favor. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Inmediato: se resuelve al activarse. |
+| 216 | Marea Alta | Tus monstruos de Océano pueden moverse 1 casilla más este turno. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Este turno. |
+| 218 | Furia Volcánica | Tus monstruos de Volcán ganan +300 ATK hasta el fin del turno. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Hasta el final de tu turno. |
+| 220 | Savia Vital | Recuperas 150 LP por cada monstruo tuyo de Bosque en el tablero, hasta 600 LP. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Inmediato: se resuelve al activarse. |
+| 222 | Bastión de Roca | Tus monstruos de Montaña boca arriba ganan +200 ATK y +200 DEF hasta el fin del próximo turno del rival. | La activas tú en tu turno, desde la mano o después de dejarla boca abajo en el tablero. | Hasta el final del próximo turno del rival. |
 
 ## Trampas
 
@@ -238,3 +257,7 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 198 | Interrupción | Al activarse: cancela la fase de movimiento del rival en su próximo turno. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. | El próximo turno del rival. |
 | 199 | Eco Mágico | Al activarse: vuelve a aplicar el efecto de la última trampa tuya que se activó. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. Solo si ya se activó otra trampa tuya de zona. | Inmediato: se resuelve al activarse. |
 | 200 | Pacto con el Diablo | El rival gana 1500 LP pero pierde todos sus monstruos en campo. Se activa cuando el rival tiene menos de 500 LP. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. Solo si el rival tiene menos de 500 LP. Se comprueba también al terminar cada turno. | Inmediato: se resuelve al activarse. |
+| 217 | Remolino Oculto | El monstruo que active esta trampa queda congelado 1 turno. Si la trampa está sobre océano: 2 turnos. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. | Lo que queda del turno y 1 o 2 turnos siguientes del monstruo. |
+| 219 | Géiser de Lava | El monstruo que active esta trampa recibe 200 de daño. Si la trampa está sobre volcán: 400. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. | Inmediato: se resuelve al activarse. |
+| 221 | Raíces Vivas | El monstruo que active esta trampa no puede moverse ni atacar por 1 turno. Si la trampa está sobre bosque: 2 turnos. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. | Lo que queda del turno y 1 o 2 turnos siguientes del monstruo. |
+| 223 | Alud | El monstruo que active esta trampa pierde 300 ATK. Si la trampa está sobre montaña, además retrocede 1 casilla y se detiene. | Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa. | La pérdida de ATK es permanente. |

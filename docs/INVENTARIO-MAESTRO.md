@@ -4,47 +4,56 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 |  | Monstruos | Magias | Trampas | Total |
 |---|---|---|---|---|
-| Lanzamiento | 63 | 33 | 38 | 134 |
+| Lanzamiento | 78 | 37 | 42 | 157 |
 | Progresión | 0 | 10 | 6 | 16 |
 | Reservada | 50 | 0 | 0 | 50 |
 
-## Océano: 14 monstruos
+## Océano: 18 monstruos
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza actual | Rareza propuesta | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
 | 105 | Pez Eléctrico | 1 | 800 | 700 | 0 | Común | Común | Boceto | Lanzamiento |
 | 110 | Tritón Joven | 2 | 1000 | 1100 | 0 | Común | Común | Boceto | Lanzamiento |
+| 201 | Recluta de Coral | 2 | 1250 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
+| 202 | Raya Centinela | 2 | 950 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |
 | 27 | Tortuga Arcana | 3 | 600 | 1800 | 0 | Común | Común | Boceto | Lanzamiento |
 | 119 | Pez Espada | 3 | 1350 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
 | 173 | Cangrejo Blindado | 3 | 800 | 1500 | 0 | Común | Común | Boceto | Lanzamiento |
 | 85 | Sirena Encantadora | 4 | 1300 | 1700 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 90 | Guerrero del Océano | 4 | 1800 | 1400 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 163 | Golem de Sal | 4 | 1300 | 1900 | 0 | Rara | Común | Boceto | Lanzamiento |
+| 203 | Arponero Abisal | 4 | 1750 | 1200 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 156 | Dragón Marino | 5 | 1800 | 1500 | 1 | Rara | Común | Boceto | Lanzamiento |
 | 158 | Medusa Glacial | 5 | 1700 | 1600 | 1 | Rara | Común | Boceto | Lanzamiento |
 | 75 | Espíritu del Mar | 6 | 1900 | 2400 | 1 | Épica | Rara | Boceto | Lanzamiento |
-| 61 | Hidra Abismal | 9 | 3000 | 2400 | 3 | Legendaria | Rara | Realista | Lanzamiento |
+| 204 | Guardián de la Fosa | 7 | 2300 | 2200 | 2 | Épica | Poco común | Boceto | Lanzamiento |
+| 61 | Hidra Abismal | 9 | 3000 | 2400 | 3 | Legendaria | Épica | Realista | Lanzamiento |
 | 63 | Kraken Primordial | 9 | 3400 | 2200 | 3 | Legendaria | Rara | Realista | Lanzamiento |
 | 65 | Leviatán Eterno | 9 | 3300 | 2500 | 3 | Legendaria | Rara | Realista | Lanzamiento |
 
-## Volcán: 12 monstruos
+## Volcán: 17 monstruos
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza actual | Rareza propuesta | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
+| 205 | Chispa Errante | 1 | 850 | 500 | 0 | Común | Común | Boceto | Lanzamiento |
 | 112 | Aprendiz de Fuego | 2 | 1100 | 700 | 0 | Común | Común | Boceto | Lanzamiento |
 | 178 | Lagarto de Fuego | 2 | 1150 | 750 | 0 | Común | Común | Boceto | Lanzamiento |
 | 120 | Minero de Obsidiana | 3 | 1200 | 1300 | 0 | Común | Común | Boceto | Lanzamiento |
-| 96 | Dragón Joven | 4 | 1800 | 1300 | 0 | Rara | Común | Realista | Lanzamiento |
+| 206 | Salamandra de Ceniza | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
+| 207 | Forjador de Brasas | 3 | 1350 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
+| 96 | Dragón Joven | 4 | 1800 | 1300 | 0 | Rara | Poco común | Realista | Lanzamiento |
+| 208 | Jinete de Magma | 4 | 1850 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
+| 209 | Sacerdotisa de la Llama | 4 | 1400 | 1400 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 15 | Gólem de Fuego | 5 | 1900 | 1500 | 1 | Rara | Poco común | Realista | Lanzamiento |
 | 9 | Demonio Llameante | 6 | 2600 | 1600 | 1 | Épica | Rara | Realista | Lanzamiento |
 | 69 | Wyvern de Lava | 6 | 2300 | 1600 | 1 | Épica | Rara | Realista | Lanzamiento |
 | 12 | Dragón Tormenta | 7 | 2400 | 2000 | 2 | Épica | Rara | Realista | Lanzamiento |
-| 80 | Quimera Infernal | 7 | 2400 | 1700 | 2 | Épica | Poco común | Realista | Lanzamiento |
+| 80 | Quimera Infernal | 7 | 2400 | 1700 | 2 | Épica | Rara | Realista | Lanzamiento |
 | 166 | Coloso de Magma | 7 | 2300 | 2400 | 2 | Épica | Poco común | Realista | Lanzamiento |
 | 1 | Dragón Ancestral | 8 | 3200 | 2800 | 2 | Legendaria | Épica | Realista | Lanzamiento |
 | 67 | Dragón de Obsidiana | 9 | 3500 | 2300 | 3 | Legendaria | Rara | Realista | Lanzamiento |
 
-## Bosque: 15 monstruos
+## Bosque: 19 monstruos
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza actual | Rareza propuesta | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
@@ -53,30 +62,36 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 174 | Pixie Traviesa | 1 | 700 | 600 | 0 | Común | Común | Boceto | Lanzamiento |
 | 26 | Duende Veloz | 2 | 1100 | 600 | 0 | Común | Común | Boceto | Lanzamiento |
 | 108 | Hobgoblin | 2 | 1200 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
+| 210 | Ciervo de Musgo | 3 | 1200 | 1300 | 0 | Común | Común | Boceto | Lanzamiento |
+| 211 | Cazadora de Zarzas | 3 | 1450 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
+| 212 | Guardabosques | 3 | 1250 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
 | 13 | Elfo Arquero | 4 | 1800 | 1200 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 19 | Serpiente Venenosa | 4 | 1500 | 1300 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 83 | Araña Tejedora | 4 | 1400 | 1600 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 91 | Dríada del Bosque | 4 | 1400 | 1800 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 88 | Oso Berserker | 5 | 2000 | 1200 | 1 | Rara | Poco común | Boceto | Lanzamiento |
-| 100 | Guerrera Amazona | 5 | 2000 | 1500 | 1 | Rara | Común | Boceto | Lanzamiento |
+| 100 | Guerrera Amazona | 5 | 2000 | 1500 | 1 | Rara | Poco común | Boceto | Lanzamiento |
 | 165 | Druida del Bosque | 5 | 1600 | 1700 | 1 | Rara | Común | Boceto | Lanzamiento |
 | 167 | Señor de los Lobos | 6 | 2100 | 1800 | 1 | Épica | Poco común | Realista | Lanzamiento |
+| 213 | Ent Centenario | 6 | 1800 | 2400 | 1 | Rara | Común | Boceto | Lanzamiento |
 | 8 | Bestia Salvaje | 7 | 2500 | 1400 | 2 | Épica | Rara | Realista | Lanzamiento |
 | 74 | Mantis Cazadora | 7 | 2600 | 1300 | 2 | Épica | Rara | Realista | Lanzamiento |
 
-## Montaña: 22 monstruos
+## Montaña: 24 monstruos
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza actual | Rareza propuesta | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
+| 214 | Cabra de Risco | 1 | 750 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
 | 22 | Mago Aprendiz | 2 | 1000 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
 | 117 | Perro de las Nieves | 2 | 1100 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
 | 172 | Soldado de Hielo | 2 | 1050 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
 | 177 | Cantor del Viento | 2 | 1050 | 850 | 0 | Común | Común | Boceto | Lanzamiento |
 | 115 | Monje Errante | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
 | 180 | Oso Polar | 3 | 1250 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |
+| 215 | Vigía de la Cumbre | 3 | 1200 | 1400 | 0 | Común | Común | Boceto | Lanzamiento |
 | 18 | Grifo Dorado | 4 | 1800 | 1600 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 89 | Mago de Trueno | 4 | 1700 | 1300 | 0 | Rara | Poco común | Boceto | Lanzamiento |
-| 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | 0 | Rara | Común | Boceto | Lanzamiento |
+| 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 157 | Bárbaro del Norte | 4 | 2000 | 900 | 0 | Rara | Común | Realista | Lanzamiento |
 | 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 164 | Pegaso Negro | 4 | 1800 | 1400 | 0 | Rara | Común | Boceto | Lanzamiento |
@@ -85,11 +100,11 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 10 | Guerrero de Hielo | 6 | 2100 | 2300 | 1 | Épica | Rara | Boceto | Lanzamiento |
 | 72 | Elemental de Viento | 6 | 2100 | 1800 | 1 | Épica | Rara | Realista | Lanzamiento |
 | 81 | Oráculo Ancestral | 6 | 1800 | 2300 | 1 | Épica | Poco común | Boceto | Lanzamiento |
-| 78 | Dragón de Hielo | 7 | 2200 | 2100 | 2 | Épica | Poco común | Realista | Lanzamiento |
+| 78 | Dragón de Hielo | 7 | 2200 | 2100 | 2 | Épica | Rara | Realista | Lanzamiento |
 | 82 | Troll de Montaña | 7 | 2500 | 2200 | 2 | Épica | Poco común | Realista | Lanzamiento |
 | 168 | Titán de Hielo | 7 | 2000 | 2900 | 2 | Épica | Poco común | Boceto | Lanzamiento |
 | 2 | Fénix Eterno | 8 | 2800 | 2200 | 2 | Legendaria | Épica | Realista | Lanzamiento |
-| 62 | Arcángel Caído | 8 | 2900 | 2700 | 2 | Legendaria | Rara | Realista | Lanzamiento |
+| 62 | Arcángel Caído | 8 | 2900 | 2700 | 2 | Legendaria | Épica | Realista | Lanzamiento |
 
 ## Oscuridad (reservado): 25 monstruos
 
@@ -107,14 +122,14 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 16 | Caballero Lunar | 4 | 1700 | 1900 | 0 | Rara | Poco común | Boceto | Reservada |
 | 87 | Espectro Nocturno | 4 | 1600 | 1000 | 0 | Rara | Poco común | Boceto | Reservada |
 | 93 | Jinete Espectral | 4 | 1700 | 1200 | 0 | Rara | Poco común | Boceto | Reservada |
-| 99 | Murciélago Vampiro | 4 | 1600 | 1100 | 0 | Rara | Común | Boceto | Reservada |
+| 99 | Murciélago Vampiro | 4 | 1600 | 1100 | 0 | Rara | Poco común | Boceto | Reservada |
 | 20 | Esqueleto Capitán | 5 | 1600 | 1100 | 1 | Rara | Poco común | Boceto | Reservada |
-| 95 | Sacerdotisa Lunar | 5 | 1500 | 1600 | 1 | Rara | Común | Boceto | Reservada |
-| 97 | Espadachín Lunar | 5 | 1900 | 1400 | 1 | Rara | Común | Boceto | Reservada |
+| 95 | Sacerdotisa Lunar | 5 | 1500 | 1600 | 1 | Rara | Poco común | Boceto | Reservada |
+| 97 | Espadachín Lunar | 5 | 1900 | 1400 | 1 | Rara | Poco común | Boceto | Reservada |
 | 6 | Caballero Oscuro | 6 | 2400 | 1800 | 1 | Épica | Rara | Boceto | Reservada |
 | 71 | Ninja Sombrío | 6 | 2200 | 1500 | 1 | Épica | Rara | Realista | Reservada |
 | 73 | Lich Menor | 6 | 2000 | 2200 | 1 | Épica | Rara | Boceto | Reservada |
-| 77 | Brujo del Pantano | 6 | 2000 | 1900 | 1 | Épica | Poco común | Boceto | Reservada |
+| 77 | Brujo del Pantano | 6 | 2000 | 1900 | 1 | Épica | Rara | Boceto | Reservada |
 | 170 | Nigromante Supremo | 7 | 2100 | 2000 | 2 | Épica | Poco común | Boceto | Reservada |
 | 64 | Espectro del Caos | 8 | 2800 | 2600 | 2 | Legendaria | Rara | Realista | Reservada |
 | 68 | Reina de las Sombras | 8 | 2700 | 2800 | 2 | Legendaria | Rara | Realista | Reservada |
@@ -129,14 +144,14 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 103 | Escarabajo Arcano | 2 | 900 | 1100 | 0 | Común | Común | Boceto | Reservada |
 | 104 | Enano Minero | 2 | 1000 | 1200 | 0 | Común | Común | Boceto | Reservada |
 | 23 | Golem Pequeño | 3 | 900 | 1400 | 0 | Común | Común | Boceto | Reservada |
-| 98 | Elemental de Tierra | 4 | 1400 | 2000 | 0 | Rara | Común | Boceto | Reservada |
+| 98 | Elemental de Tierra | 4 | 1400 | 2000 | 0 | Rara | Poco común | Boceto | Reservada |
 | 160 | Alquimista | 4 | 1500 | 1400 | 0 | Rara | Común | Boceto | Reservada |
 | 86 | Golem de Barro | 5 | 1600 | 2000 | 1 | Rara | Poco común | Boceto | Reservada |
 | 92 | Autómata de Guerra | 5 | 1800 | 1600 | 1 | Rara | Poco común | Boceto | Reservada |
 | 162 | Basilisco | 5 | 1700 | 1800 | 1 | Rara | Común | Boceto | Reservada |
 | 11 | Gigante de Piedra | 7 | 1900 | 2800 | 2 | Épica | Rara | Boceto | Reservada |
 | 70 | Golem de Cristal | 7 | 1800 | 3000 | 2 | Épica | Rara | Boceto | Reservada |
-| 76 | Centinela de Hierro | 7 | 1700 | 2900 | 2 | Épica | Poco común | Boceto | Reservada |
+| 76 | Centinela de Hierro | 7 | 1700 | 2900 | 2 | Épica | Rara | Boceto | Reservada |
 | 4 | Golem Titán | 8 | 2600 | 3400 | 2 | Legendaria | Épica | Realista | Reservada |
 
 ## Pradera (reservado): 12 monstruos
@@ -152,7 +167,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 113 | Centinela de Pradera | 3 | 1300 | 1100 | 0 | Común | Común | Boceto | Reservada |
 | 84 | Caballero del Alba | 4 | 1900 | 1100 | 0 | Rara | Poco común | Boceto | Reservada |
 | 161 | Guerrero Solar | 5 | 1900 | 1600 | 1 | Rara | Común | Boceto | Reservada |
-| 79 | Valkiria Dorada | 6 | 2300 | 2000 | 1 | Épica | Poco común | Realista | Reservada |
+| 79 | Valkiria Dorada | 6 | 2300 | 2000 | 1 | Épica | Rara | Realista | Reservada |
 | 169 | Cazador de Dragones | 6 | 2400 | 1700 | 1 | Épica | Poco común | Realista | Reservada |
 | 66 | Titán Solar | 8 | 3100 | 2900 | 2 | Legendaria | Rara | Realista | Reservada |
 
@@ -185,9 +200,9 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 126 | Robo de Poder | De combinación | — | Épica | Poco común | Boceto | Lanzamiento | El monstruo rival con mayor ATK pierde 800 ATK y tus monstruos ganan esos 800 ATK hasta fin de turno. |
 | 127 | Invocación Masiva | De combinación | Guardianes del Bosque | Épica | Poco común | Boceto | Lanzamiento | Puedes invocar hasta 2 monstruos de nivel 3 o menor de tu mano sin sacrificio este turno. |
 | 128 | Barrera de Energía | Universal | Guardianes de la Montaña | Épica | Poco común | Boceto | Lanzamiento | Durante 2 turnos, todos tus monstruos en modo Defensa son inmunes a efectos de trampas. |
-| 129 | Rayo Certero | Universal | Imperio del Fuego | Rara | Común | Boceto | Lanzamiento | Inflige 800 puntos de daño directo al rival. |
-| 130 | Curación Mayor | Universal | Guardianes del Bosque | Rara | Común | Boceto | Lanzamiento | Recuperas 1200 LP. No puede superar los 4000 LP máximos. |
-| 131 | Cambio de Terreno | De combinación | Imperio del Océano | Rara | Común | Boceto | Lanzamiento | Cambia el terreno de hasta 3 casillas a elección por el tipo que prefieras este turno. |
+| 129 | Rayo Certero | Universal | Imperio del Fuego | Rara | Poco común | Boceto | Lanzamiento | Inflige 800 puntos de daño directo al rival. |
+| 130 | Curación Mayor | Universal | Guardianes del Bosque | Rara | Poco común | Boceto | Lanzamiento | Recuperas 1200 LP. No puede superar los 4000 LP máximos. |
+| 131 | Cambio de Terreno | De combinación | Imperio del Océano | Rara | Poco común | Boceto | Lanzamiento | Cambia el terreno de hasta 3 casillas a elección por el tipo que prefieras este turno. |
 | 132 | Escudo de Fuerza | Universal | Guardianes de la Montaña | Rara | Común | Boceto | Lanzamiento | El siguiente ataque que recibas es bloqueado completamente. El atacante recibe 200 daño. |
 | 133 | Multiplicar | Universal | — | Rara | Común | Boceto | Lanzamiento | Roba 2 cartas adicionales de tu mazo inmediatamente. |
 | 134 | Drenaje de Mana | Universal | — | Rara | Común | Boceto | Lanzamiento | El rival descarta 1 carta aleatoria de su mano al cementerio. |
@@ -203,6 +218,10 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 184 | Viento Favorable | De combinación | Guardianes del Bosque | Rara | Común | Boceto | Lanzamiento | Todos tus monstruos pueden moverse 1 casilla adicional este turno. |
 | 185 | Poción de Fuerza | De combinación | Imperio del Fuego | Rara | Común | Boceto | Lanzamiento | 1 monstruo tuyo gana +600 ATK hasta el fin del turno. |
 | 186 | Espejo del Alma | De combinación | — | Rara | Común | Boceto | Lanzamiento | Copia el efecto de la última magia usada por el rival y lo aplica a tu favor. |
+| 216 | Marea Alta | Especializada | Imperio del Océano | Rara | Común | Boceto | Lanzamiento | Tus monstruos de Océano pueden moverse 1 casilla más este turno. |
+| 218 | Furia Volcánica | Especializada | Imperio del Fuego | Rara | Común | Boceto | Lanzamiento | Tus monstruos de Volcán ganan +300 ATK hasta el fin del turno. |
+| 220 | Savia Vital | Especializada | Guardianes del Bosque | Común | Común | Boceto | Lanzamiento | Recuperas 150 LP por cada monstruo tuyo de Bosque en el tablero, hasta 600 LP. |
+| 222 | Bastión de Roca | Especializada | Guardianes de la Montaña | Rara | Común | Boceto | Lanzamiento | Tus monstruos de Montaña boca arriba ganan +200 ATK y +200 DEF hasta el fin del próximo turno del rival. |
 
 ## Trampas
 
@@ -252,3 +271,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 198 | Interrupción | Universal | Imperio del Océano | Común | Común | Boceto | Lanzamiento | Al activarse: cancela la fase de movimiento del rival en su próximo turno. |
 | 199 | Eco Mágico | De combinación | — | Rara | Común | Boceto | Lanzamiento | Al activarse: vuelve a aplicar el efecto de la última trampa tuya que se activó. |
 | 200 | Pacto con el Diablo | Universal | — | Legendaria | Épica | Boceto | Progresión | El rival gana 1500 LP pero pierde todos sus monstruos en campo. Se activa cuando el rival tiene menos de 500 LP. |
+| 217 | Remolino Oculto | Especializada | Imperio del Océano | Rara | Común | Boceto | Lanzamiento | El monstruo que active esta trampa queda congelado 1 turno. Si la trampa está sobre océano: 2 turnos. |
+| 219 | Géiser de Lava | Especializada | Imperio del Fuego | Común | Común | Boceto | Lanzamiento | El monstruo que active esta trampa recibe 200 de daño. Si la trampa está sobre volcán: 400. |
+| 221 | Raíces Vivas | Especializada | Guardianes del Bosque | Rara | Común | Boceto | Lanzamiento | El monstruo que active esta trampa no puede moverse ni atacar por 1 turno. Si la trampa está sobre bosque: 2 turnos. |
+| 223 | Alud | Especializada | Guardianes de la Montaña | Común | Común | Boceto | Lanzamiento | El monstruo que active esta trampa pierde 300 ATK. Si la trampa está sobre montaña, además retrocede 1 casilla y se detiene. |

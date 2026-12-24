@@ -45,6 +45,7 @@
     soloMonstruos: 6,          // Caballero Oscuro: su doble ataque no alcanza al avatar
     infranqueable: 27,         // Tortuga Arcana: nadie pasa a través de su casilla
     ocupaCaidos: 93,           // Jinete Espectral: casilla de un aliado caído este turno
+    frena: 204,                // Guardián de la Fosa: los rivales contiguos dan un paso como máximo
     intercambia: 174,          // Pixie Traviesa: cambia de sitio con un aliado contiguo
   };
 
@@ -79,6 +80,9 @@
 
   const enHabitat = (card, terr) => !!(card && card.type === 'monster' && terr && card.habitat === terr.id);
 
+  // ¿Hay un Guardián de la Fosa rival, a la vista, junto a esa casilla?
+  const frenado = (t, r, c, dueno) => ORTO.some(([x, y]) => { const k = clave(r + x, c + y); return dentro(r + x, c + y) && t.ocup[k] && t.ocup[k] !== dueno && t.ids[k] === ESPECIAL.frena; });
+
   /** Pasos de la pieza que está en (r,c). Avatares y cartas de campo: 1. */
   function pasos(t, card, r, c) {
     if (!card || card.type !== 'monster') return 1;
@@ -95,7 +99,8 @@
     if (op.quieto) return [];
     const esMon = !!card && card.type === 'monster';
     const id = esMon ? ef(card) : 0;
-    const total = pasos(t, card, r, c) + (esMon ? op.extra || 0 : 0);
+    const lento = esMon && frenado(t, r, c, dueno);
+    const total = lento ? 1 : pasos(t, card, r, c) + (esMon ? op.extra || 0 : 0);
     const enemigo = dueno === 'yo' ? 'rival' : 'yo';
     const libre = (a, b) => dentro(a, b) && !t.ocup[clave(a, b)] && clave(a, b) !== t.bloqueo;
     const junto = (a, b) => ORTO.some(([x, y]) => dentro(a + x, b + y) && t.ocup[clave(a + x, b + y)] === enemigo && t.ids[clave(a + x, b + y)] === ESPECIAL.muro);
@@ -135,6 +140,7 @@
         if (!pasable(nr, nc)) return;
       }
     });
+    if (lento) return [...out.values()];
     if (id === ESPECIAL.tresEnLinea) recta(ORTO, 3, true);
     if (id === ESPECIAL.diagonal) recta(DIAG, 2, false);
     if (id === ESPECIAL.diagonalEnHabitat && enHabitat(card, t.terreno[clave(r, c)])) recta(DIAG, 2, false);
@@ -183,7 +189,7 @@
     return !!card && (ef(card) === ESPECIAL.actuaDosVeces || (ef(card) === ESPECIAL.actuaDosVecesEnHabitat && !!habitat));
   }
 
-  const API = { N, ORTO, ef, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, pasos, movimientos, ataques, actuaDosVeces };
+  const API = { N, ORTO, ef, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, frenado, pasos, movimientos, ataques, actuaDosVeces };
   root.DAL_REGLAS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,6 +19,7 @@ const APP_SHELL = [
   './av/portada.css',
   './av/portada.js',
   './juego/reglas.js',
+  './juego/cartas.js',
   './juego/reinos.js',
   './juego/coleccion.js',
   './juego/coleccion.css',

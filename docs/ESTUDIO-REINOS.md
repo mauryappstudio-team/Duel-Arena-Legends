@@ -1,14 +1,14 @@
 # Primera etapa: cuatro reinos, disponibilidad y barajas
 
-Informe del 24/12/2026. Los datos salen del código (`node juego/test/inventario.js`). Tabla completa de las 200 cartas: `INVENTARIO-MAESTRO.md` y, con todas las columnas, `inventario-cartas.csv`.
+Informe del 24/12/2026. Los datos salen del código (`node juego/test/inventario.js`). Actualizado el mismo día con las 23 cartas del primer lote. Tabla completa: `INVENTARIO-MAESTRO.md` y, con todas las columnas, `inventario-cartas.csv`.
 
 ## 1. El catálogo
 
-Las cifras de la auditoría eran correctas: 200 cartas, 113 monstruos, 43 magias y 44 trampas.
+Las cifras de la auditoría eran correctas: 200 cartas, 113 monstruos, 43 magias y 44 trampas. Con el primer lote son **223: 128 monstruos, 47 magias y 48 trampas**.
 
 |  | Monstruos | Magias | Trampas | Total |
 |---|---|---|---|---|
-| Lanzamiento | 63 | 33 | 38 | 134 |
+| Lanzamiento | 78 | 37 | 42 | 157 |
 | Progresión | 0 | 10 | 6 | 16 |
 | Reservada | 50 | 0 | 0 | 50 |
 
@@ -18,35 +18,35 @@ Las reservadas son los 50 monstruos de Oscuridad (25), Tierra (13) y Pradera (12
 
 **Imperio del Océano**
 
-Monstruos: Tortuga Arcana, Hidra Abismal, Kraken Primordial, Leviatán Eterno, Espíritu del Mar, Sirena Encantadora, Guerrero del Océano, Pez Eléctrico, Tritón Joven, Pez Espada, Dragón Marino, Medusa Glacial, Golem de Sal, Cangrejo Blindado.
+Monstruos: Tortuga Arcana, Hidra Abismal, Kraken Primordial, Leviatán Eterno, Espíritu del Mar, Sirena Encantadora, Guerrero del Océano, Pez Eléctrico, Tritón Joven, Pez Espada, Dragón Marino, Medusa Glacial, Golem de Sal, Cangrejo Blindado, Recluta de Coral, Raya Centinela, Arponero Abisal, Guardián de la Fosa.
 
-Magias y trampas afines: Teletransporte, Debilitar, Prisión de Hielo, Emboscada, Trampa de Lodo, Cambio de Terreno, Impulso, Parálisis Leve, Red de Caza, Bache del Camino, Suelo Resbaladizo, Torbellino, Pozo Sin Fondo, Interrupción.
+Magias y trampas afines: Teletransporte, Debilitar, Prisión de Hielo, Emboscada, Trampa de Lodo, Cambio de Terreno, Impulso, Parálisis Leve, Red de Caza, Bache del Camino, Suelo Resbaladizo, Torbellino, Pozo Sin Fondo, Interrupción, Marea Alta, Remolino Oculto.
 
 **Imperio del Fuego**
 
-Monstruos: Dragón Ancestral, Demonio Llameante, Dragón Tormenta, Gólem de Fuego, Dragón de Obsidiana, Wyvern de Lava, Quimera Infernal, Dragón Joven, Aprendiz de Fuego, Minero de Obsidiana, Coloso de Magma, Lagarto de Fuego.
+Monstruos: Dragón Ancestral, Demonio Llameante, Dragón Tormenta, Gólem de Fuego, Dragón de Obsidiana, Wyvern de Lava, Quimera Infernal, Dragón Joven, Aprendiz de Fuego, Minero de Obsidiana, Coloso de Magma, Lagarto de Fuego, Chispa Errante, Salamandra de Ceniza, Forjador de Brasas, Jinete de Magma, Sacerdotisa de la Llama.
 
-Magias y trampas afines: Trueno Devastador, Catapulta de Luz, Catapulta Mágica, Bola de Fuego, Doble Fuerza, Lluvia de Flechas, Golpe Directo, Alarma, Bomba Mágica, Caída de Roca, Tormenta de Arena, Rayo Certero, Chispa Mágica, Explosión en Cadena, Alarma Doble, Poción de Fuerza, Grito de Guerra.
+Magias y trampas afines: Trueno Devastador, Catapulta de Luz, Catapulta Mágica, Bola de Fuego, Doble Fuerza, Lluvia de Flechas, Golpe Directo, Alarma, Bomba Mágica, Caída de Roca, Tormenta de Arena, Rayo Certero, Chispa Mágica, Explosión en Cadena, Alarma Doble, Poción de Fuerza, Grito de Guerra, Furia Volcánica, Géiser de Lava.
 
 **Guardianes del Bosque**
 
-Monstruos: Bestia Salvaje, Elfo Arquero, Serpiente Venenosa, Duende Veloz, Mantis Cazadora, Araña Tejedora, Oso Berserker, Dríada del Bosque, Guerrera Amazona, Eslime Venenoso, Hobgoblin, Sapo Venenoso, Druida del Bosque, Señor de los Lobos, Pixie Traviesa.
+Monstruos: Bestia Salvaje, Elfo Arquero, Serpiente Venenosa, Duende Veloz, Mantis Cazadora, Araña Tejedora, Oso Berserker, Dríada del Bosque, Guerrera Amazona, Eslime Venenoso, Hobgoblin, Sapo Venenoso, Druida del Bosque, Señor de los Lobos, Pixie Traviesa, Ciervo de Musgo, Cazadora de Zarzas, Guardabosques, Ent Centenario.
 
-Magias y trampas afines: Curación, Poción Menor, Agujas Venenosas, Trampa Básica, Invocación Masiva, Curación Mayor, Elixir Menor, Campo Minado, Cactus Trampa, Viento Favorable, Trampa Multiplicada, Barrera de Luz, Trampa Espejo, Nube Tóxica.
+Magias y trampas afines: Curación, Poción Menor, Agujas Venenosas, Trampa Básica, Invocación Masiva, Curación Mayor, Elixir Menor, Campo Minado, Cactus Trampa, Viento Favorable, Trampa Multiplicada, Barrera de Luz, Trampa Espejo, Nube Tóxica, Savia Vital, Raíces Vivas.
 
 **Guardianes de la Montaña**
 
-Monstruos: Fénix Eterno, Hechicero Arcano, Guerrero de Hielo, Mago del Hielo, Grifo Dorado, Mago Aprendiz, Arcángel Caído, Elemental de Viento, Dragón de Hielo, Oráculo Ancestral, Troll de Montaña, Mago de Trueno, Cóndor de Tormenta, Monje Errante, Perro de las Nieves, Bárbaro del Norte, Fenrir Lobo Blanco, Pegaso Negro, Titán de Hielo, Soldado de Hielo, Cantor del Viento, Oso Polar.
+Monstruos: Fénix Eterno, Hechicero Arcano, Guerrero de Hielo, Mago del Hielo, Grifo Dorado, Mago Aprendiz, Arcángel Caído, Elemental de Viento, Dragón de Hielo, Oráculo Ancestral, Troll de Montaña, Mago de Trueno, Cóndor de Tormenta, Monje Errante, Perro de las Nieves, Bárbaro del Norte, Fenrir Lobo Blanco, Pegaso Negro, Titán de Hielo, Soldado de Hielo, Cantor del Viento, Oso Polar, Cabra de Risco, Vigía de la Cumbre.
 
-Magias y trampas afines: Escudo Arcano, Fosa sin Fondo, Terremoto, Señuelo, Barrera de Energía, Escudo de Fuerza, Inversión de Fuerza, Espejo de Daño, Cristalización, Cadenas del Abismo, Escudo de Espinas, Tormenta de Hielo.
+Magias y trampas afines: Escudo Arcano, Fosa sin Fondo, Terremoto, Señuelo, Barrera de Energía, Escudo de Fuerza, Inversión de Fuerza, Espejo de Daño, Cristalización, Cadenas del Abismo, Escudo de Espinas, Tormenta de Hielo, Bastión de Roca, Alud.
 
 ## 3. Magias y trampas
 
-Se clasificaron por lo que hace su código. **Ninguna de las 87 mira el hábitat ni la clase de un monstruo, así que hoy no hay cartas especializadas.** La afinidad de la sección anterior solo indica a qué reino le resultan más útiles.
+Se clasificaron por lo que hace su código. **Ninguna de las 87 originales mira el hábitat, así que no había cartas especializadas:** las ocho que existen llegaron con el primer lote. En las demás, la afinidad de la sección anterior solo indica a qué reino le resultan más útiles.
 
 - **Universales (72):** Tormenta Absoluta, Trueno Devastador, Escudo Arcano, Catapulta de Luz, Catapulta Mágica, Bola de Fuego, Curación, Oscuridad Total, Lluvia de Flechas, Golpe Directo, Poción Menor, Trampa Revelada, Robacarta, Debilitar, Trampa Divina, Contragolpe, Fosa sin Fondo, Espejo Mágico, Prisión de Hielo, Alarma, Agujas Venenosas, Barrera Arcana, Terremoto, Bomba Mágica, Trampa Básica, Emboscada, Caída de Roca, Señuelo, Trampa de Lodo, Apocalipsis, Intercambio Divino, Portal Dimensional, Tormenta de Arena, Barrera de Energía, Rayo Certero, Curación Mayor, Escudo de Fuerza, Multiplicar, Drenaje de Mana, Chispa Mágica, Elixir Menor, Golpe de Suerte, Señal de Alerta, Parálisis Leve, Juicio Final, Bucle Temporal, Inversión de Fuerza, Vórtice de Sombras, Red de Caza, Explosión en Cadena, Espejo de Daño, Trampa Gravitacional, Alarma Doble, Cactus Trampa, Bache del Camino, Niebla Espesa, Trampa Falsa, Suelo Resbaladizo, Torbellino, Pacto de Sangre, Cristalización, Trampa Maestra, Cadenas del Abismo, Escudo de Espinas, Barrera de Luz, Tormenta de Hielo, Grito de Guerra, Trampa Espejo, Pozo Sin Fondo, Nube Tóxica, Interrupción, Pacto con el Diablo.
 - **De combinación (15):** Resurrección Mayor, Teletransporte, Doble Fuerza, Libro de la Vida, Robo de Poder, Invocación Masiva, Cambio de Terreno, Impulso, Campo Minado, Viento Favorable, Poción de Fuerza, Espejo del Alma, Colapso del Campo, Trampa Multiplicada, Eco Mágico.
-- **Especializadas (0):** hay que crearlas. Propuesta en la sección 7.
+- **Especializadas (8):** Marea Alta, Remolino Oculto, Furia Volcánica, Géiser de Lava, Savia Vital, Raíces Vivas, Bastión de Roca, Alud.
 
 ## 4. Cartas demasiado poderosas
 
@@ -90,6 +90,10 @@ No se cambió ninguna estadística.
 | Señor de los Lobos | Lanzamiento | Invoca un Lobo de la Estepa, de un hábitat reservado: vale como ficha. |
 | Soldado de Hielo | Lanzamiento | Básica sin ventaja: Cantor del Viento tiene igual o más ATK y además efecto. |
 | Murciélago de Cueva | Reservada | Básica sin ventaja: Gnomo Explorador y Pez Eléctrico tienen igual o más ATK y además efecto. |
+| Recluta de Coral | Lanzamiento | Básica sin ventaja: Lobo de la Estepa tiene igual o más ATK y además efecto. |
+| Forjador de Brasas | Lanzamiento | Básica sin ventaja: Pez Espada tiene igual o más ATK y además efecto. |
+| Jinete de Magma | Lanzamiento | Básica sin ventaja: Caballero del Alba y Cóndor de Tormenta tienen igual o más ATK y además efecto. |
+| Cabra de Risco | Lanzamiento | Básica sin ventaja: Gnomo Explorador y Pez Eléctrico tienen igual o más ATK y además efecto. |
 
 Para las básicas propongo subir su ATK entre 100 y 200, de modo que la fuerza compense no tener efecto. Para Fenrir, que cuente casillas de montaña en lugar de hielo.
 
@@ -99,16 +103,16 @@ Con 25 monstruos distintos por reino y esta curva de referencia: niveles 1 a 9 =
 
 | Reino | N1 | N2 | N3 | N4 | N5 | N6 | N7 | N8 | N9 | Faltan | Sobran | Diferencia |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Imperio del Océano | 1 (**faltan 1**) | 1 (**faltan 3**) | 3 (**faltan 1**) | 3 (**faltan 2**) | 2 (**faltan 1**) | 1 (**faltan 2**) | 0 (**faltan 2**) | 0 (**faltan 1**) | 3 | 13 | 2 | 11 |
-| Imperio del Fuego | 0 (**faltan 2**) | 2 (**faltan 2**) | 1 (**faltan 3**) | 1 (**faltan 4**) | 1 (**faltan 2**) | 2 (**faltan 1**) | 3 | 1 | 1 | 14 | 1 | 13 |
-| Guardianes del Bosque | 3 | 2 (**faltan 2**) | 0 (**faltan 4**) | 4 (**faltan 1**) | 3 | 1 (**faltan 2**) | 2 | 0 (**faltan 1**) | 0 (**faltan 1**) | 11 | 1 | 10 |
-| Guardianes de la Montaña | 0 (**faltan 2**) | 4 | 2 (**faltan 2**) | 6 | 1 (**faltan 2**) | 4 | 3 | 2 | 0 (**faltan 1**) | 7 | 4 | 3 |
+| Imperio del Océano | 1 (**faltan 1**) | 3 (**faltan 1**) | 3 (**faltan 1**) | 4 (**faltan 1**) | 2 (**faltan 1**) | 1 (**faltan 2**) | 1 (**faltan 1**) | 0 (**faltan 1**) | 3 | 9 | 2 | 7 |
+| Imperio del Fuego | 1 (**faltan 1**) | 2 (**faltan 2**) | 3 (**faltan 1**) | 3 (**faltan 2**) | 1 (**faltan 2**) | 2 (**faltan 1**) | 3 | 1 | 1 | 9 | 1 | 8 |
+| Guardianes del Bosque | 3 | 2 (**faltan 2**) | 3 (**faltan 1**) | 4 (**faltan 1**) | 3 | 2 (**faltan 1**) | 2 | 0 (**faltan 1**) | 0 (**faltan 1**) | 7 | 1 | 6 |
+| Guardianes de la Montaña | 1 (**faltan 1**) | 4 | 3 (**faltan 1**) | 6 | 1 (**faltan 2**) | 4 | 3 | 2 | 0 (**faltan 1**) | 5 | 4 | 1 |
 
-En total faltan 45 y sobran 8 en niveles ya cubiertos: la diferencia es 37, tu estimación. **No hacen falta los 37 para lanzar.** Las cuatro barajas ya funcionan con cartas existentes; lo que falta es variedad, sobre todo en los niveles bajos de Fuego y Bosque.
+En total faltan 30 y sobran 8 en niveles ya cubiertos: la diferencia es 22. Antes del primer lote eran 45, 8 y 37, tu estimación. **No hacen falta todos para lanzar:** las cuatro barajas ya funcionan; lo que falta es variedad.
 
-## 7. Primer lote propuesto: 23 cartas
+## 7. Primer lote: 23 cartas, creadas
 
-Es una propuesta: ninguna está creada. Cubre primero los huecos que hoy obligan a repetir copias.
+Están en `juego/cartas.js`, con sus números 201 a 223, y funcionan igual para el jugador y la IA. Respetan los valores propuestos. Tres precisiones: Bastión de Roca dura hasta el fin del próximo turno del rival, porque una DEF que acaba en tu propio turno no serviría de nada; Guardián de la Fosa actúa solo boca arriba, para no delatarse; y el paso que limita cuenta donde empieza el movimiento.
 
 | Reino | Carta | Nivel | ATK/DEF | Efecto |
 |---|---|---|---|---|
@@ -133,47 +137,47 @@ Es una propuesta: ninguna está creada. Cubre primero los huecos que hoy obligan
 | Fuego | Géiser de Lava (trampa) |  |  | 200 de daño; 400 si está sobre volcán |
 | Bosque | Savia Vital (magia) |  |  | Recuperas 150 LP por cada monstruo de Bosque aliado, hasta 600 |
 | Bosque | Raíces Vivas (trampa) |  |  | Inmoviliza un turno; dos si está sobre bosque |
-| Montaña | Bastión de Roca (magia) |  |  | Tus monstruos de Montaña boca arriba ganan 200 ATK y 200 DEF este turno |
+| Montaña | Bastión de Roca (magia) |  |  | Tus monstruos de Montaña boca arriba ganan 200 ATK y 200 DEF hasta el fin del próximo turno rival |
 | Montaña | Alud (trampa) |  |  | El monstruo pierde 300 ATK; si está sobre montaña, también retrocede |
 
 ## 8. Las cuatro barajas iniciales
 
 Cada una da 50 cartas: un mazo de 40 (17 monstruos sin sacrificio, 6 de uno y 3 de dos; 8 magias y 6 trampas) y 10 para personalizar. No llevan legendarias ni cartas avanzadas: en lugar del monstruo de nivel 9 o 10 hay uno más de nivel bajo, para poder invocar desde el principio. La mano inicial trae siempre dos monstruos sin sacrificio, para los dos jugadores.
 
-**Imperio del Océano** · Control y movilidad · 18 de 26 monstruos son de su hábitat
+**Imperio del Océano** · Control y movilidad · 19 de 26 monstruos son de su hábitat
 
-Mazo: Tritón Joven ×2, Tortuga Arcana, Pez Espada ×3, Elfo Arquero, Grifo Dorado, Sirena Encantadora ×2, Guerrero del Océano ×3, Cóndor de Tormenta, Bárbaro del Norte, Golem de Sal ×2, Dragón Marino ×2, Medusa Glacial ×2, Guerrero de Hielo, Espíritu del Mar, Bestia Salvaje, Dragón de Hielo, Troll de Montaña, Bola de Fuego, Curación, Lluvia de Flechas, Robacarta, Debilitar, Rayo Certero, Cambio de Terreno, Parálisis Leve, Prisión de Hielo, Emboscada, Caída de Roca, Trampa de Lodo, Bache del Camino, Barrera de Luz.
+Mazo: Tritón Joven, Recluta de Coral, Raya Centinela, Tortuga Arcana, Pez Espada ×2, Elfo Arquero, Grifo Dorado, Sirena Encantadora ×2, Guerrero del Océano ×2, Cóndor de Tormenta, Bárbaro del Norte, Golem de Sal, Arponero Abisal ×2, Dragón Marino ×2, Medusa Glacial ×2, Guerrero de Hielo, Espíritu del Mar, Bestia Salvaje, Dragón de Hielo, Guardián de la Fosa, Bola de Fuego, Curación, Lluvia de Flechas, Robacarta, Debilitar, Rayo Certero, Parálisis Leve, Marea Alta, Prisión de Hielo, Emboscada, Trampa de Lodo, Bache del Camino, Barrera de Luz, Remolino Oculto.
 
-Para personalizar: Pez Eléctrico ×2, Tritón Joven, Cangrejo Blindado, Elemental de Viento, Espíritu del Mar, Teletransporte, Torbellino, Red de Caza, Suelo Resbaladizo.
+Para personalizar: Pez Eléctrico, Tritón Joven, Raya Centinela, Cangrejo Blindado, Elemental de Viento, Espíritu del Mar, Teletransporte, Torbellino, Red de Caza, Suelo Resbaladizo.
 
-**Imperio del Fuego** · Ofensiva y daño adicional · 20 de 26 monstruos son de su hábitat
+**Imperio del Fuego** · Ofensiva y daño adicional · 22 de 26 monstruos son de su hábitat
 
-Mazo: Duende Veloz, Hobgoblin, Aprendiz de Fuego ×3, Perro de las Nieves, Soldado de Hielo, Lagarto de Fuego ×3, Monje Errante, Minero de Obsidiana ×3, Dragón Joven ×3, Gólem de Fuego ×2, Oso Berserker, Demonio Llameante, Wyvern de Lava ×2, Dragón Tormenta, Quimera Infernal, Coloso de Magma, Bola de Fuego, Doble Fuerza, Lluvia de Flechas, Poción Menor, Robacarta, Debilitar, Chispa Mágica, Poción de Fuerza, Alarma, Caída de Roca, Explosión en Cadena, Alarma Doble, Grito de Guerra, Nube Tóxica.
+Mazo: Chispa Errante, Duende Veloz, Aprendiz de Fuego ×2, Perro de las Nieves, Soldado de Hielo, Lagarto de Fuego ×2, Minero de Obsidiana ×2, Salamandra de Ceniza, Forjador de Brasas, Dragón Joven ×3, Jinete de Magma, Sacerdotisa de la Llama, Gólem de Fuego ×2, Oso Berserker, Demonio Llameante, Wyvern de Lava ×2, Dragón Tormenta, Quimera Infernal, Coloso de Magma, Bola de Fuego, Lluvia de Flechas, Poción Menor, Robacarta, Debilitar, Chispa Mágica, Poción de Fuerza, Furia Volcánica, Alarma, Explosión en Cadena, Alarma Doble, Grito de Guerra, Nube Tóxica, Géiser de Lava.
 
-Para personalizar: Mago Aprendiz, Elfo Arquero, Serpiente Venenosa, Cóndor de Tormenta, Gólem de Fuego, Demonio Llameante, Catapulta de Luz, Rayo Certero, Bomba Mágica, Emboscada.
+Para personalizar: Mago Aprendiz, Elfo Arquero, Serpiente Venenosa, Jinete de Magma, Gólem de Fuego, Demonio Llameante, Catapulta de Luz, Rayo Certero, Bomba Mágica, Emboscada.
 
-**Guardianes del Bosque** · Recuperación y cooperación · 24 de 26 monstruos son de su hábitat
+**Guardianes del Bosque** · Recuperación y cooperación · 25 de 26 monstruos son de su hábitat
 
-Mazo: Eslime Venenoso, Sapo Venenoso ×2, Pixie Traviesa, Duende Veloz ×2, Hobgoblin ×2, Monje Errante, Elfo Arquero ×2, Serpiente Venenosa ×2, Araña Tejedora ×2, Dríada del Bosque ×2, Oso Berserker ×2, Guerrera Amazona ×2, Druida del Bosque, Señor de los Lobos, Bestia Salvaje, Mantis Cazadora, Troll de Montaña, Catapulta de Luz, Curación, Golpe Directo, Poción Menor, Robacarta, Curación Mayor, Escudo de Fuerza, Poción de Fuerza, Agujas Venenosas, Trampa Básica, Emboscada, Cactus Trampa, Barrera de Luz, Nube Tóxica.
+Mazo: Sapo Venenoso, Pixie Traviesa, Duende Veloz, Ciervo de Musgo ×2, Cazadora de Zarzas ×2, Guardabosques ×2, Elfo Arquero ×2, Serpiente Venenosa ×2, Araña Tejedora ×2, Dríada del Bosque ×2, Oso Berserker, Guerrera Amazona ×2, Druida del Bosque, Señor de los Lobos, Ent Centenario, Bestia Salvaje, Mantis Cazadora, Troll de Montaña, Catapulta de Luz, Curación, Golpe Directo, Robacarta, Curación Mayor, Escudo de Fuerza, Poción de Fuerza, Savia Vital, Agujas Venenosas, Trampa Básica, Cactus Trampa, Barrera de Luz, Nube Tóxica, Raíces Vivas.
 
-Para personalizar: Eslime Venenoso, Pixie Traviesa, Oso Polar, Grifo Dorado, Guerrero del Océano, Druida del Bosque, Elixir Menor, Viento Favorable, Caída de Roca, Trampa Espejo.
+Para personalizar: Eslime Venenoso, Pixie Traviesa, Oso Polar, Guardabosques, Grifo Dorado, Druida del Bosque, Elixir Menor, Viento Favorable, Caída de Roca, Trampa Espejo.
 
-**Guardianes de la Montaña** · Resistencia y control · 24 de 26 monstruos son de su hábitat
+**Guardianes de la Montaña** · Resistencia y control · 25 de 26 monstruos son de su hábitat
 
-Mazo: Tritón Joven, Perro de las Nieves ×2, Soldado de Hielo ×2, Cantor del Viento ×2, Tortuga Arcana, Monje Errante ×2, Oso Polar ×2, Grifo Dorado, Mago de Trueno, Cóndor de Tormenta, Bárbaro del Norte ×2, Mago del Hielo, Hechicero Arcano, Guerrero de Hielo, Elemental de Viento ×2, Oráculo Ancestral, Dragón de Hielo, Troll de Montaña, Titán de Hielo, Escudo Arcano, Catapulta de Luz, Curación, Golpe Directo, Robacarta, Debilitar, Escudo de Fuerza, Parálisis Leve, Terremoto, Señuelo, Trampa de Lodo, Inversión de Fuerza, Barrera de Luz, Tormenta de Hielo.
+Mazo: Cabra de Risco, Perro de las Nieves, Soldado de Hielo, Cantor del Viento ×2, Tortuga Arcana, Monje Errante ×2, Oso Polar ×2, Vigía de la Cumbre ×2, Grifo Dorado, Mago de Trueno, Cóndor de Tormenta, Bárbaro del Norte ×2, Mago del Hielo, Hechicero Arcano, Guerrero de Hielo, Elemental de Viento ×2, Oráculo Ancestral, Dragón de Hielo, Troll de Montaña, Titán de Hielo, Escudo Arcano, Catapulta de Luz, Curación, Robacarta, Debilitar, Escudo de Fuerza, Parálisis Leve, Bastión de Roca, Terremoto, Señuelo, Trampa de Lodo, Inversión de Fuerza, Tormenta de Hielo, Alud.
 
-Para personalizar: Mago Aprendiz, Grifo Dorado, Araña Tejedora, Sirena Encantadora, Mago de Trueno, Pegaso Negro, Barrera de Energía, Cristalización, Trampa Básica, Caída de Roca.
+Para personalizar: Cabra de Risco, Mago Aprendiz, Grifo Dorado, Araña Tejedora, Mago de Trueno, Pegaso Negro, Barrera de Energía, Cristalización, Trampa Básica, Caída de Roca.
 
 ### Equilibrio
 
-384 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
+Con las cartas nuevas ya en las barajas: 320 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
 
 | Reino | Fuerza |
 |---|---|
-| Imperio del Océano | 46 |
-| Imperio del Fuego | 54 |
-| Guardianes del Bosque | 45 |
-| Guardianes de la Montaña | 54 |
+| Imperio del Océano | 52 |
+| Imperio del Fuego | 53 |
+| Guardianes del Bosque | 49 |
+| Guardianes de la Montaña | 46 |
 
 El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival automático, no contra personas.
 
@@ -181,11 +185,11 @@ El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival 
 
 | Dificultad | Victorias de la IA | Duelos |
 |---|---|---|
-| Fácil | 38 % | 192 |
-| Normal | 51 % | 384 |
-| Difícil | 60 % | 192 |
+| Fácil | 38 % | 256 |
+| Normal | 48 % | 320 |
+| Difícil | 61 % | 128 |
 
-Antes, Normal y Difícil daban casi lo mismo. Ahora, además de las diferencias que ya había, la IA toma su segunda mejor opción en 5 de cada 10 movimientos en Fácil, en 4 o 5 de cada 10 en Normal y nunca en Difícil; y usa 8 clases de magia especial en Fácil, algunas más en Normal y todas en Difícil. No usa información oculta en ninguna.
+Antes, Normal y Difícil daban casi lo mismo. Ahora, además de las diferencias que ya había, la IA toma su segunda mejor opción en 7 de cada 10 movimientos en Fácil, en 4 o 5 de cada 10 en Normal y nunca en Difícil; y usa 8 clases de magia especial en Fácil, algunas más en Normal y todas en Difícil. No usa información oculta en ninguna.
 
 ### Los 52 efectos en partidas completas
 
@@ -212,12 +216,12 @@ Al lanzar las 43 magias una por una desde cada lado, 27 no hacían nada en manos
 
 ## 10. Ilustraciones
 
-42 de 200 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 100 cartas que usan las barajas iniciales faltan 85. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (40), sus magias y trampas (45), resto del lanzamiento (27) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 8 días.
+42 de 223 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 120 cartas que usan las barajas iniciales faltan 105. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (54), sus magias y trampas (51), resto del lanzamiento (30) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
 
 ## 11. Pendiente de esta etapa
 
-- **Rareza en cinco categorías:** el inventario trae una propuesta (100 comunes, 52 poco comunes, 28 raras, 16 épicas y 4 legendarias), calculada por el efecto y no por el nivel. El juego usa todavía las cuatro de siempre, porque cambiarla modifica los sobres.
-- Crear el primer lote de cartas y ajustar las básicas.
+- **Rareza en cinco categorías:** el inventario trae una propuesta (alrededor de 50 / 26 / 14 / 8 / 2 %), calculada por el efecto y no por el nivel. El juego usa todavía las cuatro de siempre, porque cambiarla modifica los sobres.
+- Ajustar las cartas básicas, también las del primer lote que otra carta con efecto iguala en ATK.
 - Mapa del mundo, sobres por reino, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
 - Los mundos 8 y 10 de la campaña usan Oscuridad, un reino reservado: se dejaron como estaban.
 

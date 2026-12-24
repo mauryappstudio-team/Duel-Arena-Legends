@@ -56,15 +56,15 @@ test('La mano inicial siempre trae dos monstruos sin sacrificio, para ambos', ()
 });
 test('Varios mazos: se crean, nombran, cambian, borran y sobreviven al cierre', () => {
   const m = crear();
-  m.ej("startBattle('reino_fuego');nuevoMazo('Ofensivo');dbAdd(112);dbAdd(112);dbAdd(112);dbAdd(112);saveGame()");
-  assert.deepEqual(J(m, 'CUSTOM_DECK'), [112, 112, 112], 'máximo tres copias');
+  m.ej("startBattle('reino_fuego');nuevoMazo('Ofensivo');dbAdd(96);dbAdd(96);dbAdd(96);dbAdd(96);saveGame()");
+  assert.deepEqual(J(m, 'CUSTOM_DECK'), [96, 96, 96], 'máximo tres copias');
   m.ej("usarMazo(0)"); assert.equal(J(m, 'CUSTOM_DECK.length'), 40);
   m.ej("usarMazo(1);renombrarMazo('  Llamas  ')");
   const n = crear(JSON.parse(m.almacen.DAL_save_v1)); n.ej('loadGame()');
   assert.deepEqual(J(n, 'PLAYER.mazos.map(x=>[x.nombre,x.ids.length])'), [['Imperio del Fuego', 40], ['Llamas', 3]]);
-  assert.deepEqual(J(n, 'CUSTOM_DECK'), [112, 112, 112]);
+  assert.deepEqual(J(n, 'CUSTOM_DECK'), [96, 96, 96]);
   assert.ok(n.ej('borrarMazo(1)')); assert.equal(J(n, 'CUSTOM_DECK.length'), 40); assert.ok(!n.ej('borrarMazo(0)'), 'queda al menos uno');
-  assert.equal(J(n, 'CARD_COPIES[112]'), 3, 'borrar un mazo no quita cartas');
+  assert.equal(J(n, 'CARD_COPIES[96]'), 3, 'borrar un mazo no quita cartas');
 });
 test('Un mazo incompleto se guarda como borrador pero no se juega', () => {
   const m = crear(); m.ej("startBattle('reino_oceano');G.turnNum=99;nuevoMazo('Corto');dbAdd(90);playCustomDeck()");
@@ -79,7 +79,7 @@ test('Una partida anterior conserva cartas y mazo, y puede sumar un reino', () =
   assert.deepEqual(J(m, 'PLAYER.mazos.map(x=>x.ids.length)'), [3, 40]);
 });
 test('Cada carta tiene clase y ninguna queda sin clasificar', () => {
-  cat.forEach((c) => { assert.ok(['monstruo', 'universal', 'combinacion'].includes(R.clase(c))); assert.ok(['lanzamiento', 'progresion', 'reserva'].includes(R.disponibilidad(c))); });
+  cat.forEach((c) => { assert.ok(['monstruo', 'universal', 'combinacion', 'especializada'].includes(R.clase(c))); assert.ok(['lanzamiento', 'progresion', 'reserva'].includes(R.disponibilidad(c))); });
   const l = Object.values(R.AFINIDAD).flat(); assert.equal(new Set(l).size, l.length, 'sin repetir'); l.forEach((i) => assert.notEqual(g(i).type, 'monster', i));
 });
 test('Los consejos del mazo avisan de demasiados sacrificios', () => {

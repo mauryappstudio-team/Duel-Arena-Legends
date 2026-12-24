@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
  *  Duel Arena Legends — Magias (juego/magias.js)
  *
- *  Un solo código para las 43 magias, las lance el jugador (p1) o la IA (p2).
+ *  Un solo código para todas las magias, las lance el jugador (p1) o la IA (p2).
  *  impide(j, card)     motivo por el que no puede usarse ahora, o ''
  *  lanzar(j, card, fin) la resuelve y llama a fin(mensaje); fin(null) = el
  *                      jugador no eligió objetivo y conserva la carta.
@@ -71,9 +71,14 @@
     if (['draw', 'draw2', 'luckyDraw'].includes(s) && !G[j + 'Deck'].length) return 'No quedan cartas en tu mazo.';
     if (s === 'discard' && !G[o + 'Hand'].length) return 'El rival no tiene cartas en la mano.';
     if (s === 'returnAll' && !mons(j).length && !rivales) return 'No hay monstruos en el tablero.';
+    if (card.clan && !delClan(j, card).length) return `Necesitas un monstruo tuyo de ${TERRAINS.find((t) => t.id === card.clan).name}${s === 'bastion' ? ' boca arriba' : ''} en el tablero.`;
+    if (s === 'sap' && G[j + 'LP'] >= START_LP) return 'Ya tienes todos tus LP.';
     if (s === 'soulMirror') { const u = ultimaMagia(o); return u ? impide(j, u) : 'El rival todavía no ha usado magias.'; }
     return '';
   }
+
+  // Magias de un reino: solo cuentan los monstruos de su hábitat
+  const delClan = (j, card) => mons(j).filter((m) => m.card.habitat === card.clan && (card.special !== 'bastion' || !de(m).facedown));
 
   // x = { j, o, card, obj: monstruos rivales afectables, mio: propios, fin }
   const HACER = {
@@ -94,6 +99,10 @@
     defBarrier: (x) => { G[x.j + 'DefBarrier'] = 2; return 'los monstruos en Defensa no sufren trampas durante 2 turnos'; },
     extraMove: (x) => { G[x.j + 'ExtraMove'] = true; return 'un monstruo puede moverse una casilla más'; },
     tailwind: (x) => { G[x.j + 'TailWind'] = true; return 'todos sus monstruos pueden moverse una casilla más'; },
+    tide: (x) => { G[x.j + 'Marea'] = true; return 'sus monstruos de Océano pueden moverse una casilla más'; },
+    fury: (x) => { const l = delClan(x.j, x.card); l.forEach((m) => reforzar(m, 300)); return `+300 ATK a ${l.length} ${l.length === 1 ? 'monstruo' : 'monstruos'} de Volcán este turno`; },
+    sap: (x) => { sfx('heal'); return `${E().curar(x.j, Math.min(600, 150 * delClan(x.j, x.card).length))} LP recuperados`; },
+    bastion: (x) => { const l = delClan(x.j, x.card); l.forEach((m) => ['atk', 'def'].forEach((d) => T().cambiar(de(m), m, d, 200, { j: x.o, n: 1 }))); return `+200 ATK y DEF a ${l.length} ${l.length === 1 ? 'monstruo' : 'monstruos'} de Montaña`; },
     swapLP: (x) => { const t = G[x.j + 'LP']; G[x.j + 'LP'] = G[x.o + 'LP']; G[x.o + 'LP'] = t; return `LP intercambiados: ${G.p1LP} tuyos y ${G.p2LP} del rival`; },
     returnAll: (x) => {
       x.obj.concat(mons(x.j)).forEach((m) => { const p = de(m); G.board[m.r][m.c].piece = null; G[p.player + 'Hand'].push(CARDS.find((k) => k.id === m.card.id) || m.card); });
@@ -162,7 +171,9 @@
     return true;
   }
 
-  function lanzar(j, card, fin) {
+  function lanzar(j, card, final) {
+    // Sacerdotisa de la Llama: cada magia de daño propia le devuelve LP a su dueño
+    const fin = (msg) => { const n = card.dmg && msg !== null && !G.gameOver ? mons(j).filter((m) => R.ef(m.card) === 209).length : 0; final(n ? `${msg} · Sacerdotisa de la Llama: +${E().curar(j, 100 * n)} LP` : msg); };
     const o = otro(j); const obj = E().objetivosMagia(o, card); const mas = card.dmg ? E().masDano(j) : 0;
     if (card.heal) { const a = G[j + 'LP']; G[j + 'LP'] = Math.max(a, Math.min(START_LP, a + card.heal)); sfx('heal'); fin(`${G[j + 'LP'] - a} LP recuperados`); return; }
     if (card.destroyAll) {
@@ -189,7 +200,7 @@
     G[o + 'Fuerza'] = false; setBlog('🛡 ESCUDO DE FUERZA', '¡Ataque bloqueado! El atacante pierde 200 LP.', 'bb-info'); T().quitarLP(v, 200);
     updateHUD(); if (G[v + 'LP'] <= 0) endGame(o); return true;
   }
-  function finTurno(j) { devolverTerreno(); G[j + 'TailWind'] = false; G[j + 'ExtraMove'] = false; if (!yo(j)) G.p2Gratis = 0; G[otro(j) + 'Shield'] = false; }
+  function finTurno(j) { devolverTerreno(); G[j + 'TailWind'] = false; G[j + 'ExtraMove'] = false; G[j + 'Marea'] = false; if (!yo(j)) G.p2Gratis = 0; G[otro(j) + 'Shield'] = false; }
 
   const API = { HACER, impide, lanzar, bloquea, tocar, finTurno, ultimaMagia };
   root.DAL_MAGIAS = API; if (typeof module !== 'undefined' && module.exports) module.exports = API;

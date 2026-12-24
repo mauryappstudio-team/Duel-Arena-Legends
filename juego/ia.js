@@ -26,7 +26,7 @@
     negate: 900, bottomless: 850, judgment: 500, pit: 700, abyss: 650, freeze: 600, web: 600, mirrorDmg: 800, thorns: 600, reflect: 650,
     blockDirect: 550, lightBarrier: 500, timeLoop: 600, mirror: 450, negate1: 500, weaken800: 550, gravityTrap: 500, masterTrap: 450,
     id51: 500, id58: 300, id147: 550, id150: 450, id151: 350, id197: 250, swapStats: 350, redirect: 300, darkVortex: 400, iceStorm: 400,
-    noAtk: 350, pushBack: 350, slip: 300, slow: 250, interrupt: 400, dmgMirror: 450, quake: 300, warCry: 200, fakeTrap: 300, fieldCollapse: 250, mineField: 200, echo: 200,
+    noAtk: 350, pushBack: 350, slip: 300, slow: 250, interrupt: 400, dmgMirror: 450, quake: 300, warCry: 200, fakeTrap: 300, fieldCollapse: 250, whirlTrap: 580, roots: 580, geyser: 320, avalanche: 330, mineField: 200, echo: 200,
   };
   // Actúan desde cualquier casilla: se guardan lejos del rival
   const A_DISTANCIA = ['bottomless', 'mirrorDmg', 'thorns', 'reflect', 'blockDirect', 'lightBarrier', 'timeLoop', 'mirror', 'negate1', 'swapStats', 'redirect'];
@@ -40,7 +40,7 @@
     const v = {
       dificultad: G.difficulty,
       noInvocar: !!G.p2NoSummon,
-      yo: { lp: G.p2LP, pos: { ...G.p2Pos }, mano: G.p2Hand.slice(), mazo: (G.p2Deck || []).length, tumba: (G.p2Grave || []).slice(), escudo: !!(G.p2Shield || G.p2Fuerza), extra: (G.p2TailWind ? 1 : 0) + (G.p2ExtraMove ? 1 : 0), mons: [], campo: G.p2Field.map((f) => ({ r: f.r, c: f.c, card: f.card })) },
+      yo: { lp: G.p2LP, pos: { ...G.p2Pos }, mano: G.p2Hand.slice(), mazo: (G.p2Deck || []).length, tumba: (G.p2Grave || []).slice(), escudo: !!(G.p2Shield || G.p2Fuerza), extra: (G.p2TailWind ? 1 : 0) + (G.p2ExtraMove ? 1 : 0), marea: !!G.p2Marea, mons: [], campo: G.p2Field.map((f) => ({ r: f.r, c: f.c, card: f.card })) },
       rival: { lp: G.p1LP, pos: { ...G.p1Pos }, visibles: [], ocultas: [], cartasEnMano: G.p1Hand.length, tumba: (G.p1Grave || []).slice() },
       ocup, ids, terreno,
     };
@@ -164,14 +164,19 @@
   // Cuándo conviene cada una. En Fácil la IA solo usa las más sencillas; en
   // Normal deja las tácticas; en Difícil las usa todas.
   const FACILES = ['draw', 'draw2', 'luckyDraw', 'revive', 'shield', 'catapult', 'discard', 'noSummon'];
-  const TACTICAS = ['stealPower', 'crystalize', 'bloodPact', 'swapLP', 'returnAll', 'teleport', 'tailwind', 'extraMove', 'whirlwind', 'soulMirror', 'changeTerrain', 'alertReveal', 'revealTraps', 'forceShield', 'massSummon', 'weaken', 'paralyze'];
+  const TACTICAS = ['tide', 'stealPower', 'crystalize', 'bloodPact', 'swapLP', 'returnAll', 'teleport', 'tailwind', 'extraMove', 'whirlwind', 'soulMirror', 'changeTerrain', 'alertReveal', 'revealTraps', 'forceShield', 'massSummon', 'weaken', 'paralyze'];
   const sabe = (v, s) => (v.dificultad === 'easy' ? FACILES.includes(s) : v.dificultad === 'hard' || !TACTICAS.includes(s));
   const muertos = (v) => v.yo.tumba.filter((c) => c.type === 'monster');
   const amenazan = (v) => v.rival.visibles.filter((e) => !e.congelado && alcanza(con(v), e, v.yo.pos));
   const tope = (v) => Math.max(0, ...v.rival.visibles.map((e) => e.atk));
   // Con `n` ATK más, el más fuerte gana un combate que ahora pierde, o golpea al avatar
   const remata = (v, n) => { const m = fuerte(v); return !!m && m.puede && objetivos(v, m).some((o) => o.tipo === 'avatar' || (o.tipo === 'visible' && m.atk <= o.e.resiste && m.atk + n > o.e.resiste)); };
+  const clan = (v, h) => v.yo.mons.filter((m) => m.card.habitat === h);
+  const ganaCon = (v, l, n) => l.some((m) => m.puede && objetivos(v, m).some((o) => o.tipo === 'avatar' || (o.tipo === 'visible' && m.atk <= o.e.resiste && m.atk + n > o.e.resiste)));
   const USO = {
+    tide: (v) => !v.yo.marea && clan(v, 'ocean').filter((m) => m.puede && dist(m, v.rival.pos) > 2).length >= 1,
+    fury: (v) => ganaCon(v, clan(v, 'volcano'), 300), sap: (v) => { const n = Math.min(600, 150 * clan(v, 'forest').length); return n >= 300 && LP_MAX - v.yo.lp >= n; },
+    bastion: (v) => { const l = clan(v, 'mountain').filter((m) => !m.oculto); return l.length >= 2 || ganaCon(v, l, 200); },
     double: (v) => remata(v, fuerte(v) ? fuerte(v).card.atk : 0), powerPotion: (v) => remata(v, 600), stealPower: (v) => remata(v, 1600),
     weaken: (v) => { const t = v.rival.visibles.slice().sort((a, b) => b.card.atk - a.card.atk)[0]; return !!t && t.mode === 'atk' && v.yo.mons.some((m) => m.puede && m.atk <= t.resiste && m.atk > t.resiste - 500 && objetivos(v, m).some((o) => o.e === t)); },
     catapult: (v) => { const m = fuerte(v); return !!m && (m.card.atk >= 1600 || v.rival.lp <= m.card.atk / 2); },
@@ -256,7 +261,7 @@
     const celdas = casillasColocar(v).sort((a, b) => valorGuardia(v, b) - valorGuardia(v, a));
     const out = [];
     const trampa = v.yo.mano.filter(trampaUtil).sort((a, b) => valorTrampa(b) - valorTrampa(a))[0];
-    if (trampa && celdas.length > 1) out.push({ card: trampa, uso: 'trampa', ...(A_DISTANCIA.includes(trampa.special) ? celdas.pop() : celdas.shift()) });
+    if (trampa && celdas.length > 1) out.push({ card: trampa, uso: 'trampa', ...(A_DISTANCIA.includes(trampa.special) ? celdas.pop() : celdas.splice(Math.max(0, trampa.clan ? celdas.slice(0, 4).findIndex((x) => v.terreno[clave(x.r, x.c)].id === trampa.clan) : 0), 1)[0]) }); // la de un reino, sobre su terreno
     // Señuelo: una magia que ahora no sirve se coloca boca abajo como falsa trampa
     const senuelos = v.yo.campo.filter((f) => f.card.type === 'spell').length;
     if (v.dificultad !== 'easy' && senuelos < 2 && v.yo.campo.length + out.length < MAX_CAMPO && celdas.length > 1) {
@@ -285,7 +290,7 @@
   }
 
   // azar (0-1): cuántas veces toma su segunda mejor opción según la dificultad
-  const ERROR = { easy: 0.5, medium: 0.45, hard: 0 };
+  const ERROR = { easy: 0.7, medium: 0.45, hard: 0 };
   function decidirMonstruo(v, m, azar = 1) {
     if (!m || !m.puede) return null;
     const peligroAvatar = costoAmenaza(v, v.yo.pos);
@@ -317,7 +322,7 @@
     const defensor = acecho && (m.card.def > m.card.atk || (v.yo.lp <= 1200 && guardias.some((g) => g.r === m.r && g.c === m.c)));
     const roces = (k) => k.reduce((s, p) => s + v.rival.ocultas.filter((o) => o.sabe !== 'spell' && dist(o, p) === 1).length, 0);
     const celdas = [{ r: m.r, c: m.c, quieto: true, roce: 0 }]
-      .concat(R.movimientos(con(v), m.r, m.c, m.card, 'yo', { quieto: m.lento || m.movio, extra: v.yo.extra }).map((x) => {
+      .concat(R.movimientos(con(v), m.r, m.c, m.card, 'yo', { quieto: m.lento || m.movio, extra: v.yo.extra + (v.yo.marea && m.card.habitat === 'ocean' ? 1 : 0) }).map((x) => {
         // Entre rutas iguales, la que roza menos cartas ocultas
         const camino = mejor(x.caminos, (k) => -roces(k));
         return { r: x.r, c: x.c, camino, dos: x.revela, roce: roces(camino) };

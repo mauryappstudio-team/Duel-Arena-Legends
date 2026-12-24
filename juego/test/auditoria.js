@@ -1,4 +1,4 @@
-// Clasificación de las 200 cartas para docs/AUDITORIA-CARTAS.md
+// Clasificación de todas las cartas para docs/AUDITORIA-CARTAS.md
 //   node juego/test/auditoria.js > docs/AUDITORIA-CARTAS.md
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +7,7 @@ const { crear, raiz } = require('./arnes.js');
 const j = crear();
 const C = JSON.parse(j.ej('JSON.stringify(CARDS)'));
 const F = (c) => JSON.parse(j.ej(`JSON.stringify(DAL_FICHA.datos(CARDS.find(c=>c.id===${c.id})))`));
-const codigo = ['index.html', 'juego/trampas.js', 'juego/efectos.js'].map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n');
+const codigo = ['index.html', 'juego/trampas.js', 'juego/efectos.js', 'juego/magias.js'].map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).join('\n');
 // Un monstruo tiene código propio si el motor pregunta por su id o si es una excepción de reglas.js
 const especiales = new Set(Object.values(R.ESPECIAL).flat());
 const basica = (c) => /^(sin efecto|unidad de combate básica)|sin efecto especial/i.test(c.effect || 'sin efecto');
