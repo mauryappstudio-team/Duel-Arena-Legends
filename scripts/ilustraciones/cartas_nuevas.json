@@ -210,6 +210,20 @@
   "effect": "Mientras está en montaña, los efectos de las cartas rivales no pueden moverlo."
  },
  {
+  "id": 224,
+  "name": "Dragón Esmeralda",
+  "type": "monster",
+  "monType": "dragon",
+  "rarity": "legendary",
+  "lv": 8,
+  "atk": 2800,
+  "def": 2800,
+  "ico": "🐉",
+  "habitat": "forest",
+  "bg": "bg-beast",
+  "effect": "Boca arriba y en bosque: tus otros monstruos de Bosque contiguos ganan +200 ATK y DEF y, al inicio de tu turno, recuperas 100 LP por cada monstruo tuyo de Bosque boca arriba, hasta 300."
+ },
+ {
   "id": 216,
   "name": "Marea Alta",
   "type": "spell",
