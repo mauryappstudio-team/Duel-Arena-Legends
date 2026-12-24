@@ -73,7 +73,7 @@ Quedan fuera de las barajas iniciales y de los sobres corrientes. Se abren grati
 
 ## 5. Cartas que requieren ajustes
 
-No se cambió ninguna estadística.
+Solo se cambió el ATK de seis cartas básicas, con permiso de Mauricio: Perro de las Nieves 1100 → 1250, Soldado de Hielo 1050 → 1200, Recluta de Coral 1250 → 1350, Forjador de Brasas 1350 → 1450, Jinete de Magma 1850 → 1950 y Cabra de Risco 750 → 850.
 
 | Carta | Disponibilidad | Qué pasa |
 |---|---|---|
@@ -83,19 +83,14 @@ No se cambió ninguna estadística.
 | Caballero del Alba | Reservada | Ataca con 3800 en el primer turno. Revisar antes de abrir Pradera. |
 | Arquero de Pradera | Reservada | Básica sin ventaja: Lobo de la Estepa y Hobgoblin tienen igual o más ATK y además efecto. |
 | Esqueleto Arquero | Reservada | Básica sin ventaja: Lobo de la Estepa y Duende Veloz tienen igual o más ATK y además efecto. |
-| Perro de las Nieves | Lanzamiento | Básica sin ventaja: Hobgoblin tiene igual o más ATK y además efecto. |
 | Multiplicar | Lanzamiento | Dos cartas por una, sin coste: siempre conviene. |
 | Bárbaro del Norte | Lanzamiento | El mayor ATK sin sacrificio y gana los empates. |
 | Fenrir Lobo Blanco | Lanzamiento | Su efecto pide casillas de hielo y los tableros actuales no tienen: no llega a usarse. |
 | Señor de los Lobos | Lanzamiento | Invoca un Lobo de la Estepa, de un hábitat reservado: vale como ficha. |
-| Soldado de Hielo | Lanzamiento | Básica sin ventaja: Cantor del Viento tiene igual o más ATK y además efecto. |
 | Murciélago de Cueva | Reservada | Básica sin ventaja: Gnomo Explorador y Pez Eléctrico tienen igual o más ATK y además efecto. |
-| Recluta de Coral | Lanzamiento | Básica sin ventaja: Lobo de la Estepa tiene igual o más ATK y además efecto. |
-| Forjador de Brasas | Lanzamiento | Básica sin ventaja: Pez Espada tiene igual o más ATK y además efecto. |
-| Jinete de Magma | Lanzamiento | Básica sin ventaja: Caballero del Alba y Cóndor de Tormenta tienen igual o más ATK y además efecto. |
-| Cabra de Risco | Lanzamiento | Básica sin ventaja: Gnomo Explorador y Pez Eléctrico tienen igual o más ATK y además efecto. |
+| Jinete de Magma | Lanzamiento | Básica sin ventaja: Bárbaro del Norte tiene igual o más ATK y además efecto. |
 
-Para las básicas propongo subir su ATK entre 100 y 200, de modo que la fuerza compense no tener efecto. Para Fenrir, que cuente casillas de montaña en lugar de hielo.
+Jinete de Magma sigue en la tabla por Bárbaro del Norte (2000 de ATK), que ya está señalado por exceso de fuerza: subirlo más solo extendería el problema. Las básicas reservadas se revisarán al abrir su reino. Para Fenrir, propongo que cuente casillas de montaña en lugar de hielo.
 
 ## 6. Cartas faltantes
 
@@ -112,24 +107,24 @@ En total faltan 30 y sobran 8 en niveles ya cubiertos: la diferencia es 22. Ante
 
 ## 7. Primer lote: 23 cartas, creadas
 
-Están en `juego/cartas.js`, con sus números 201 a 223, y funcionan igual para el jugador y la IA. Respetan los valores propuestos. Tres precisiones: Bastión de Roca dura hasta el fin del próximo turno del rival, porque una DEF que acaba en tu propio turno no serviría de nada; Guardián de la Fosa actúa solo boca arriba, para no delatarse; y el paso que limita cuenta donde empieza el movimiento.
+Están en `juego/cartas.js`, con sus números 201 a 223, y funcionan igual para el jugador y la IA. Respetan los valores propuestos, salvo el ATK de cuatro básicas, corregido después (sección 5). Tres precisiones: Bastión de Roca dura hasta el fin del próximo turno del rival, porque una DEF que acaba en tu propio turno no serviría de nada; Guardián de la Fosa actúa solo boca arriba, para no delatarse; y el paso que limita cuenta donde empieza el movimiento.
 
 | Reino | Carta | Nivel | ATK/DEF | Efecto |
 |---|---|---|---|---|
-| Océano | Recluta de Coral | 2 | 1250/900 | Básica |
+| Océano | Recluta de Coral | 2 | 1350/900 | Básica |
 | Océano | Raya Centinela | 2 | 950/1150 | En océano, +200 DEF cuando la atacan |
 | Océano | Arponero Abisal | 4 | 1750/1200 | El monstruo que ataca no puede moverse el turno siguiente |
 | Océano | Guardián de la Fosa | 7 | 2300/2200 | Los rivales contiguos se mueven un paso como máximo |
 | Fuego | Chispa Errante | 1 | 850/500 | Básica |
 | Fuego | Salamandra de Ceniza | 3 | 1400/900 | Al destruir un monstruo, el rival pierde 150 LP |
-| Fuego | Forjador de Brasas | 3 | 1350/1200 | Básica |
-| Fuego | Jinete de Magma | 4 | 1850/1000 | Básica |
+| Fuego | Forjador de Brasas | 3 | 1450/1200 | Básica |
+| Fuego | Jinete de Magma | 4 | 1950/1000 | Básica |
 | Fuego | Sacerdotisa de la Llama | 4 | 1400/1400 | Tus magias de daño te devuelven 100 LP |
 | Bosque | Ciervo de Musgo | 3 | 1200/1300 | En bosque, tus monstruos contiguos ganan 100 DEF |
 | Bosque | Cazadora de Zarzas | 3 | 1450/1000 | Básica |
 | Bosque | Guardabosques | 3 | 1250/1200 | +150 ATK con otro monstruo de Bosque contiguo |
 | Bosque | Ent Centenario | 6 | 1800/2400 | Al resistir un ataque, recuperas 100 LP |
-| Montaña | Cabra de Risco | 1 | 750/800 | Básica |
+| Montaña | Cabra de Risco | 1 | 850/800 | Básica |
 | Montaña | Vigía de la Cumbre | 3 | 1200/1400 | En montaña no puede ser desplazado |
 | Océano | Marea Alta (magia) |  |  | Tus monstruos de Océano ganan un paso este turno |
 | Océano | Remolino Oculto (trampa) |  |  | Congela un turno; dos si está sobre océano |
@@ -170,14 +165,14 @@ Para personalizar: Cabra de Risco, Mago Aprendiz, Grifo Dorado, Araña Tejedora,
 
 ### Equilibrio
 
-Con las cartas nuevas ya en las barajas: 320 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
+Con las cartas nuevas y el ATK corregido: 320 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
 
 | Reino | Fuerza |
 |---|---|
-| Imperio del Océano | 52 |
-| Imperio del Fuego | 53 |
-| Guardianes del Bosque | 49 |
-| Guardianes de la Montaña | 46 |
+| Imperio del Océano | 50 |
+| Imperio del Fuego | 54 |
+| Guardianes del Bosque | 48 |
+| Guardianes de la Montaña | 49 |
 
 El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival automático, no contra personas.
 
@@ -185,9 +180,9 @@ El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival 
 
 | Dificultad | Victorias de la IA | Duelos |
 |---|---|---|
-| Fácil | 38 % | 256 |
-| Normal | 48 % | 320 |
-| Difícil | 61 % | 128 |
+| Fácil | 40 % | 256 |
+| Normal | 49 % | 320 |
+| Difícil | 60 % | 256 |
 
 Antes, Normal y Difícil daban casi lo mismo. Ahora, además de las diferencias que ya había, la IA toma su segunda mejor opción en 7 de cada 10 movimientos en Fácil, en 4 o 5 de cada 10 en Normal y nunca en Difícil; y usa 8 clases de magia especial en Fácil, algunas más en Normal y todas en Difícil. No usa información oculta en ninguna.
 
@@ -221,7 +216,7 @@ Al lanzar las 43 magias una por una desde cada lado, 27 no hacían nada en manos
 ## 11. Pendiente de esta etapa
 
 - **Rareza en cinco categorías:** el inventario trae una propuesta (alrededor de 50 / 26 / 14 / 8 / 2 %), calculada por el efecto y no por el nivel. El juego usa todavía las cuatro de siempre, porque cambiarla modifica los sobres.
-- Ajustar las cartas básicas, también las del primer lote que otra carta con efecto iguala en ATK.
+- Revisar Bárbaro del Norte, Fenrir y las demás cartas de la sección 5.
 - Mapa del mundo, sobres por reino, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
 - Los mundos 8 y 10 de la campaña usan Oscuridad, un reino reservado: se dejaron como estaban.
 

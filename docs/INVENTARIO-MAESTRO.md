@@ -14,7 +14,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 |---|---|---|---|---|---|---|---|---|---|
 | 105 | Pez Eléctrico | 1 | 800 | 700 | 0 | Común | Común | Boceto | Lanzamiento |
 | 110 | Tritón Joven | 2 | 1000 | 1100 | 0 | Común | Común | Boceto | Lanzamiento |
-| 201 | Recluta de Coral | 2 | 1250 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
+| 201 | Recluta de Coral | 2 | 1350 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
 | 202 | Raya Centinela | 2 | 950 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |
 | 27 | Tortuga Arcana | 3 | 600 | 1800 | 0 | Común | Común | Boceto | Lanzamiento |
 | 119 | Pez Espada | 3 | 1350 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
@@ -40,9 +40,9 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 178 | Lagarto de Fuego | 2 | 1150 | 750 | 0 | Común | Común | Boceto | Lanzamiento |
 | 120 | Minero de Obsidiana | 3 | 1200 | 1300 | 0 | Común | Común | Boceto | Lanzamiento |
 | 206 | Salamandra de Ceniza | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
-| 207 | Forjador de Brasas | 3 | 1350 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
+| 207 | Forjador de Brasas | 3 | 1450 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
 | 96 | Dragón Joven | 4 | 1800 | 1300 | 0 | Rara | Poco común | Realista | Lanzamiento |
-| 208 | Jinete de Magma | 4 | 1850 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
+| 208 | Jinete de Magma | 4 | 1950 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
 | 209 | Sacerdotisa de la Llama | 4 | 1400 | 1400 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 15 | Gólem de Fuego | 5 | 1900 | 1500 | 1 | Rara | Poco común | Realista | Lanzamiento |
 | 9 | Demonio Llameante | 6 | 2600 | 1600 | 1 | Épica | Rara | Realista | Lanzamiento |
@@ -81,10 +81,10 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza actual | Rareza propuesta | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| 214 | Cabra de Risco | 1 | 750 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
+| 214 | Cabra de Risco | 1 | 850 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
 | 22 | Mago Aprendiz | 2 | 1000 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
-| 117 | Perro de las Nieves | 2 | 1100 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
-| 172 | Soldado de Hielo | 2 | 1050 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
+| 117 | Perro de las Nieves | 2 | 1250 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
+| 172 | Soldado de Hielo | 2 | 1200 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
 | 177 | Cantor del Viento | 2 | 1050 | 850 | 0 | Común | Común | Boceto | Lanzamiento |
 | 115 | Monje Errante | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
 | 180 | Oso Polar | 3 | 1250 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |

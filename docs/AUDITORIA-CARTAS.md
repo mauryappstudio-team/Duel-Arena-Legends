@@ -8,10 +8,10 @@ Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Lo
 
 | Nivel | Cartas | ATK medio | ATK mín-máx | DEF media | Sacrificios antes | Sacrificios ahora |
 |---|---|---|---|---|---|---|
-| 1 | 14 | 682 | 500-850 | 696 | 0 | 0 |
-| 2 | 20 | 1068 | 900-1300 | 920 | 0 | 0 |
-| 3 | 14 | 1189 | 600-1450 | 1229 | 0 | 0 |
-| 4 | 25 | 1660 | 1300-2000 | 1352 | 1 | **0** |
+| 1 | 14 | 689 | 500-850 | 696 | 0 | 0 |
+| 2 | 20 | 1088 | 900-1350 | 920 | 0 | 0 |
+| 3 | 14 | 1196 | 600-1450 | 1229 | 0 | 0 |
+| 4 | 25 | 1664 | 1300-2000 | 1352 | 1 | **0** |
 | 5 | 14 | 1757 | 1500-2000 | 1536 | 1 | 1 |
 | 6 | 15 | 2147 | 1800-2600 | 1933 | 2 | **1** |
 | 7 | 13 | 2208 | 1700-2600 | 2223 | 2 | 2 |
@@ -29,10 +29,10 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | Id | Carta | Nivel | ATK | DEF | Hábitat | Sacr. antes | Sacr. ahora | Efecto |
 |---|---|---|---|---|---|---|---|---|
 | 205 | Chispa Errante | 1 | 850 | 500 | Volcán | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
+| 214 | Cabra de Risco | 1 | 850 | 800 | Montaña | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 25 | Gnomo Explorador | 1 | 800 | 900 | Pradera | 0 | 0 | Al moverse junto a una carta boca abajo rival, la revela automáticamente. |
 | 105 | Pez Eléctrico | 1 | 800 | 700 | Océano | 0 | 0 | Al ser destruido inflige 200 de daño al monstruo que lo destruyó. |
 | 176 | Murciélago de Cueva | 1 | 750 | 550 | Oscuridad | 0 | 0 | Sin efecto especial. Criatura nocturna básica. |
-| 214 | Cabra de Risco | 1 | 750 | 800 | Montaña | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 28 | Fantasma Menor | 1 | 700 | 700 | Oscuridad | 0 | 0 | Puede moverse a través de monstruos rivales sin activar trampas al paso. |
 | 111 | Goblin Ladrón | 1 | 700 | 600 | Oscuridad | 0 | 0 | Al moverse a casilla adyacente a carta boca abajo rival: puede moverla 1 casilla. |
 | 174 | Pixie Traviesa | 1 | 700 | 600 | Bosque | 0 | 0 | Al moverse: puede intercambiarse de posición con 1 monstruo aliado adyacente. |
@@ -42,17 +42,17 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 179 | Poltergeist | 1 | 600 | 800 | Oscuridad | 0 | 0 | Al ser destruido: mueve 1 carta boca abajo rival 1 casilla en dirección aleatoria. |
 | 106 | Eslime Venenoso | 1 | 500 | 800 | Bosque | 0 | 0 | El monstruo que lo destruya no puede atacar el turno siguiente. |
 | 114 | Sapo Venenoso | 1 | 500 | 900 | Bosque | 0 | 0 | Al ser destruido: el rival pierde 150 LP por veneno. |
+| 201 | Recluta de Coral | 2 | 1350 | 900 | Océano | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 24 | Lobo de la Estepa | 2 | 1300 | 700 | Pradera | 0 | 0 | Gana +100 ATK por cada otro Lobo de la Estepa aliado presente en el campo. |
-| 201 | Recluta de Coral | 2 | 1250 | 900 | Océano | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
+| 117 | Perro de las Nieves | 2 | 1250 | 1000 | Montaña | 0 | 0 | Sin efecto especial. Bestia resistente del norte. |
 | 21 | Guerrero Común | 2 | 1200 | 1000 | Pradera | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 108 | Hobgoblin | 2 | 1200 | 800 | Bosque | 0 | 0 | Gana +150 ATK si hay otro Hobgoblin aliado en campo. |
+| 172 | Soldado de Hielo | 2 | 1200 | 1050 | Montaña | 0 | 0 | Sin efecto especial. Unidad de combate resistente al frío. |
 | 178 | Lagarto de Fuego | 2 | 1150 | 750 | Volcán | 0 | 0 | Al estar en volcán gana +200 ATK. |
 | 26 | Duende Veloz | 2 | 1100 | 600 | Bosque | 0 | 0 | Puede moverse y luego atacar en el mismo turno sin restricción de orden. |
 | 102 | Arquero de Pradera | 2 | 1100 | 900 | Pradera | 0 | 0 | Sin efecto especial. Unidad de ataque a distancia básica. |
 | 109 | Esqueleto Arquero | 2 | 1100 | 700 | Oscuridad | 0 | 0 | Sin efecto especial. Unidad básica no-muerta. |
 | 112 | Aprendiz de Fuego | 2 | 1100 | 700 | Volcán | 0 | 0 | Las magias de daño que actives hacen +100 de daño adicional. |
-| 117 | Perro de las Nieves | 2 | 1100 | 1000 | Montaña | 0 | 0 | Sin efecto especial. Bestia resistente del norte. |
-| 172 | Soldado de Hielo | 2 | 1050 | 1050 | Montaña | 0 | 0 | Sin efecto especial. Unidad de combate resistente al frío. |
 | 177 | Cantor del Viento | 2 | 1050 | 850 | Montaña | 0 | 0 | Al inicio de tu turno: si está en montaña robas 1 carta adicional. |
 | 22 | Mago Aprendiz | 2 | 1000 | 800 | Montaña | 0 | 0 | Al ser destruido en combate: el rival pierde 100 LP instantáneamente. |
 | 104 | Enano Minero | 2 | 1000 | 1200 | Tierra | 0 | 0 | Al estar adyacente a una casilla de tierra gana +200 DEF. |
@@ -62,11 +62,11 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 103 | Escarabajo Arcano | 2 | 900 | 1100 | Tierra | 0 | 0 | Al moverse a una casilla de tierra: roba 1 carta del mazo. |
 | 107 | Sacerdote Novato | 2 | 900 | 1000 | Pradera | 0 | 0 | Al ser invocado: recuperas 200 LP. |
 | 175 | Escudero Fiel | 2 | 900 | 1300 | Pradera | 0 | 0 | El avatar aliado adyacente no puede ser atacado directamente. |
+| 207 | Forjador de Brasas | 3 | 1450 | 1200 | Volcán | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 211 | Cazadora de Zarzas | 3 | 1450 | 1000 | Bosque | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 115 | Monje Errante | 3 | 1400 | 900 | Montaña | 0 | 0 | Puede moverse 2 casillas en diagonal en su hábitat sin revelarse. |
 | 206 | Salamandra de Ceniza | 3 | 1400 | 900 | Volcán | 0 | 0 | Al destruir un monstruo rival en combate, el rival pierde 150 LP. |
 | 119 | Pez Espada | 3 | 1350 | 1050 | Océano | 0 | 0 | Puede atacar a monstruos a 2 casillas de distancia en línea recta. |
-| 207 | Forjador de Brasas | 3 | 1350 | 1200 | Volcán | 0 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 113 | Centinela de Pradera | 3 | 1300 | 1100 | Pradera | 0 | 0 | Los avatares aliados adyacentes no reciben daño de trampas. |
 | 180 | Oso Polar | 3 | 1250 | 1150 | Montaña | 0 | 0 | En montaña no puede ser objetivo de magias de daño directo. |
 | 212 | Guardabosques | 3 | 1250 | 1200 | Bosque | 0 | 0 | Gana +150 ATK mientras tenga contiguo otro monstruo tuyo de Bosque. |
@@ -77,10 +77,10 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 173 | Cangrejo Blindado | 3 | 800 | 1500 | Océano | 0 | 0 | No puede ser movido por efectos de cartas del rival. |
 | 27 | Tortuga Arcana | 3 | 600 | 1800 | Océano | 0 | 0 | Ninguna pieza rival puede pasar a través de su casilla. Actúa como muro. |
 | 157 | Bárbaro del Norte | 4 | 2000 | 900 | Montaña | 1 | 0 | Siempre ataca primero. Si el rival tiene más LP, gana +200 ATK adicional. |
+| 208 | Jinete de Magma | 4 | 1950 | 1000 | Volcán | 1 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 84 | Caballero del Alba | 4 | 1900 | 1100 | Pradera | 1 | 0 | En el turno 1 de la partida tiene ATK doble. |
 | 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | Montaña | 1 | 0 | Puede atacar al avatar rival desde cualquier casilla si no hay monstruos en medio. |
 | 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | Montaña | 1 | 0 | Gana +150 ATK por cada casilla de hielo adyacente a su posición. |
-| 208 | Jinete de Magma | 4 | 1850 | 1000 | Volcán | 1 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 13 | Elfo Arquero | 4 | 1800 | 1200 | Bosque | 1 | 0 | Puede atacar directamente al avatar rival si no hay monstruos rivales entre ambos. |
 | 18 | Grifo Dorado | 4 | 1800 | 1600 | Montaña | 1 | 0 | Puede moverse hasta 2 casillas en cualquier dirección incluso estando en modo Ataque. |
 | 90 | Guerrero del Océano | 4 | 1800 | 1400 | Océano | 1 | 0 | En casillas de océano puede atacar sin que el rival active trampas adyacentes. |

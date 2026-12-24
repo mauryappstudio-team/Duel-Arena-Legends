@@ -13,20 +13,20 @@
   const magia = (id, name, rarity, ico, clan, special, effect) => ({ id, name, type: 'spell', rarity, ico, bg: 'bg-magic-spell', effect, special, clan });
   const trampa = (id, name, rarity, ico, clan, special, effect, mas) => ({ id, name, type: 'trap', rarity, ico, bg: 'bg-trap-art', effect, special, clan, ...mas });
   const LISTA = [
-    m(201, 'Recluta de Coral', 'warrior', 'common', 2, 1250, 900, '🪸', 'ocean', 'bg-machine', BASICA),
+    m(201, 'Recluta de Coral', 'warrior', 'common', 2, 1350, 900, '🪸', 'ocean', 'bg-machine', BASICA),
     m(202, 'Raya Centinela', 'aqua', 'common', 2, 950, 1150, '🐟', 'ocean', 'bg-machine', 'Mientras está en océano gana +200 DEF.'),
     m(203, 'Arponero Abisal', 'warrior', 'rare', 4, 1750, 1200, '🔱', 'ocean', 'bg-machine', 'El monstruo que ataca y sobrevive al combate no puede moverse en su próximo turno.'),
     m(204, 'Guardián de la Fosa', 'aqua', 'epic', 7, 2300, 2200, '🐋', 'ocean', 'bg-machine', 'Mientras está boca arriba, los monstruos rivales que empiezan contiguos a él se mueven un paso como máximo.'),
     m(205, 'Chispa Errante', 'spellcaster', 'common', 1, 850, 500, '✨', 'volcano', 'bg-fire', BASICA),
     m(206, 'Salamandra de Ceniza', 'beast', 'common', 3, 1400, 900, '🦎', 'volcano', 'bg-fire', 'Al destruir un monstruo rival en combate, el rival pierde 150 LP.'),
-    m(207, 'Forjador de Brasas', 'warrior', 'common', 3, 1350, 1200, '🔨', 'volcano', 'bg-fire', BASICA),
-    m(208, 'Jinete de Magma', 'warrior', 'common', 4, 1850, 1000, '🏇', 'volcano', 'bg-fire', BASICA),
+    m(207, 'Forjador de Brasas', 'warrior', 'common', 3, 1450, 1200, '🔨', 'volcano', 'bg-fire', BASICA),
+    m(208, 'Jinete de Magma', 'warrior', 'common', 4, 1950, 1000, '🏇', 'volcano', 'bg-fire', BASICA),
     m(209, 'Sacerdotisa de la Llama', 'spellcaster', 'rare', 4, 1400, 1400, '🕯️', 'volcano', 'bg-fire', 'Cada vez que usas una magia de daño, recuperas 100 LP.'),
     m(210, 'Ciervo de Musgo', 'beast', 'common', 3, 1200, 1300, '🦌', 'forest', 'bg-beast', 'Mientras está en bosque, tus monstruos contiguos ganan +100 DEF.'),
     m(211, 'Cazadora de Zarzas', 'warrior', 'common', 3, 1450, 1000, '🏹', 'forest', 'bg-warrior', BASICA),
     m(212, 'Guardabosques', 'warrior', 'common', 3, 1250, 1200, '🪓', 'forest', 'bg-warrior', 'Gana +150 ATK mientras tenga contiguo otro monstruo tuyo de Bosque.'),
     m(213, 'Ent Centenario', 'beast', 'rare', 6, 1800, 2400, '🌳', 'forest', 'bg-beast', 'Cada vez que recibe un ataque y no es destruido, recuperas 100 LP.'),
-    m(214, 'Cabra de Risco', 'beast', 'common', 1, 750, 800, '🐐', 'mountain', 'bg-ice', BASICA),
+    m(214, 'Cabra de Risco', 'beast', 'common', 1, 850, 800, '🐐', 'mountain', 'bg-ice', BASICA),
     m(215, 'Vigía de la Cumbre', 'warrior', 'common', 3, 1200, 1400, '🏔️', 'mountain', 'bg-ice', 'Mientras está en montaña, los efectos de las cartas rivales no pueden moverlo.'),
     magia(216, 'Marea Alta', 'rare', '🌊', 'ocean', 'tide', 'Tus monstruos de Océano pueden moverse 1 casilla más este turno.'),
     trampa(217, 'Remolino Oculto', 'rare', '🌀', 'ocean', 'whirlTrap', 'El monstruo que active esta trampa queda congelado 1 turno. Si la trampa está sobre océano: 2 turnos.'),
@@ -37,8 +37,14 @@
     magia(222, 'Bastión de Roca', 'rare', '🏰', 'mountain', 'bastion', 'Tus monstruos de Montaña boca arriba ganan +200 ATK y +200 DEF hasta el fin del próximo turno del rival.'),
     trampa(223, 'Alud', 'common', '🏔️', 'mountain', 'avalanche', 'El monstruo que active esta trampa pierde 300 ATK. Si la trampa está sobre montaña, además retrocede 1 casilla y se detiene.'),
   ];
-  function sumar(CARDS) { LISTA.forEach((c) => { if (!CARDS.some((k) => k.id === c.id)) CARDS.push(c); }); }
-  const API = { LISTA, sumar };
+  // Cartas básicas del catálogo original con el ATK corregido (24/12/2026): sin
+  // efecto, otra carta de su nivel las igualaba en fuerza y además tenía efecto.
+  const AJUSTES = { 117: { atk: 1250 }, 172: { atk: 1200 } };
+  function sumar(CARDS) {
+    CARDS.forEach((c) => Object.assign(c, AJUSTES[c.id]));
+    LISTA.forEach((c) => { if (!CARDS.some((k) => k.id === c.id)) CARDS.push(c); });
+  }
+  const API = { LISTA, AJUSTES, sumar };
   root.DAL_CARTAS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

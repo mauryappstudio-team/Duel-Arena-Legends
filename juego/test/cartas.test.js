@@ -67,8 +67,8 @@ carta(220, 'Savia Vital: 150 LP por monstruo de Bosque, hasta 600', (m) => {
   m.ej(`G.${m.v}LP=4000`); m.lanza(220); eq(m.n(m.v + 'Hand'), 1, 'con todos los LP no se gasta');
 });
 carta(222, 'Bastión de Roca: hasta el fin del turno rival', (m) => {
-  m.pon(m.v, 214, 3, 3); m.pon(m.v, 214, 5, 3, 'def', true); m.pon(m.v, F, 4, 4); m.lanza(222); eq(m.atk(3, 3), 950); eq(m.def(3, 3), 1000); eq(m.def(5, 3), 800, 'oculto no'); eq(m.atk(4, 4), 1200);
-  m.acaba(); eq(m.def(3, 3), 1000); m.acaba(m.o); eq(m.def(3, 3), 800); eq(m.atk(3, 3), 750);
+  m.pon(m.v, 214, 3, 3); m.pon(m.v, 214, 5, 3, 'def', true); m.pon(m.v, F, 4, 4); m.lanza(222); eq(m.atk(3, 3), 1050); eq(m.def(3, 3), 1000); eq(m.def(5, 3), 800, 'oculto no'); eq(m.atk(4, 4), 1200);
+  m.acaba(); eq(m.def(3, 3), 1000); m.acaba(m.o); eq(m.def(3, 3), 800); eq(m.atk(3, 3), 850);
 });
 carta(223, 'Alud: -300 ATK, y en montaña retrocede', (m) => {
   for (const [suelo, r] of [['ice', 2], ['mountain', 1]]) { const b = mesa(m.v); b.ej(`G.turn='${b.o}'`); b.suelo(suelo, [3, 3]); b.pon(b.v, 223, 3, 3); b.pon(b.o, F, 2, 1); b.mueve(b.o, 2, 1, [2, 2], [2, 3]); eq(b.en(r, 3), b.o + ':21'); eq(b.atk(r, 3), 900); }
@@ -83,5 +83,11 @@ test('la IA lanza las cuatro magias de reino cuando le sirven, y no cuando no', 
   const m = mesa('p2'); const quiere = (id) => m.ej(`DAL_IA.convieneMagia(DAL_IA.vista(G,inHabitat),carta(${id}))`); m.ej("G.difficulty='hard'");
   [216, 218, 220, 222].forEach((id) => eq(quiere(id), false, id));
   m.pon('p2', 201, 1, 1); m.pon('p2', 208, 3, 3); m.pon('p1', 74, 3, 4, 'def'); m.pon('p2', 211, 1, 3); m.pon('p2', 212, 1, 4); m.pon('p2', 214, 5, 1); m.pon('p2', 215, 5, 2); m.ej('G.p2LP=1500');
-  m.ej('{const p=G.board[3][4].piece;p.card.def=1900;G.p1Mons[0].card.def=1900;}'); [216, 218, 220, 222].forEach((id) => eq(quiere(id), true, id));
+  m.ej('{const p=G.board[3][4].piece;p.card.def=2050;G.p1Mons[0].card.def=2050;}'); [216, 218, 220, 222].forEach((id) => eq(quiere(id), true, id));
+});
+
+test('Las seis básicas reforzadas tienen su ATK nuevo en el juego y una DEF sin cambios', () => {
+  const { crear } = require('./arnes.js'); const m = crear();
+  const v = JSON.parse(m.ej('JSON.stringify([117,172,201,207,208,214].map(i=>{const c=CARDS.find(x=>x.id===i);return [c.atk,c.def]}))'));
+  assert.deepEqual(v, [[1250, 1000], [1200, 1050], [1350, 900], [1450, 1200], [1950, 1000], [850, 800]]);
 });
