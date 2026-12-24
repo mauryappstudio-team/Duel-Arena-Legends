@@ -88,6 +88,7 @@
     if (piece.facedown && piece.player === 'p2') return; // el rival no revela su carta
     const card = piece.card;
     wrapEl.classList.add('av-mon', 'av-' + (card.monType || 'x'), 'rar-' + (card.rarity || 'common'));
+    const est = wrapEl.querySelector('.dal-estados');
     const fig = document.createElement('div');
     fig.className = 'av-fig';
     fig.innerHTML = ARTE.figure(card, { tag: '_' + r + '_' + c });
@@ -116,6 +117,7 @@
     // El acted-overlay original debe quedar encima
     const ov = wrapEl.querySelector('.acted-overlay');
     if (ov) wrapEl.appendChild(ov);
+    if (est) wrapEl.appendChild(est); // efectos vigentes, por encima de todo
   });
 
   // Tablero cuadrado: casillas legibles en móvil y escritorio
@@ -580,21 +582,6 @@
   }
   wrap('renderDbGrid', function () {
     document.querySelectorAll('#dbGrid, .db-grid').forEach((g) => g.classList.add('av-vitrina', 'av-vitrina-db'));
-  });
-
-  // Detalle de carta: ilustración grande en lugar del emoji
-  wrap('showCardDetail', function (res, args) {
-    const card = CARDS.find((c) => c.id === args[0]);
-    const ovs = document.body.querySelectorAll(':scope > div');
-    const ov = ovs[ovs.length - 1];
-    if (!card || !ov) return;
-    const box = ov.firstElementChild;
-    const ico = box && box.firstElementChild;
-    if (!ico) return;
-    ov.classList.add('av-detalle');
-    ico.outerHTML = `<div class="av-det-carta">${avCarta(card, { tag: 'det', efecto: false })}</div>` +
-      (card.type === 'monster' && card.habitat && AFF[card.habitat] ? `<div class="av-det-aff">Afinidad: ${escHtml(AFF[card.habitat].name)} · bonificación para ${escHtml(AFF[card.habitat].bonus)}</div>` : '') +
-      (tieneArte(card) ? '' : '<div class="av-det-prov">Ilustración definitiva en producción</div>');
   });
 
   // Selección de mazos: estandarte con la ilustración del mazo y estadísticas legibles

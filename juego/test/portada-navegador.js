@@ -37,9 +37,11 @@ const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], 
         return { orden: ['.pt-cab', '.pt-logo', '.pt-escena', '.pt-franja', '.pt-rapido', '.pt-atajos', '#ptNav'].map((s) => y(s).top),
           ancho: document.documentElement.scrollWidth, casillas: document.querySelectorAll('.pt-plano i').length, accesos: document.querySelectorAll('.pt-atajos button').length,
           boton: document.getElementById('ptRapido').textContent, cortados: [...document.querySelectorAll('.pt-quien b,.pt-quien small,.pt-mon span,.pt-temp b,.pt-rapido>span,.pt-atajos button>span,#ptNav button>span')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width) return false; const c = e.closest('button').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.left < c.left || r.right > c.right + 1; }).map((e) => e.textContent.trim()),
-          sobra: caja.scrollHeight - caja.clientHeight };
+          sobra: caja.scrollHeight - caja.clientHeight, fin: caja.getBoundingClientRect().bottom };
       });
-      ok(m.orden.every((v, i) => !i || v > m.orden[i - 1]) , `orden de bloques ${w}×${h}`);
+      // En computador el logotipo va sobre la escena y el banner junto al botón
+      ok(w > 700 ? Math.max(...m.orden) === m.orden[6] : m.orden.every((v, i) => !i || v > m.orden[i - 1]), `orden de bloques ${w}×${h}`);
+      ok(m.fin <= m.orden[6] + 1, `la barra inferior no tapa la portada ${w}×${h}`);
       ok(m.ancho <= w && !m.cortados.length, `sin desborde ni textos cortados ${w}×${h} ${m.cortados}`);
       ok(m.casillas === 49 && m.accesos === 8 && m.boton === 'Duelo rápido vs IA', `7×7, ocho accesos y botón ${w}×${h}`);
       ok(w > 700 || m.sobra <= 0, `todo visible sin desplazar ${w}×${h} (sobra ${m.sobra} px)`);

@@ -41,9 +41,11 @@ function crear(guardado, semilla = 7) {
   };
   sb.window = sb; sb.globalThis = sb;
   const c = vm.createContext(sb);
-  vm.runInContext(ia, c); vm.runInContext(fs.readFileSync(path.join(raiz, 'juego', 'trampas.js'), 'utf8'), c); vm.runInContext(motor, c);
+  vm.runInContext(fs.readFileSync(path.join(raiz, 'juego', 'reglas.js'), 'utf8'), c); vm.runInContext(fs.readFileSync(path.join(raiz, 'juego', 'ficha.js'), 'utf8'), c); vm.runInContext(ia, c); vm.runInContext(fs.readFileSync(path.join(raiz, 'juego', 'trampas.js'), 'utf8'), c); vm.runInContext(fs.readFileSync(path.join(raiz, 'juego', 'efectos.js'), 'utf8'), c); vm.runInContext(motor, c);
   // Sonido y efectos visuales no intervienen en las reglas
   vm.runInContext('sfx=()=>{};stopMusic=()=>{};playBattleMusic=()=>{};playMenuMusic=()=>{};spawnExplosion=()=>{};spawnVictoryFX=()=>{};spawnAttackRay=()=>{};spawnSpellFX=()=>{};spawnTrapFX=()=>{};spawnLegendarySummonFX=()=>{};PLAYER.tutorialDone=true;', c);
+  // Las elecciones del jugador toman la primera opción
+  vm.runInContext('DAL_EFECTOS.elegir=(t,x,ops,cb)=>cb(ops[0].v)', c);
   const ej = (codigo) => vm.runInContext(codigo, c);
   function avanzar(ms) {
     const fin = ahora + ms;
