@@ -72,13 +72,13 @@ html.av-on .mon-def{transform:none !important;} /* sin rotación: el valor DEF s
 .av-mon.rar-epic .av-fig{filter:drop-shadow(0 0 3px rgba(255,150,30,.7));}
 .av-hidden-own .av-fig{opacity:.45;filter:grayscale(.5);}
 .av-pill{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);z-index:3;white-space:nowrap;
-  font:700 clamp(6px,1.7vw,10px)/1.15 'Rajdhani',sans-serif !important;padding:0 3px;border-radius:6px;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.25);}
+  font:700 clamp(9px,1.7vw,10px)/1.15 'Rajdhani',sans-serif !important;padding:0 3px;border-radius:6px;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.25);}
 .av-pill-atk{color:#ffb070 !important;border-color:rgba(255,140,60,.6);}
 .av-pill-def{color:#9fc8ff !important;border-color:rgba(255,215,0,.6);}
 .av-pill.boost{color:#7dff9a !important;}
 .av-pill-hid{color:#ccc;font-size:clamp(5px,1.3vw,8px) !important;}
 html.av-on .av-mon .mon-nm{display:none;}
-html.av-on .av-piece .av-lp{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);z-index:3;font:700 clamp(6px,1.7vw,10px)/1.15 'Rajdhani',sans-serif;padding:0 3px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff;}
+html.av-on .av-piece .av-lp{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);z-index:3;font:700 clamp(9px,1.7vw,10px)/1.15 'Rajdhani',sans-serif;padding:0 3px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff;}
 html.av-on .av-ico.av-leader{position:absolute;inset:0;font-size:0;}
 .av-leader .av-fig-svg{animation:avIdle 3s ease-in-out infinite;}
 .av-summon{animation:avSummon .7s cubic-bezier(.3,1.5,.5,1) both;}
@@ -309,7 +309,7 @@ html.av-on .av-vitrina-db{grid-template-columns:repeat(auto-fill,minmax(112px,1f
 .av-c-atk,.av-c-def,.av-c-tipo{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;background:rgba(0,0,0,.7);}
 .av-c-atk{color:#ff8a6b;border:1px solid rgba(255,138,107,.5)}.av-c-def{color:#7fb8ff;border:1px solid rgba(127,184,255,.5)}
 .av-c-tipo{color:var(--tc,#ccc);border:1px solid color-mix(in srgb,var(--tc,#ccc) 55%,transparent);}
-.av-c-meta{display:flex;justify-content:space-between;gap:4px;font-size:8.5px;letter-spacing:.4px;text-transform:uppercase;}
+.av-c-meta{display:flex;justify-content:space-between;gap:4px;font-size:10px;letter-spacing:0;text-transform:none;}
 .av-c-rar{color:var(--rc);font-weight:700}.av-c-aff{color:#cfe8c8;opacity:.9}
 .av-c-ef{font-family:Georgia,serif;font-size:9.5px;line-height:1.3;color:rgba(235,225,255,.85);font-style:italic;}
 .av-c-prov .av-c-arte{filter:saturate(.85);}

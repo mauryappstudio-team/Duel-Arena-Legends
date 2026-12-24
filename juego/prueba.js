@@ -29,7 +29,7 @@
     CARDS.forEach((c) => { if (R.disponibilidad(c) !== 'reserva') CARD_COPIES[c.id] = Math.max(CARD_COPIES[c.id] || 0, 5); });
     PLAYER.starterDeckId = PLAYER.starterDeckId || R.REINOS[0].id;
     R.REINOS.forEach((r) => { if (!PLAYER.mazos.some((m) => m.nombre === r.nombre.slice(0, 24))) PLAYER.mazos.push({ nombre: r.nombre.slice(0, 24), ids: R.lista(r.mazo) }); });
-    usarMazo(PLAYER.mazoSel || 0);
+    if (!CUSTOM_DECK.length) CUSTOM_DECK = sanearMazo(PLAYER.mazos[PLAYER.mazoSel || 0].ids); // antes de sincronizar, o vaciaría el mazo
     PLAYER.rankPts = Math.max(PLAYER.rankPts || 0, RANKS[RANKS.length - 1].minPts);
     PLAYER.tutorialDone = true;
     initCampaignState();
@@ -94,7 +94,7 @@
     if (activo) {
       const d = el('details', 'pr-duelo', '<summary>Prueba</summary><button type="button" data-g="1">Ganar ya</button><button type="button" data-g="0">Perder ya</button>');
       d.onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) { d.open = false; terminar(b.dataset.g === '1'); } };
-      const s = $id('scr-battle'); if (s) s.append(d);
+      const m = $id('muteBtn'); if (m) m.before(d); // en la barra del duelo, sin tapar nada
     }
     if (!perfil) bienvenida();
   };

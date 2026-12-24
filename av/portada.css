@@ -234,3 +234,22 @@ html.av-on #scr-title.pt-activa::before,html.av-on #scr-title.pt-activa::after{d
 /* Área táctil de 44 px para los botones pequeños de la cabecera (orden 915) */
 #ptPortada .pt-ico::after,#ptPortada .pt-mon::after{content:'';position:absolute;inset:-5px -2px}
 #ptPortada .pt-mon{position:relative}
+
+/* Teléfono acostado: tablero a toda la altura a la izquierda; marcador, avisos
+   y mano a la derecha. En la portada, todo cabe sin desplazarse. */
+@media(orientation:landscape) and (max-height:520px){
+  html.av-on #scr-battle.active{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box}
+  html.av-on #scr-battle>.board-wrap{grid-column:1;grid-row:1/-1;height:100vh;height:100dvh;width:100vh;width:100dvh;box-sizing:border-box}
+  html.av-on #scr-battle>div:first-child{grid-column:2;grid-row:1}
+  html.av-on #scr-battle>div:nth-child(3){grid-column:2;grid-row:3}
+  html.av-on #scr-battle>.cip{grid-column:2;grid-row:2;align-self:end;max-height:100%;overflow:auto;box-sizing:border-box}
+  html.av-on #scr-battle>div:nth-child(5){grid-column:2;grid-row:4;min-width:0}
+  html.av-on #scr-battle>.ai-bar{grid-column:2;grid-row:2;align-self:start}
+  html.av-on .hcard{width:68px !important;height:98px !important}
+  :root{--pt-nav:58px}
+  #ptPortada{grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:2px 12px;padding-top:4px;padding-bottom:2px;height:calc(100vh - var(--pt-nav));height:calc(100dvh - var(--pt-nav));box-sizing:border-box;overflow:hidden}
+  .pt-marca.lista{width:min(30%,calc(74px*var(--prop)))}.pt-logo p{font-size:13px}
+  .pt-atajos button{min-height:46px;font-size:11px;padding:2px}.pt-atajos .pt-i.lista{height:22px !important}
+  .pt-temp.lista{max-width:190px}.pt-rapido.lista{min-height:40px;font-size:15px}
+  .pt-tablero,.pt-criatura{display:none !important}#ptNav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}#ptNav button{gap:0;font-size:12px;line-height:1}#ptNav .pt-i,#ptNav .pt-i.lista{width:20px;height:20px !important}
+}
