@@ -44,8 +44,8 @@
     { id: 'reino_montana', habitat: 'mountain', nombre: 'Guardianes de la Montaña', ico: '⛰️', borde: '#a9c4dc', fondo: 'linear-gradient(135deg,#0d1722,#3a5068)', insignia: 82,
       lema: 'La montaña no se mueve: se mueve quien la ataca.', estilo: 'Resistencia y control',
       fuertes: ['Hielo que inmoviliza', 'Defensas altas', 'Guerreros y alados que resisten'], ejemplos: [78, 157, 62],
-      mazo: { 117: 1, 172: 1, 177: 2, 115: 2, 180: 2, 18: 1, 89: 1, 94: 1, 157: 2, 27: 1, 17: 1, 7: 1, 10: 1, 72: 2, 81: 1, 168: 1, 78: 1, 82: 1, 32: 1, 132: 1, 140: 1, 45: 1, 44: 1, 36: 1, 33: 1, 193: 1, 59: 1, 54: 1, 60: 1, 144: 1, 215: 2, 214: 1, 222: 1, 223: 1 },
-      reserva: { 18: 1, 164: 1, 89: 1, 22: 1, 83: 1, 183: 1, 128: 1, 56: 1, 58: 1, 214: 1 } },
+      mazo: { 117: 1, 172: 1, 177: 2, 115: 2, 180: 2, 18: 2, 89: 1, 94: 1, 157: 1, 27: 1, 17: 1, 7: 1, 10: 1, 72: 2, 81: 1, 168: 1, 78: 1, 82: 1, 32: 1, 132: 1, 140: 1, 45: 1, 44: 1, 36: 1, 33: 1, 193: 1, 59: 1, 54: 1, 60: 1, 144: 1, 215: 1, 214: 1, 222: 1, 223: 1, 159: 1 },
+      reserva: { 164: 1, 89: 1, 22: 1, 83: 1, 183: 1, 128: 1, 56: 1, 58: 1, 214: 1, 215: 1 } },
   ];
 
   // ── Magias y trampas: clase según lo que hace el código, no por su nombre ──

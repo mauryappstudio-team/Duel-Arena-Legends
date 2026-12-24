@@ -146,11 +146,11 @@ carta(120, 'Minero de Obsidiana: 200 LP por carta oculta destruida', (m) => {
 });
 carta(156, 'Dragón Marino: +300 ATK en océano y hasta dos pasos', (m) => { m.pon(m.v, 156, 3, 3); eq(m.atk(3, 3), 1800); m.suelo('ocean', [3, 3]); eq(m.atk(3, 3), 2100); assert.ok(m.destinos(3, 3).includes('2,4')); });
 carta(157, 'Bárbaro del Norte: gana los empates y +200 con menos LP', (m) => {
-  m.pon(m.v, 157, 3, 3); eq(m.atk(3, 3), 2000); m.pon(m.o, NORMAL, 3, 4); m.ej('G.board[3][4].piece.card.atk=2000'); m.ataca(3, 3, 3, 4); eq(m.en(3, 4), m.v + ':157');
-  m.ej(`G.${m.v}LP=100`); eq(m.atk(3, 4), 2200);
+  m.pon(m.v, 157, 3, 3); eq(m.atk(3, 3), 1850); m.pon(m.o, NORMAL, 3, 4); m.ej('G.board[3][4].piece.card.atk=1850'); m.ataca(3, 3, 3, 4); eq(m.en(3, 4), m.v + ':157');
+  m.ej(`G.${m.v}LP=100`); eq(m.atk(3, 4), 2050);
 });
 carta(158, 'Medusa Glacial: congela a quien la ataca', (m) => { m.pon(m.v, 1, 3, 3); m.pon(m.o, 158, 3, 4); m.ataca(3, 3, 3, 4); assert.ok(m.p(3, 4, 'frozen') > 0); eq(m.p(3, 4, 'acted'), true); });
-carta(159, 'Fenrir: +150 por casilla de hielo contigua', (m) => { m.pon(m.v, 159, 3, 3); eq(m.atk(3, 3), 2500); m.suelo('dark', [3, 4], [2, 3]); eq(m.atk(3, 3), 2200); });
+carta(159, 'Fenrir: +150 por casilla de montaña contigua', (m) => { m.pon(m.v, 159, 3, 3); eq(m.atk(3, 3), 1900, 'el hielo no cuenta'); m.suelo('mountain', [3, 4], [2, 3], [2, 2]); eq(m.atk(3, 3), 2200, 'la diagonal no cuenta'); });
 carta(160, 'Alquimista: transforma una magia de la mano', (m) => {
   const k = m.ej("CARDS.find(c=>c.type==='spell'&&c.special==='paralyze').id"); m.ej(`G.${m.v}Hand=[carta(${k})]`); m.invoca(160, 3, 3); eq(m.mano(m.v), 1); eq(m.ej(`G.${m.v}Hand[0].type`), 'spell'); assert.notEqual(m.ej(`G.${m.v}Hand[0].id`), k);
 });

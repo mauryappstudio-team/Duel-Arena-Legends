@@ -64,7 +64,7 @@
     if (id === 97 && turno !== j) v += 200;
     if (id === 156 && t.id === 'ocean') v += 300;
     if (id === 157 && S[o + 'LP'] > S[j + 'LP']) v += 200;
-    if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'ice').length;
+    if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'mountain').length;
     if (id === 178 && t.id === 'volcano') v += 200;
     if (id === 212 && cuenta((m) => m.card.habitat === 'forest' && junto(m, r, c))) v += 150;
     if (id === 100 && turno === j) {

@@ -37,9 +37,13 @@
     magia(222, 'Bastión de Roca', 'rare', '🏰', 'mountain', 'bastion', 'Tus monstruos de Montaña boca arriba ganan +200 ATK y +200 DEF hasta el fin del próximo turno del rival.'),
     trampa(223, 'Alud', 'common', '🏔️', 'mountain', 'avalanche', 'El monstruo que active esta trampa pierde 300 ATK. Si la trampa está sobre montaña, además retrocede 1 casilla y se detiene.'),
   ];
-  // Cartas básicas del catálogo original con el ATK corregido (24/12/2026): sin
-  // efecto, otra carta de su nivel las igualaba en fuerza y además tenía efecto.
-  const AJUSTES = { 117: { atk: 1250 }, 172: { atk: 1200 } };
+  // Cartas del catálogo original corregidas el 24/12/2026. 117 y 172: básicas
+  // que otra carta con efecto igualaba en ATK. 157: demasiado ATK sin sacrificio.
+  // 159: pedía casillas de hielo, que los tableros de reinos no tienen.
+  const AJUSTES = {
+    117: { atk: 1250 }, 172: { atk: 1200 }, 157: { atk: 1850 },
+    159: { effect: 'Gana +150 ATK por cada casilla de montaña adyacente a su posición.' },
+  };
   function sumar(CARDS) {
     CARDS.forEach((c) => Object.assign(c, AJUSTES[c.id]));
     LISTA.forEach((c) => { if (!CARDS.some((k) => k.id === c.id)) CARDS.push(c); });

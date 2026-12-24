@@ -26,7 +26,7 @@ const NOTA = {
   34: 'Destruye al mejor rival y además daña; sin coste.', 39: 'El rival pierde un turno de invocación; dos seguidas bloquean el duelo.', 46: 'Niega y destruye a cualquiera.', 47: 'Devuelve todo el daño del combate.',
   121: 'La mitad de los puntos de vida en una carta.', 122: 'Hasta tres monstruos sin sacrificio.', 123: 'Da la vuelta a un duelo casi perdido.', 124: 'Anula todos los sacrificios hechos.', 141: 'Limpia el campo desde tres monstruos.',
   142: 'Anula y quita 500 puntos.', 182: 'Destruye al mejor rival por 1000 puntos propios.', 187: 'Un turno entero sin magias ni trampas rivales.', 200: 'Limpia el campo; condición muy difícil (rival con menos de 500).',
-  159: 'Su efecto pide casillas de hielo y los tableros actuales no tienen: no llega a usarse.', 133: 'Dos cartas por una, sin coste: siempre conviene.', 157: 'El mayor ATK sin sacrificio y gana los empates.',
+  133: 'Dos cartas por una, sin coste: siempre conviene.',
   84: 'Ataca con 3800 en el primer turno. Revisar antes de abrir Pradera.', 67: 'Hace daño directo ignorando la DEF, con 3500 de ATK.', 62: '+300 a todos los aliados, sin límite de copias en campo.', 167: 'Invoca un Lobo de la Estepa, de un hábitat reservado: vale como ficha.',
 };
 const problemas = (c) => {

@@ -92,7 +92,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 18 | Grifo Dorado | 4 | 1800 | 1600 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 89 | Mago de Trueno | 4 | 1700 | 1300 | 0 | Rara | Poco común | Boceto | Lanzamiento |
 | 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | 0 | Rara | Poco común | Boceto | Lanzamiento |
-| 157 | Bárbaro del Norte | 4 | 2000 | 900 | 0 | Rara | Común | Realista | Lanzamiento |
+| 157 | Bárbaro del Norte | 4 | 1850 | 900 | 0 | Rara | Común | Realista | Lanzamiento |
 | 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 164 | Pegaso Negro | 4 | 1800 | 1400 | 0 | Rara | Común | Boceto | Lanzamiento |
 | 17 | Mago del Hielo | 5 | 1600 | 1400 | 1 | Rara | Poco común | Boceto | Lanzamiento |

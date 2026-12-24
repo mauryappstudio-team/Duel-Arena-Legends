@@ -73,7 +73,7 @@ Quedan fuera de las barajas iniciales y de los sobres corrientes. Se abren grati
 
 ## 5. Cartas que requieren ajustes
 
-Solo se cambió el ATK de seis cartas básicas, con permiso de Mauricio: Perro de las Nieves 1100 → 1250, Soldado de Hielo 1050 → 1200, Recluta de Coral 1250 → 1350, Forjador de Brasas 1350 → 1450, Jinete de Magma 1850 → 1950 y Cabra de Risco 750 → 850.
+Se subió el ATK de seis cartas básicas, con permiso de Mauricio: Perro de las Nieves 1100 → 1250, Soldado de Hielo 1050 → 1200, Recluta de Coral 1250 → 1350, Forjador de Brasas 1350 → 1450, Jinete de Magma 1850 → 1950 y Cabra de Risco 750 → 850.
 
 | Carta | Disponibilidad | Qué pasa |
 |---|---|---|
@@ -84,13 +84,10 @@ Solo se cambió el ATK de seis cartas básicas, con permiso de Mauricio: Perro d
 | Arquero de Pradera | Reservada | Básica sin ventaja: Lobo de la Estepa y Hobgoblin tienen igual o más ATK y además efecto. |
 | Esqueleto Arquero | Reservada | Básica sin ventaja: Lobo de la Estepa y Duende Veloz tienen igual o más ATK y además efecto. |
 | Multiplicar | Lanzamiento | Dos cartas por una, sin coste: siempre conviene. |
-| Bárbaro del Norte | Lanzamiento | El mayor ATK sin sacrificio y gana los empates. |
-| Fenrir Lobo Blanco | Lanzamiento | Su efecto pide casillas de hielo y los tableros actuales no tienen: no llega a usarse. |
 | Señor de los Lobos | Lanzamiento | Invoca un Lobo de la Estepa, de un hábitat reservado: vale como ficha. |
 | Murciélago de Cueva | Reservada | Básica sin ventaja: Gnomo Explorador y Pez Eléctrico tienen igual o más ATK y además efecto. |
-| Jinete de Magma | Lanzamiento | Básica sin ventaja: Bárbaro del Norte tiene igual o más ATK y además efecto. |
 
-Jinete de Magma sigue en la tabla por Bárbaro del Norte (2000 de ATK), que ya está señalado por exceso de fuerza: subirlo más solo extendería el problema. Las básicas reservadas se revisarán al abrir su reino. Para Fenrir, propongo que cuente casillas de montaña en lugar de hielo.
+También con su permiso, Bárbaro del Norte bajó de 2000 a 1850 de ATK, y Fenrir gana +150 por cada casilla de montaña contigua, en vez de hielo: sobre montaña queda en 2050 o 2200, más el 20 % del hábitat. Las básicas reservadas se revisarán al abrir su reino.
 
 ## 6. Cartas faltantes
 
@@ -159,19 +156,19 @@ Para personalizar: Eslime Venenoso, Pixie Traviesa, Oso Polar, Guardabosques, Gr
 
 **Guardianes de la Montaña** · Resistencia y control · 25 de 26 monstruos son de su hábitat
 
-Mazo: Cabra de Risco, Perro de las Nieves, Soldado de Hielo, Cantor del Viento ×2, Tortuga Arcana, Monje Errante ×2, Oso Polar ×2, Vigía de la Cumbre ×2, Grifo Dorado, Mago de Trueno, Cóndor de Tormenta, Bárbaro del Norte ×2, Mago del Hielo, Hechicero Arcano, Guerrero de Hielo, Elemental de Viento ×2, Oráculo Ancestral, Dragón de Hielo, Troll de Montaña, Titán de Hielo, Escudo Arcano, Catapulta de Luz, Curación, Robacarta, Debilitar, Escudo de Fuerza, Parálisis Leve, Bastión de Roca, Terremoto, Señuelo, Trampa de Lodo, Inversión de Fuerza, Tormenta de Hielo, Alud.
+Mazo: Cabra de Risco, Perro de las Nieves, Soldado de Hielo, Cantor del Viento ×2, Tortuga Arcana, Monje Errante ×2, Oso Polar ×2, Vigía de la Cumbre, Grifo Dorado ×2, Mago de Trueno, Cóndor de Tormenta, Bárbaro del Norte, Fenrir Lobo Blanco, Mago del Hielo, Hechicero Arcano, Guerrero de Hielo, Elemental de Viento ×2, Oráculo Ancestral, Dragón de Hielo, Troll de Montaña, Titán de Hielo, Escudo Arcano, Catapulta de Luz, Curación, Robacarta, Debilitar, Escudo de Fuerza, Parálisis Leve, Bastión de Roca, Terremoto, Señuelo, Trampa de Lodo, Inversión de Fuerza, Tormenta de Hielo, Alud.
 
-Para personalizar: Cabra de Risco, Mago Aprendiz, Grifo Dorado, Araña Tejedora, Mago de Trueno, Pegaso Negro, Barrera de Energía, Cristalización, Trampa Básica, Caída de Roca.
+Para personalizar: Cabra de Risco, Mago Aprendiz, Vigía de la Cumbre, Araña Tejedora, Mago de Trueno, Pegaso Negro, Barrera de Energía, Cristalización, Trampa Básica, Caída de Roca.
 
 ### Equilibrio
 
-Con las cartas nuevas y el ATK corregido: 320 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
+Con las cartas nuevas y los ajustes de la sección 5, y con Fenrir y un segundo Grifo Dorado en el mazo de Montaña en lugar de un Bárbaro y un Vigía: 320 duelos completos entre reinos, en Normal, con la IA en un lado y un jugador automático en el otro. «Fuerza» es la media de victorias de esa baraja en los dos lados; 50 es el equilibrio.
 
 | Reino | Fuerza |
 |---|---|
-| Imperio del Océano | 50 |
-| Imperio del Fuego | 54 |
-| Guardianes del Bosque | 48 |
+| Imperio del Océano | 47 |
+| Imperio del Fuego | 51 |
+| Guardianes del Bosque | 53 |
 | Guardianes de la Montaña | 49 |
 
 El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival automático, no contra personas.
@@ -180,9 +177,9 @@ El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival 
 
 | Dificultad | Victorias de la IA | Duelos |
 |---|---|---|
-| Fácil | 40 % | 256 |
-| Normal | 49 % | 320 |
-| Difícil | 60 % | 256 |
+| Fácil | 41 % | 256 |
+| Normal | 50 % | 320 |
+| Difícil | 61 % | 256 |
 
 Antes, Normal y Difícil daban casi lo mismo. Ahora, además de las diferencias que ya había, la IA toma su segunda mejor opción en 7 de cada 10 movimientos en Fácil, en 4 o 5 de cada 10 en Normal y nunca en Difícil; y usa 8 clases de magia especial en Fácil, algunas más en Normal y todas en Difícil. No usa información oculta en ninguna.
 
@@ -211,12 +208,12 @@ Al lanzar las 43 magias una por una desde cada lado, 27 no hacían nada en manos
 
 ## 10. Ilustraciones
 
-42 de 223 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 120 cartas que usan las barajas iniciales faltan 105. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (54), sus magias y trampas (51), resto del lanzamiento (30) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
+42 de 223 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 121 cartas que usan las barajas iniciales faltan 106. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (55), sus magias y trampas (51), resto del lanzamiento (29) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
 
 ## 11. Pendiente de esta etapa
 
 - **Rareza en cinco categorías:** el inventario trae una propuesta (alrededor de 50 / 26 / 14 / 8 / 2 %), calculada por el efecto y no por el nivel. El juego usa todavía las cuatro de siempre, porque cambiarla modifica los sobres.
-- Revisar Bárbaro del Norte, Fenrir y las demás cartas de la sección 5.
+- Revisar las demás cartas de la sección 5.
 - Mapa del mundo, sobres por reino, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
 - Los mundos 8 y 10 de la campaña usan Oscuridad, un reino reservado: se dejaron como estaban.
 

@@ -11,7 +11,7 @@ Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Lo
 | 1 | 14 | 689 | 500-850 | 696 | 0 | 0 |
 | 2 | 20 | 1088 | 900-1350 | 920 | 0 | 0 |
 | 3 | 14 | 1196 | 600-1450 | 1229 | 0 | 0 |
-| 4 | 25 | 1664 | 1300-2000 | 1352 | 1 | **0** |
+| 4 | 25 | 1658 | 1300-1950 | 1352 | 1 | **0** |
 | 5 | 14 | 1757 | 1500-2000 | 1536 | 1 | 1 |
 | 6 | 15 | 2147 | 1800-2600 | 1933 | 2 | **1** |
 | 7 | 13 | 2208 | 1700-2600 | 2223 | 2 | 2 |
@@ -76,11 +76,11 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 23 | Golem Pequeño | 3 | 900 | 1400 | Tierra | 0 | 0 | No es destruido si el ATK del monstruo atacante es menor que su DEF. |
 | 173 | Cangrejo Blindado | 3 | 800 | 1500 | Océano | 0 | 0 | No puede ser movido por efectos de cartas del rival. |
 | 27 | Tortuga Arcana | 3 | 600 | 1800 | Océano | 0 | 0 | Ninguna pieza rival puede pasar a través de su casilla. Actúa como muro. |
-| 157 | Bárbaro del Norte | 4 | 2000 | 900 | Montaña | 1 | 0 | Siempre ataca primero. Si el rival tiene más LP, gana +200 ATK adicional. |
 | 208 | Jinete de Magma | 4 | 1950 | 1000 | Volcán | 1 | 0 | Unidad de combate básica. Sin efecto especial. |
 | 84 | Caballero del Alba | 4 | 1900 | 1100 | Pradera | 1 | 0 | En el turno 1 de la partida tiene ATK doble. |
 | 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | Montaña | 1 | 0 | Puede atacar al avatar rival desde cualquier casilla si no hay monstruos en medio. |
-| 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | Montaña | 1 | 0 | Gana +150 ATK por cada casilla de hielo adyacente a su posición. |
+| 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | Montaña | 1 | 0 | Gana +150 ATK por cada casilla de montaña adyacente a su posición. |
+| 157 | Bárbaro del Norte | 4 | 1850 | 900 | Montaña | 1 | 0 | Siempre ataca primero. Si el rival tiene más LP, gana +200 ATK adicional. |
 | 13 | Elfo Arquero | 4 | 1800 | 1200 | Bosque | 1 | 0 | Puede atacar directamente al avatar rival si no hay monstruos rivales entre ambos. |
 | 18 | Grifo Dorado | 4 | 1800 | 1600 | Montaña | 1 | 0 | Puede moverse hasta 2 casillas en cualquier dirección incluso estando en modo Ataque. |
 | 90 | Guerrero del Océano | 4 | 1800 | 1400 | Océano | 1 | 0 | En casillas de océano puede atacar sin que el rival active trampas adyacentes. |
