@@ -114,7 +114,15 @@
   // x = { card, o, v, r, c (trampa), p, m, pr, pc (quien la activa) }
   // `monstruo`: solo la activa un monstruo. `hacer` devuelve el mensaje.
   // `frena`: el ataque o la acción en curso no continúa.
+  const quieta = (x) => root.DAL_EFECTOS.firme(x.p, x.pr, x.pc);
+  // Trampas de un reino: hacen más si están sobre su terreno
+  const enCasa = (x) => en(x.r, x.c).terrain.id === x.card.clan;
+  const atrapar = (txt) => (x) => { const n = enCasa(x) ? 2 : 1; inmovilizar(x.p, x.m, n); return `¡${txt} ${n} ${n === 1 ? 'turno' : 'turnos'}!`; };
   const T = {
+    whirlTrap: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: atrapar('congelado') },
+    roots: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: atrapar('atrapado') },
+    geyser: { en: 'cerca', monstruo: 1, hacer: (x) => { const n = enCasa(x) ? 400 : 200; danar(x.pr, x.pc, n, { ...x.card, dmg: n }); return `¡${n} de daño al monstruo!`; } },
+    avalanche: { en: 'cerca', monstruo: 1, hacer: (x) => { cambiar(x.p, x.m, 'atk', -300); if (enCasa(x)) x.detiene = true; return enCasa(x) ? `¡pierde 300 ATK! ${T.pushBack.hacer(x)}` : `¡${x.p.card.name} pierde 300 ATK!`; } },
     negate: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => (destruir(x.pr, x.pc, x.card) ? '¡monstruo destruido!' : 'el monstruo resiste, pero su acción se detiene') },
     noAtk: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 0); return '¡no puede atacar este turno!'; } },
     freeze: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const n = x.card.restaAtk || 0; if (n) cambiar(x.p, x.m, 'atk', -n); inmovilizar(x.p, x.m, 2); return `¡${n ? `pierde ${n} ATK y queda ` : ''}congelado 2 turnos!`; } },
@@ -136,9 +144,9 @@
     multiTrap: { en: 'cerca', hacer: (x) => { const l = libres(x.r, x.c)[0]; return l && ponerCopia(x.o, x.card, l[0], l[1]) ? '¡aparece una copia en una casilla contigua!' : 'sin espacio para la copia'; } },
     darkVortex: { en: 'cerca', para: 1, si: (x) => afectables(x.v, x.card).length > 0, frena: 1, hacer: (x) => { afectables(x.v, x.card).forEach((m) => { const p = pieza(m.r, m.c); ponerEnDefensa(p); m.mode = 'def'; inmovilizar(p, m, 0); }); return '¡monstruos rivales en Defensa y sin acción este turno!'; } },
     iceStorm: { en: 'cerca', si: (x) => contiguosDe(x).length > 0, hacer: (x) => { const l = contiguosDe(x); l.forEach(([r, c]) => { const p = pieza(r, c); inmovilizar(p, monDe(p, r, c), 1); }); return `¡${l.length} congelados 1 turno!`; } },
-    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && ef(x.p.card) !== 173 && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
-    slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length && ef(x.p.card) !== 173) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
-    pit: { en: 'cerca', monstruo: 1, frena: 1, si: (x) => ef(x.p.card) !== 173, hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
+    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && !quieta(x) && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
+    slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length && !quieta(x)) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
+    pit: { en: 'cerca', monstruo: 1, frena: 1, si: (x) => !quieta(x), hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
     fieldCollapse: { en: 'cerca', hacer: (x) => { let n = 0; vecinas(x.r, x.c).forEach(([r, c]) => { if (destruir(r, c, x.card)) n++; }); return `¡${n} cartas contiguas destruidas!`; } },
     warCry: { en: 'cerca', si: (x) => mons(x.o).length > 0, hacer: (x) => { mons(x.o).forEach((m) => cambiar(pieza(m.r, m.c), m, 'atk', 200, { j: G.turn, n: 1 })); return '¡+200 ATK a los monstruos del dueño este turno!'; } },
     fakeTrap: { en: 'cerca', para: 1, frena: 1, hacer: (x) => { est().sinMover[x.v] = 'ahora'; mons(x.v).forEach((m) => inmovilizar(pieza(m.r, m.c), m, 0)); return '¡era falsa! Pero el rival pierde su movimiento de este turno'; } },
@@ -214,9 +222,9 @@
     updateHUD();
     terminado();
     const fuera = x.p && pieza(x.pr, x.pc) !== x.p;
-    return { frena: G.gameOver || fuera || !!(x.p && x.p.frozen > 0)
+    return { frena: G.gameOver || fuera || !!x.detiene || !!(x.p && x.p.frozen > 0)
       || (!!(x.m || d.en !== 'cerca') && (f.card.special === 'echo' ? x.frenaEco : !!d.frena)), redir: x.redir,
-      para: f.card.special === 'echo' ? !!x.paraEco : !!d.para };
+      para: !!x.detiene || (f.card.special === 'echo' ? !!x.paraEco : !!d.para) };
   }
 
   // Un monstruo de v acaba de entrar en (r,c), al terminar o a mitad de camino.
@@ -241,6 +249,7 @@
   // Antes de resolver un ataque de v. Devuelve null (sigue), {fin} o {redir}
   function antesDeAtaque(v, fr, fc, tr, tc) {
     const p = pieza(fr, fc); const o = otro(v); const blanco = pieza(tr, tc);
+    if (root.DAL_MAGIAS.bloquea(v)) return { fin: true }; // Escudo de Fuerza
     if (!puede(o)) return null;
     const directo = blanco.type === 'avatar';
     if (directo && G[o + 'Shield']) return null; // el escudo ya lo detiene
@@ -348,7 +357,7 @@
   const sinMover = (j) => est().sinMover[j] === 'ahora';
   // Terminó el turno de j: vencen los efectos temporales
   function finTurno(j) {
-    root.DAL_EFECTOS.finTurno(j);
+    root.DAL_EFECTOS.finTurno(j); root.DAL_MAGIAS.finTurno(j);
     const e = est();
     e.temporales = e.temporales.filter((t) => {
       if (t.j !== j || --t.n > 0) return true;

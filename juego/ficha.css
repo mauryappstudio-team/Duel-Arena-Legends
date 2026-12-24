@@ -57,3 +57,10 @@
 .dal-elige-caja button{display:block;width:100%;min-height:46px;margin-top:8px;padding:8px 12px;border:1px solid #6d5a2c;border-radius:9px;background:#26305a;color:#fff;font-size:15px;cursor:pointer}
 .dal-elige-caja button:hover,.dal-elige-caja button:focus-visible{background:#35437c;outline:2px solid #ffd77a}
 .dal-elige-caja button.no{background:transparent;color:#cfc7b2}
+/* Teléfono acostado: ilustración a un lado y datos al otro */
+@media(orientation:landscape) and (max-height:520px){
+  #modalCard .modal-box{max-width:700px}
+  .fc{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+  .fc-arte{position:sticky;top:0;height:min(58vh,260px);border-bottom:0;border-right:2px solid #f2ca50}
+  #modalOpts{display:flex;flex-wrap:wrap;gap:8px}#modalOpts>*{flex:1 1 140px;margin:0}
+}

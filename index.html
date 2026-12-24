@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="av/pantallas.css">
 <link rel="stylesheet" href="av/portada.css">
 <link rel="stylesheet" href="juego/ficha.css">
+<link rel="stylesheet" href="juego/coleccion.css">
+<link rel="stylesheet" href="juego/prueba.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1596,7 +1598,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   <div class="ds-hdr">
     <div class="back-btn" onclick="goTo('title')">←</div>
     <div class="ds-htitle">🏆 Pase de Batalla</div>
-    <div id="bpSeasonTag" style="font-family:'Cinzel',serif;font-size:8px;padding:3px 8px;border-radius:8px;background:rgba(212,160,23,.1);border:1px solid var(--gold);color:var(--gold2);">T1</div>
+    <div id="bpSeasonTag" style="font-family:'Cinzel',serif;font-size:12px;padding:3px 8px;border-radius:8px;background:rgba(212,160,23,.1);border:1px solid var(--gold);color:var(--gold2);">T1</div>
   </div>
   <!-- XP Bar -->
   <div id="bpXPBar" style="padding:10px 14px;background:rgba(0,0,0,.5);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;"></div>
@@ -1643,7 +1645,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   <div style="display:flex;align-items:center;background:rgba(0,0,0,.95);border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0;padding:3px 8px;gap:4px;">
     <!-- Rival -->
     <div style="display:flex;align-items:center;gap:4px;flex:1;flex-direction:row-reverse;">
-      <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:1.5px solid var(--p2);background:rgba(255,34,34,.18);flex-shrink:0;">🧌</div>
+      <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:1.5px solid var(--p2);background:rgba(255,34,34,.18);flex-shrink:0;">👹</div>
       <div style="text-align:right;min-width:0;">
         <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:900;color:#ff7070;line-height:1;" id="hudLp2">4000</div>
         <div style="width:50px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:1px;margin-left:auto;">
@@ -1939,11 +1941,17 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <!-- FX -->
 <div id="fxLayer"></div>
 
+<script src="juego/entorno.js"></script>
+<script src="juego/prueba.js"></script>
 <script src="juego/reglas.js"></script>
+<script src="juego/cartas.js"></script>
+<script src="juego/rarezas.js"></script>
+<script src="juego/reinos.js"></script>
 <script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
 <script src="juego/trampas.js"></script>
 <script src="juego/efectos.js"></script>
+<script src="juego/magias.js"></script>
 <script>
 'use strict';
 // ══════════════════════════════════════════════════
@@ -2447,6 +2455,9 @@ const DECKS = [
     ],
   },
 ];
+DAL_CARTAS.sumar(CARDS); // cartas nuevas (juego/cartas.js)
+DAL_RAREZAS.aplicar(CARDS); // cinco rarezas (juego/rarezas.js)
+DAL_REINOS.preparar(DECKS); // barajas de los cuatro reinos (juego/reinos.js)
 
 // ─── GENERADOR DE TABLERO ALEATORIO ──────────────
 
@@ -2455,7 +2466,7 @@ const DECKS = [
 //  Guarda: mazo inicial elegido, slots desbloqueados,
 //  monedas, gemas, estadísticas
 // ══════════════════════════════════════════════════
-const SAVE_KEY = 'DAL_save_v1';
+const SAVE_KEY = window.DAL_PRUEBA ? DAL_PRUEBA.clave('DAL_save_v1') : 'DAL_save_v1'; // el perfil de prueba guarda aparte
 
 function saveGame() {
   const data = {
@@ -2472,6 +2483,8 @@ function saveGame() {
     dailyState: DAILY_STATE,
     bpState: BP_STATE,
     customDeck: CUSTOM_DECK,
+    mazos: (sincronizarMazos(), PLAYER.mazos),
+    mazoSel: PLAYER.mazoSel,
     dificultad: PLAYER.dificultad,
     reglaSacrificios: PLAYER.reglaSacrificios,
     nombre: PLAYER.nombre,
@@ -2504,6 +2517,10 @@ function loadGame() {
     if(data.dailyState)           Object.assign(DAILY_STATE, data.dailyState);
     if(data.bpState)              Object.assign(BP_STATE, data.bpState);
     if(Array.isArray(data.customDeck)) CUSTOM_DECK = sanearMazo(data.customDeck);
+    if(Array.isArray(data.mazos)){
+      PLAYER.mazos = data.mazos.filter(m=>m&&Array.isArray(m.ids)).map(m=>({nombre:String(m.nombre||'Mazo').slice(0,24), ids:sanearMazo(m.ids)}));
+      PLAYER.mazoSel = PLAYER.mazos[data.mazoSel] ? data.mazoSel : 0;
+    }
     if(['easy','medium','hard'].includes(data.dificultad)) PLAYER.dificultad = data.dificultad;
     if(typeof data.nombre==='string' && data.nombre.trim()) PLAYER.nombre = data.nombre.trim().slice(0,14);
     return true;
@@ -2513,6 +2530,7 @@ function loadGame() {
 function resetSave() {
   try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
   PLAYER.starterDeckId = null;
+  PLAYER.mazos = []; PLAYER.mazoSel = 0; CUSTOM_DECK = [];
   UNLOCKED_SLOTS.clear();
   PLAYER.coins  = 500;
   PLAYER.gems   = 100;
@@ -2533,6 +2551,8 @@ const PLAYER = {
   dificultad: 'easy',
   reglaSacrificios: 'nueva', // o 'anterior': tabla SACRIFICIOS de juego/reglas.js
   nombre: 'Mauri',
+  mazos: [],   // [{nombre, ids}]
+  mazoSel: 0,
 };
 let G = {};
 
@@ -2541,7 +2561,8 @@ function initGame(deckId, arenaId, opciones = {}) {
   const deck   = deckId==='custom'
     ? {id:'custom', name:'Mazo Personalizado', cardIds:CUSTOM_DECK}
     : (DECKS.find(d=>d.id===deckId) || DECKS[0]);
-  const aiDeck = DECKS.find(d=>d.id!==deckId) || DECKS[1];
+  const rivalId = opciones.mazoRival || DAL_REINOS.rival(deckId==='custom' ? PLAYER.starterDeckId : deckId);
+  const aiDeck = DECKS.find(d=>d.id===rivalId) || DECKS[1];
 
   // Deep copy de cartas
   const copyCard = id => {
@@ -2663,7 +2684,7 @@ function showRevealMonsterModal(piece, r, c) {
   const card = piece.card;
   const existing = document.getElementById('revealModal');
   if(existing) existing.remove();
-  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#555';
+  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#555';
   const ov = document.createElement('div');
   ov.id = 'revealModal';
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px;';
@@ -2673,7 +2694,7 @@ function showRevealMonsterModal(piece, r, c) {
         <div style="font-size:28px">${card.ico}</div>
         <div>
           <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#fff">${card.name}</div>
-          <div style="font-family:'Cinzel',serif;font-size:9px;color:${border}">⚔ MONSTRUO · Lv${card.lv} · ${card.rarity.toUpperCase()}</div>
+          <div style="font-family:'Cinzel',serif;font-size:9px;color:${border}">⚔ MONSTRUO · Lv${card.lv} · ${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</div>
           <div style="font-size:9px;color:rgba(255,255,255,.5);margin-top:2px">ATK ${card.atk} · DEF ${card.def}</div>
         </div>
       </div>
@@ -2711,15 +2732,13 @@ function activateFieldSpell(r, c) {
   if(!piece||piece.type!=='facedown'||piece.player!=='p1') return;
   const card=piece.card;
   if(!card||card.type!=='spell') return;
-  if(card.special==='teleport' && !G.p1Mons.length){
-    setBlog('⚠️ AVISO',`${card.name}: no tienes monstruos en campo.`,'bb-atk');
-    return;
-  }
+  const motivo=DAL_MAGIAS.impide('p1',card);
+  if(motivo){ setBlog('⚠️ AVISO',`${card.name}: ${motivo}`,'bb-atk'); return; }
   // Sale del campo y se resuelve con el mismo código que desde la mano
   G.board[r][c].piece=null;
   G.p1Field=G.p1Field.filter(f=>!(f.r===r&&f.c===c));
   G.p1Hand.push(card);
-  castSpellFromHand(G.p1Hand.length-1);
+  castSpellFromHand(G.p1Hand.length-1,{r,c});
 }
 // ══════════════════════════════════════════════════
 //  PASE DE BATALLA — Temporada 1
@@ -2740,10 +2759,10 @@ function buildBPLevels() {
       premium = {type:'pack', packType:'legendary',cards:5,label:'👑 Sobre Legendario',desc:'5 cartas · 1 Legendaria garantizada'};
     } else if(i===25){
       free    = {type:'gems', amount:200, label:'💎 200 Gemas'};
-      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · Épica posible'};
+      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · 1 Épica o Legendaria'};
     } else if(i%10===0){
       free    = {type:'pack', packType:'common',  cards:3, label:'📦 Sobre Común',    desc:'3 cartas'};
-      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · Épica posible'};
+      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · 1 Épica o Legendaria'};
     } else if(i%5===0){
       free    = {type:'gems', amount:75, label:'💎 75 Gemas'};
       premium = {type:'pack', packType:'elite',   cards:5, label:'⚔️ Sobre Élite',    desc:'5 cartas'};
@@ -2844,51 +2863,16 @@ function claimBPReward(levelIdx, type, auto=false) {
 }
 
 function generatePackCards(packType, count) {
-  const drawn = [];
-  if(packType==='legendary'){
-    // 1 legendaria garantizada + resto épicas/raras
-    const legs  = CARDS.filter(c=>c.rarity==='legendary');
-    const epics = CARDS.filter(c=>c.rarity==='epic');
-    const rares = CARDS.filter(c=>c.rarity==='rare');
-    if(legs.length)  drawn.push(legs[Math.floor(Math.random()*legs.length)]);
-    for(let i=drawn.length;i<count;i++){
-      const pool = Math.random()<0.5 ? epics : rares;
-      if(pool.length) drawn.push(pool[Math.floor(Math.random()*pool.length)]);
-    }
-  } else if(packType==='premium'){
-    // Épica posible 30% + raras
-    const epics  = CARDS.filter(c=>c.rarity==='epic');
-    const rares  = CARDS.filter(c=>c.rarity==='rare');
-    const commons= CARDS.filter(c=>c.rarity==='common');
-    if(Math.random()<0.30 && epics.length) drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    while(drawn.length<count){
-      if(drawn.length<count-1 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-      else if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-    }
-  } else if(packType==='elite'){
-    // 1 rara garantizada + comunes
-    const rares  = CARDS.filter(c=>c.rarity==='rare');
-    const commons= CARDS.filter(c=>c.rarity==='common');
-    if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<count && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-  } else {
-    // Común: todo comunes + posible rara 20%
-    const rares  = CARDS.filter(c=>c.rarity==='rare');
-    const commons= CARDS.filter(c=>c.rarity==='common');
-    if(Math.random()<0.20 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<count && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-  }
-  return drawn;
+  return DAL_RAREZAS.abrir(packType, count, pozo);
 }
 
 function showPackOpenAnimation(reward, cards) {
-  const RAR_BORDER={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG={
     legendary:'linear-gradient(170deg,#1c1000,#3d2000)',
     epic:'linear-gradient(170deg,#120a06,#2a1000)',
     rare:'linear-gradient(170deg,#08081a,#0c1832)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:'linear-gradient(170deg,#0d0d18,#141428)',
   };
   const packColors={
@@ -2961,7 +2945,7 @@ function showPackOpenAnimation(reward, cards) {
         cardEl.innerHTML=`
           <div style="font-size:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))">${card.ico}</div>
           <div style="font-family:'Cinzel',serif;font-size:6px;font-weight:700;color:#fff;text-align:center;padding:0 4px;line-height:1.2">${card.name}</div>
-          <div style="font-family:'Cinzel',serif;font-size:5px;color:${border}">${card.rarity.toUpperCase()}</div>
+          <div style="font-family:'Cinzel',serif;font-size:5px;color:${border}">${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</div>
           ${card.type==='monster'?`<div style="font-size:5px;color:rgba(255,255,255,.5)">${card.atk}⚔ ${card.def}🛡</div>`:''}`;
         grid.appendChild(cardEl);
         sfx('summon');
@@ -3075,7 +3059,7 @@ function renderBPLevels() {
     const claimed = BP_STATE.claimed[key];
     const canClaim = unlocked && !claimed && (BP_TAB==='free' || isPrem);
 
-    const rarColors = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'};
+    const rarColors = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'};
     const rewardColor = reward.type==='gems'?'#ffd700':(rarColors[reward.rarity]||'#888');
 
     const isSpecial = lv.level===25||lv.level===50||lv.level%10===0;
@@ -3283,7 +3267,7 @@ function renderCampaign() {
           </div>
           <div style="text-align:right;flex-shrink:0">
             <div style="font-family:'Cinzel',serif;font-size:8px;color:#ffd700">💎 ${lv.reward.gems} ${lv.reward.coins?'· 🪙 '+lv.reward.coins:''}</div>
-            <div style="font-size:6px;color:rgba(255,255,255,.35);margin-top:1px">+${lv.reward.cards} carta ${lv.reward.rarity}</div>
+            <div style="font-size:6px;color:rgba(255,255,255,.35);margin-top:1px">+${lv.reward.cards} carta ${DAL_RAREZAS.nombre(lv.reward.rarity)}</div>
           </div>
         </div>`;
       }).join(''):''}
@@ -3300,7 +3284,7 @@ function startCampaignLevel(levelId) {
   sfx('menu_click'); stopMusic(); setTimeout(()=>playBattleMusic(),400);
   PLAYER.currentArena=world.arenaId;
   // El nivel viaja dentro de initGame(): antes se escribía en G y initGame lo borraba
-  initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward});
+  initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward,mazoRival:DAL_REINOS.mazoCampana(level.deckId,world.arenaId)});
   marcarDificultad();
   G.p2LP=level.lp;
   goTo('battle'); updateHUD(); renderBoard(); renderHand();
@@ -3328,7 +3312,7 @@ function completeCampaignLevel() {
     const parts=[];
     if(reward.gems)  parts.push(`💎 +${reward.gems} Gemas`);
     if(reward.coins) parts.push(`🪙 +${reward.coins} Monedas`);
-    if(reward.cards) parts.push(`🎴 +${reward.cards} carta ${reward.rarity}`);
+    if(reward.cards) parts.push(`🎴 +${reward.cards} carta ${DAL_RAREZAS.nombre(reward.rarity)}`);
     showToast(parts.join(' · '),'#ffd700');
   }
   G._campaignLevel=undefined; G._campaignReward=undefined;
@@ -3453,7 +3437,7 @@ function renderDailyMissions(){
           </div>
           <div style="text-align:right;flex-shrink:0">
             <div style="font-family:'Cinzel',serif;font-size:10px;color:#ffd700">💎 ${def.reward.gems}</div>
-            ${def.reward.cards?`<div style="font-size:7px;color:rgba(255,255,255,.35)">+${def.reward.cards} ${def.reward.rarity}</div>`:''}
+            ${def.reward.cards?`<div style="font-size:7px;color:rgba(255,255,255,.35)">+${def.reward.cards} ${DAL_RAREZAS.nombre(def.reward.rarity)}</div>`:''}
           </div>
         </div>
         <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px;">
@@ -3603,8 +3587,9 @@ function buildBoard(arenaId) {
   const arena = ARENAS.find(a=>a.id===arenaId) || ARENAS[0];
 
   // Generar layout aleatorio cada partida
-  let layout;
-  if(!arena.mainTerrain){
+  let layout = DAL_REINOS.tablero(arena);
+  if(layout){ /* hábitats activos, simétrico para los dos jugadores */ }
+  else if(!arena.mainTerrain){
     // Arena mixta: completamente aleatoria
     layout = generateArenaLayout(
       arena.mixTerrains[0],
@@ -3653,15 +3638,16 @@ function shuffle(arr) {
 function buildBalancedDeck(cardIds, copyCardFn) {
   const cards = cardIds.map(copyCardFn).filter(Boolean);
 
-  // Separar por tipo y rareza
-  const commonMons  = cards.filter(c=>c.type==='monster'&&(c.rarity==='common'||c.rarity==='rare')&&c.lv<=3);
-  const rest        = cards.filter(c=>!(c.type==='monster'&&(c.rarity==='common'||c.rarity==='rare')&&c.lv<=3));
+  // Separar los monstruos que se invocan sin sacrificio
+  const sinSac      = c => c.type==='monster' && !DAL_REGLAS.sacrificios(c, PLAYER.reglaSacrificios);
+  const commonMons  = cards.filter(sinSac);
+  const rest        = cards.filter(c=>!sinSac(c));
 
   // Mezclar ambos grupos
   const shuffledCommons = shuffle(commonMons);
   const shuffledRest    = shuffle(rest);
 
-  // Mano inicial: garantizar 2 monstruos invocables sin sacrificio (Lv 1-3)
+  // Mano inicial: garantizar 2 monstruos invocables sin sacrificio
   const hand = [];
   // Tomar 2 comunes/raras de nivel bajo para la mano
   for(let i=0;i<2&&shuffledCommons.length>0;i++){
@@ -3705,8 +3691,8 @@ function inHabitat(card, terrain) {
 //  NAVEGACIÓN
 // ══════════════════════════════════════════════════
 function quickBattle() {
-  const randomDeck = DECKS[Math.floor(Math.random()*DECKS.length)];
-  startBattle(randomDeck.id);
+  if(!PLAYER.starterDeckId) goTo('deckselect');
+  else startBattle(PLAYER.starterDeckId);
 }
 
 function confirmMenu() {
@@ -3923,7 +3909,7 @@ function renderDeckSelect() {
   const starter = PLAYER.starterDeckId;
 
   let customHtml = '';
-  if(CUSTOM_DECK.length>=20){
+  if(CUSTOM_DECK.length===TAM_MAZO){
     const cCards  = CUSTOM_DECK.map(id=>CARDS.find(c=>c.id===id)).filter(Boolean);
     const cMons   = cCards.filter(c=>c.type==='monster').length;
     const cSpells = cCards.filter(c=>c.type==='spell').length;
@@ -4235,8 +4221,7 @@ function endTurn() {
 
   renderBoard();
 
-  // Las magias de movimiento e invocación duran solo este turno
-  G.p1TailWind=false; G.p1ExtraMove=false; G.massSummonActive=0; G.ruta=null;
+  G.massSummonActive=0; G.ruta=null;
 
   // Start AI turn
   DAL_TRAMPAS.finTurno('p1');
@@ -4257,6 +4242,7 @@ function endTurn() {
 }
 
 function cancelSelection() {
+  G.terrenoPend=null;
   // Cancelar teletransporte si está activo
   if(G.teleportPending){
     G.teleportPending=false;
@@ -4285,7 +4271,7 @@ function showMoveOrModeModal(piece, r, c) {
   if(!card || card.type==='trap' || card.type==='spell'){
     const esMagia = card?.type==='spell';
     // Mostrar detalle de la carta propia
-    const border = card?({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888'):'#888';
+    const border = card?({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#888'):'#888';
     const typeColor = card?.type==='trap'?'#ff8800':'#b060ff';
     const typeLabel = card?.type==='trap'?'🪤 TRAMPA':'✨ MAGIA';
 
@@ -4300,7 +4286,7 @@ function showMoveOrModeModal(piece, r, c) {
             <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#fff">${card?.name||'Carta'}</div>
             <div style="display:flex;gap:6px;margin-top:3px;align-items:center">
               <span style="font-family:'Cinzel',serif;font-size:8px;color:${typeColor};border:1px solid ${typeColor}44;border-radius:4px;padding:1px 5px">${typeLabel}</span>
-              <span style="font-family:'Cinzel',serif;font-size:8px;color:${border}">${card?.rarity?.toUpperCase()||''}</span>
+              <span style="font-family:'Cinzel',serif;font-size:8px;color:${border}">${card?DAL_RAREZAS.nombre(card.rarity).toUpperCase():''}</span>
             </div>
           </div>
         </div>
@@ -4328,7 +4314,7 @@ function showMoveOrModeModal(piece, r, c) {
 
   // Monstruos → mostrar opciones Mover / Cambiar Modo
   const isAtk = piece.mode === 'atk';
-  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888';
+  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#888';
   const modeColor = isAtk ? '#8888ff' : '#ff6644';
   const modeLabel = isAtk ? '➡ Modo Defensa' : '⬆ Modo Ataque';
   const modeDesc  = isAtk ? (piece.revelada ? 'Sigue visible, usa DEF' : 'Boca abajo, usa DEF') : 'Queda visible para ambos';
@@ -4376,7 +4362,7 @@ function showChangeModeModal(piece, r, c) {
   const newMode = isAtk ? 'def' : 'atk';
   const modeLabel = isAtk ? '➡ DEFENSA' : '⬆ ATAQUE';
   const modeColor = isAtk ? '#8888ff' : '#ff6644';
-  const border = card ? ({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#555') : '#555';
+  const border = card ? ({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#555') : '#555';
 
   const ov = document.createElement('div');
   ov.id = 'changeModeModal';
@@ -4422,6 +4408,7 @@ function changePieceMode(r, c, newMode) {
 
   if(piece.type!=='monster') return;
 
+  if(piece.cristal && piece.sinAtacar>0){ setBlog('⚠️ AVISO','Cristalización: todavía no puede cambiar de modo.','bb-atk'); return; }
   if(newMode==='def') ponerEnDefensa(piece);
   else { piece.mode = 'atk'; revelarPieza(piece); }
 
@@ -4497,7 +4484,7 @@ function renderPiece(piece, r, c) {
     wrap.className = `piece av-piece ${piece.player}`;
     const isP1 = piece.player==='p1';
     wrap.innerHTML = `
-      <div class="av-ico">${isP1?'🧙':'🧌'}</div>
+      <div class="av-ico">${isP1?'🧙':'👹'}</div>
       <div class="av-lp">${isP1?G.p1LP:G.p2LP}</div>`;
 
   } else if(piece.type==='monster'){
@@ -4524,6 +4511,7 @@ function renderPiece(piece, r, c) {
         wrap.style.borderColor = isP1 ? 'rgba(68,255,136,.7)' : 'rgba(255,100,50,.7)';
       }
       if(piece.facedown){
+        wrap.className += ' oculta-mia';
         wrap.innerHTML = `<div style="opacity:.4;font-size:clamp(8px,2.5vw,14px)">${card.ico}</div>`;
       } else {
         wrap.innerHTML = `
@@ -4567,6 +4555,8 @@ function onCellClick(r, c) {
   if(G.gameOver || G.turn!=='p1' || G.aiThinking) return;
   const cell = G.board[r][c];
   const piece = cell.piece;
+
+  if(DAL_MAGIAS.tocar(r,c)) return; // Cambio de Terreno
 
   // ── FLUJO TELETRANSPORTE ──────────────────────────
   if(G.teleportPending){
@@ -4776,7 +4766,8 @@ function selectPiece(r, c) {
     const card = piece.card;
     const terrain = G.board[r][c].terrain;
     const onHab = inHabitat(card, terrain);
-    const n = DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), card, r, c) + pasosExtra(piece);
+    const t = DAL_REGLAS.tablero(G,'p1');
+    const n = DAL_REGLAS.frenado(t, r, c, 'yo') ? 1 : DAL_REGLAS.pasos(t, card, r, c) + pasosExtra(piece);
     setCtx(`${card.name} · ${onHab?'En su hábitat: ':''}${n===1?'1 paso':'hasta '+n+' pasos'} · Verde = mover · Rojo = atacar`);
     setBlog('⚔ MONSTRUO',`${card.name} ${piece.facedown?'(boca abajo)':piece.mode==='atk'?'· Modo Ataque':'· Modo Defensa'}`,'bb-info');
   }
@@ -4787,7 +4778,7 @@ function calcHighlights(r, c, piece) { G.highlights = getMoves(r, c, piece); }
 // Pasos añadidos por Viento Favorable e Impulso
 function pasosExtra(piece) {
   if(piece.player!=='p1' || piece.type!=='monster') return 0;
-  return (G.p1TailWind?1:0) + (G.p1ExtraMove?1:0);
+  return (G.p1TailWind?1:0) + (G.p1ExtraMove?1:0) + (G.p1Marea && piece.card.habitat==='ocean'?1:0);
 }
 
 // Casillas a las que puede moverse o atacar una pieza propia. Las reglas
@@ -4899,7 +4890,7 @@ function movePiece(fr, fc, tr, tc, camino) {
     const mon = G.p1Mons.find(m=>m.r===fr&&m.c===fc);
     if(!mon) return;
     // Impulso sirve a un solo monstruo y se gasta cuando aprovecha el paso extra
-    if(G.p1ExtraMove && camino.length > DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), piece.card, fr, fc) + (G.p1TailWind?1:0)) G.p1ExtraMove = false;
+    if(G.p1ExtraMove && camino.length > DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), piece.card, fr, fc) + pasosExtra(piece) - 1) G.p1ExtraMove = false;
     piece.movio = true;
     const sigue = !piece.ataco && DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[fr][fc].terrain));
     mon.acted = piece.acted = !sigue;
@@ -5081,6 +5072,7 @@ function destroyPiece(player, r, c) {
 //  INVOCACIÓN DE CARTAS
 // ══════════════════════════════════════════════════
 function renderHand() {
+  if(!G.p1Hand) return; // ficha abierta desde el álbum, sin duelo
   const area = $('handCards');
   if(!area) return;
 
@@ -5101,9 +5093,9 @@ function renderHand() {
     'bg-trap-art':    'radial-gradient(ellipse at 50% 65%,#880022,#200008 50%,#070000)',
   };
 
-  const RAR_STAR_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
-  const RAR_LABEL = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'};
-  const RAR_LABEL_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#666'};
+  const RAR_STAR_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
+  const RAR_LABEL = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'};
+  const RAR_LABEL_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#666'};
 
   area.innerHTML = G.p1Hand.map((card,i) => {
     const isMonster = card.type==='monster';
@@ -5156,7 +5148,7 @@ function showCip(piece, r, c) {
   panel.style.display='block';
 
   if(piece.type==='avatar'){
-    $('cipIco').textContent = piece.player==='p1' ? '🧙' : '🧌';
+    $('cipIco').textContent = piece.player==='p1' ? '🧙' : '👹';
     $('cipName').textContent = piece.player==='p1' ? 'KaiMaster — Avatar' : 'DarkSoul23 — Avatar';
     $('cipBadges').innerHTML = `<span class="cip-badge cip-type-mon">👤 AVATAR</span>`;
     $('cipStats').innerHTML = `<span>LP: <strong style="color:#ff5555">${piece.player==='p1'?G.p1LP:G.p2LP}</strong></span>`;
@@ -5173,10 +5165,10 @@ function showCip(piece, r, c) {
   const onHab = terrain ? inHabitat(card, terrain) : false;
   const habBonus = onHab ? Math.floor(card.atk*0.2) : 0;
 
-  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'}[card.rarity]||'#888';
+  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'}[card.rarity]||'#888';
   const typeLabel = {monster:'✖ MONSTRUO',spell:'✨ MAGIA',trap:'🪤 TRAMPA'}[card.type]||card.type;
   const typeCls   = {monster:'cip-type-mon',spell:'cip-type-spl',trap:'cip-type-trp'}[card.type]||'cip-type-mon';
-  const rarLabel  = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+  const rarLabel  = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
   const modeLabel = piece.mode==='atk' ? '⬆ ATAQUE' : '➡ DEFENSA';
 
   $('cipIco').textContent = card.ico;
@@ -5210,10 +5202,10 @@ function showCipCard(card) {
   if(!panel) return;
   panel.style.display='block';
 
-  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'}[card.rarity]||'#888';
+  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'}[card.rarity]||'#888';
   const typeLabel = {monster:'✖ MONSTRUO',spell:'✨ MAGIA',trap:'🪤 TRAMPA'}[card.type]||card.type;
   const typeCls   = {monster:'cip-type-mon',spell:'cip-type-spl',trap:'cip-type-trp'}[card.type]||'cip-type-mon';
-  const rarLabel  = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+  const rarLabel  = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
 
   $('cipIco').textContent = card.ico;
   $('cipName').textContent = card.name;
@@ -5274,7 +5266,8 @@ function motivoNoJugar(card) {
     if(hay<sac) return `Necesita ${sac} ${sac===1?'sacrificio':'sacrificios'} y tienes ${hay} ${hay===1?'monstruo':'monstruos'} en el tablero.`;
     return '';
   }
-  return G.p1Field.length>=MAX_MONSTERS ? `Ya tienes ${MAX_MONSTERS} cartas boca abajo en el tablero.` : '';
+  const nada = card.type==='spell' && DAL_MAGIAS.impide('p1',card);
+  return G.p1Field.length>=MAX_MONSTERS ? nada || `Ya tienes ${MAX_MONSTERS} cartas boca abajo en el tablero.` : '';
 }
 
 // Ficha de carta: datos completos arriba y acciones al pie
@@ -5296,7 +5289,9 @@ function openCardModal(card, idx) {
       botones = `<button class="modal-btn modal-atk" onclick="startSummon(${idx},'atk')">Invocar en ataque, visible</button>
       <button class="modal-btn modal-def" onclick="startSummon(${idx},'def')">Invocar en defensa, boca abajo</button>`;
     } else {
-      if(card.type==='spell') botones = `<button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">Activar ahora</button>`;
+      const no = card.type==='spell' && DAL_MAGIAS.impide('p1',card);
+      if(no) info = `Ahora no puedes activarla: ${no}`;
+      else if(card.type==='spell') botones = `<button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">Activar ahora</button>`;
       botones += `<button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">Colocar boca abajo</button>`;
     }
   }
@@ -5527,368 +5522,54 @@ function tryPlaceCard(r, c) {
 // ══════════════════════════════════════════════════
 //  MAGIAS DESDE MANO
 // ══════════════════════════════════════════════════
-function castSpellFromHand(handIdx) {
+// Efectos de las magias: juego/magias.js, igual para el jugador y la IA.
+// `origen`: casilla de la que salió si estaba boca abajo en el tablero
+function castSpellFromHand(handIdx, origen) {
   closeModal('modalCard');
   const card = G.p1Hand[handIdx];
-  let msg = '';
+  const volver = (motivo) => {
+    const i = G.p1Hand.indexOf(card);
+    if(origen && i>=0 && !G.board[origen.r][origen.c].piece){
+      G.p1Hand.splice(i,1);
+      G.board[origen.r][origen.c].piece = makeFacedownPiece('p1', card);
+      G.p1Field.push({card, r:origen.r, c:origen.c, revealed:false});
+    }
+    deselectHand(); renderBoard(); renderHand();
+    setBlog('⚠️ AVISO', `${card.name}: ${motivo}`, 'bb-atk');
+    showBtn('btnSkipPhase',G.phase!=='move');
+  };
+  const motivo = DAL_MAGIAS.impide('p1', card);
+  if(motivo){ volver(motivo); return; }
   if(DAL_TRAMPAS.frenarMagia('p1',card)){
     deselectHand(); clearHighlights(); G.selected=null;
     if(!G.gameOver){ renderBoard(); renderHand(); updateHUD(); showBtn('btnSkipPhase',G.phase!=='move'); }
     return;
   }
-
-  // Monstruos rivales a los que esta magia puede afectar, y daño añadido
-  const OBJ = DAL_EFECTOS.objetivosMagia('p2',card);
-  const masDano = card.dmg ? DAL_EFECTOS.masDano('p1') : 0;
-
-  // ── Magias con daño directo ──────────────────────
-  if(card.dmg && !card.aoe && !card.destroyAll){
-    DAL_TRAMPAS.quitarLP('p2', card.dmg+masDano);
-    msg = `${card.name}: ¡${card.dmg+masDano} daño al rival!`;
-    sfx('spell');
-
-  // ── Curación ─────────────────────────────────────
-  } else if(card.heal){
-    G.p1LP = Math.min(START_LP, G.p1LP + card.heal);
-    msg = `${card.name}: ¡recuperas ${card.heal} LP!`;
-    sfx('heal');
-
-  // ── AOE Tormenta Absoluta: destruye TODOS ────────
-  } else if(card.destroyAll){
-    const destroyed = OBJ.length;
-    OBJ.forEach(m=>destroyPiece('p2',m.r,m.c));
-    const totalDmg = destroyed ? card.dmg * destroyed + masDano : 0;
-    G.p2LP = Math.max(0, G.p2LP - totalDmg);
-    if(totalDmg>0) spawnDmgFx(G.p2Pos.r, G.p2Pos.c, totalDmg, 'p2');
-    msg = `${card.name}: ¡${destroyed} monstruos destruidos, ${totalDmg} daño!`;
-    sfx(destroyed>0?'destroy':'spell');
-
-  // ── AOE Lluvia de Flechas: daña, destruye si DEF <= daño ──
-  } else if(card.aoe && card.dmg){
-    let destroyed=0;
-    OBJ.forEach(m=>{
-      spawnDmgFx(m.r,m.c,card.dmg,'p2');
-      if(card.dmg>DAL_EFECTOS.resiste(G,G.board[m.r][m.c].piece,m.r,m.c)){ destroyPiece('p2',m.r,m.c); destroyed++; sfx('destroy'); }
-    });
-    const totalDmg=OBJ.length ? card.dmg*OBJ.length+masDano : 0;
-    G.p2LP=Math.max(0,G.p2LP-totalDmg);
-    msg=`${card.name}: ${card.dmg} daño a todos${destroyed>0?`, ${destroyed} destruidos`:''}!`;
-    sfx('spell');
-
-  // ── Robar carta ──────────────────────────────────
-  } else if(card.special==='draw'){
-    if(G.p1Deck.length){ G.p1Hand.push(G.p1Deck.shift()); }
-    msg = `${card.name}: ¡carta adicional robada!`;
-    sfx('draw');
-
-  // ── Escudo Arcano ────────────────────────────────
-  } else if(card.special==='shield'){
-    G.p1Shield=true;
-    msg = `${card.name}: ¡Avatar protegido este turno!`;
-    sfx('spell');
-
-  // ── Oscuridad Total: rival no invoca ─────────────
-  } else if(card.special==='noSummon'){
-    G.p2NoSummon=true;
-    msg = `${card.name}: ¡rival no puede invocar el próximo turno!`;
-    sfx('spell');
-
-  // ── Revela trampas rivales ───────────────────────
-  } else if(card.special==='revealTraps'){
-    msg = DAL_TRAMPAS.revelarCampo('p2') ? `${card.name}: ¡todas las cartas rivales reveladas este turno!` : `${card.name}: la Niebla Espesa oculta las cartas rivales.`;
-    sfx('spell');
-
-  // ── Teletransporte (flujo interactivo) ───────────
-  } else if(card.special==='teleport'){
-    if(G.p1Mons.length===0){
-      deselectHand();
-      setBlog('⚠️ AVISO',`${card.name}: no tienes monstruos en campo.`,'bb-atk');
-      showBtn('btnSkipPhase',G.phase!=='move');
-      return;
-    }
-    G.p1Hand.splice(handIdx,1);
+  DAL_MAGIAS.lanzar('p1', card, (msg) => {
+    if(msg===null){ volver('no la usaste; la conservas.'); return; }
+    const i = G.p1Hand.indexOf(card);
+    if(i>=0) G.p1Hand.splice(i,1);
     G.p1Grave.push(card);
     DAL_EFECTOS.trasMagia('p1');
-    G.teleportPending=true; G.teleportStep='selectMon'; G.teleportMon=null;
-    deselectHand(); renderHand();
-    G.highlights=G.p1Mons.map(m=>({r:m.r,c:m.c,type:'hl-sel'}));
-    renderBoard();
-    setBlog('🌀 TELETRANSPORTE','Selecciona el monstruo que quieres teletransportar.','bb-magic');
-    setCtx('Toca un monstruo tuyo para moverlo');
-    showBtn('btnCancel',true); showBtn('btnSkipPhase',false);
-    return;
+    deselectHand();
+    setBlog('✨ MAGIA', `${card.name}: ${msg}.`, 'bb-magic');
+    spawnSpellFX(G.p2Pos.r, G.p2Pos.c, '#7b2fff');
+    renderBoard(); renderHand(); updateHUD();
+    if(G.p2LP<=0){ endGame('p1'); return; }
+    if(G.p1LP<=0){ endGame('p2'); return; }
+    setCtx('Magia activada. Puedes seguir jugando');
+    showBtn('btnSkipPhase',G.phase!=='move');
+  });
+}
 
-  // ── Doble Fuerza: duplica ATK (interactivo) ──────
-  } else if(card.special==='double'){
-    if(G.p1Mons.length===0){ msg='No hay monstruos en campo.'; }
-    else {
-      // Aplicar al más fuerte
-      const strongest=G.p1Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      const bonus=strongest.card.atk;
-      strongest.boosted=(strongest.boosted||0)+bonus;
-      const piece=G.board[strongest.r][strongest.c].piece;
-      if(piece) piece.boosted=(piece.boosted||0)+bonus;
-      msg=`${card.name}: ¡${strongest.card.name} ATK duplicado a ${strongest.card.atk+bonus}!`;
-      sfx('spell');
-    }
-
-  // ── Debilitar: reduce ATK rival ──────────────────
-  } else if(card.special==='weaken'){
-    if(!OBJ.length){ msg='No hay monstruos rivales.'; }
-    else {
-      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      DAL_TRAMPAS.cambiar(G.board[t.r][t.c].piece, t, 'atk', -500, {j:'p1', n:1});
-      msg=`${card.name}: ${t.card.name} pierde 500 ATK este turno.`;
-      sfx('spell');
-    }
-
-  // ── Catapulta de Luz: daño = mitad ATK propio ───
-  } else if(card.special==='catapult'){
-    if(G.p1Mons.length===0){ msg='Necesitas un monstruo en campo.'; }
-    else {
-      const strongest=G.p1Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      const dmg=Math.floor(strongest.card.atk/2);
-      G.p2LP=Math.max(0,G.p2LP-dmg);
-      spawnDmgFx(G.p2Pos.r,G.p2Pos.c,dmg,'p2');
-      msg=`${card.name}: ${strongest.card.name} dispara ${dmg} daño!`;
-      sfx('spell');
-    }
-
-  // ── Catapulta Mágica: destruye 1 monstruo rival ─
-  } else if(card.special==='destroy1'){
-    if(!OBJ.length){ msg='No hay monstruos rivales.'; }
-    else {
-      const target=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      const dmg=Math.floor(target.card.atk/2);
-      destroyPiece('p2',target.r,target.c);
-      G.p2LP=Math.max(0,G.p2LP-dmg);
-      spawnDmgFx(G.p2Pos.r,G.p2Pos.c,dmg,'p2');
-      msg=`${card.name}: ${target.card.name} destruido, ${dmg} daño!`;
-      sfx('destroy');
-    }
-
-  // ── Resurrección Mayor: revive monstruo del cementerio ──
-  } else if(card.special==='revive'){
-    const revivable=G.p1Grave.filter(c=>c.type==='monster');
-    if(!revivable.length){ msg='Cementerio vacío.'; }
-    else if(G.p1Mons.length>=MAX_MONSTERS){ msg='Campo lleno.'; }
-    else {
-      const best=revivable.reduce((a,b)=>b.atk>a.atk?b:a);
-      G.p1Grave.splice(G.p1Grave.lastIndexOf(best),1);
-      let placed=false;
-      for(let dr=-2;dr<=2&&!placed;dr++) for(let dc=-2;dc<=2&&!placed;dc++){
-        const nr=G.p1Pos.r+dr, nc=G.p1Pos.c+dc;
-        if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-          const piece=makeMonsterPiece('p1',{...best},'atk');
-          revelarPieza(piece);
-          G.board[nr][nc].piece=piece;
-          G.p1Mons.push({card:{...best},r:nr,c:nc,mode:'atk',acted:false});
-          placed=true;
-        }
-      }
-      msg=placed?`${card.name}: ¡${best.name} revive!`:'Sin espacio.';
-      if(placed) sfx('summon');
-    }
-
-  // ── id:122 Libro de la Vida → revive 3 monstruos mitad ATK/DEF ──
-  } else if(card.special==='revive3'){
-    const revivable=G.p1Grave.filter(c=>c.type==='monster').slice(-3);
-    if(!revivable.length){ msg='Cementerio vacío.'; }
-    else {
-      let count=0;
-      for(const mon of revivable){
-        if(G.p1Mons.length>=MAX_MONSTERS) break;
-        let placed=false;
-        for(let dr=-2;dr<=2&&!placed;dr++) for(let dc=-2;dc<=2&&!placed;dc++){
-          const nr=G.p1Pos.r+dr, nc=G.p1Pos.c+dc;
-          if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-            const revCard={...mon,atk:Math.floor(mon.atk/2),def:Math.floor(mon.def/2)};
-            const piece=makeMonsterPiece('p1',revCard,'def');
-            piece.facedown=true;
-            G.board[nr][nc].piece=piece;
-            G.p1Mons.push({card:revCard,r:nr,c:nc,mode:'def',acted:true});
-            G.p1Grave.splice(G.p1Grave.indexOf(mon),1);
-            count++; placed=true;
-          }
-        }
-      }
-      msg=`${card.name}: ¡${count} monstruos reviven con mitad de stats!`;
-      sfx('summon');
-    }
-
-  // ── id:123 Intercambio Divino → intercambia LP ──────────────────
-  } else if(card.special==='swapLP'){
-    const tmp=G.p1LP; G.p1LP=G.p2LP; G.p2LP=tmp;
-    msg=`${card.name}: ¡LP intercambiados! Tú: ${G.p1LP} · Rival: ${G.p2LP}`;
-    sfx('spell');
-
-  // ── id:124 Portal Dimensional → devuelve todos a la mano ────────
-  } else if(card.special==='returnAll'){
-    G.p1Mons.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p1Hand.push(m.card); });
-    OBJ.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p2Hand.push(m.card); });
-    G.p1Mons=[]; G.p2Mons=G.p2Mons.filter(m=>!OBJ.includes(m));
-    msg=`${card.name}: ¡Todos los monstruos regresan a sus manos!`;
-    sfx('spell');
-
-  // ── id:126 Robo de Poder → roba 800 ATK al más fuerte rival ─────
-  } else if(card.special==='stealPower'){
-    if(OBJ.length){
-      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      t.card.atk=Math.max(0,t.card.atk-800);
-      const p2p=G.board[t.r][t.c].piece; if(p2p&&p2p.card) p2p.card.atk=t.card.atk;
-      G.p1Mons.forEach(m=>{ m.boosted=(m.boosted||0)+800; const p=G.board[m.r][m.c].piece; if(p) p.boosted=(p.boosted||0)+800; });
-      msg=`${card.name}: ¡${t.card.name} pierde 800 ATK y tus monstruos lo ganan!`;
-    } else msg='Sin monstruos rivales.';
-    sfx('spell');
-
-  // ── id:127 Invocación Masiva → invoca 2 monstruos Lv3 gratis ────
-  } else if(card.special==='massSummon'){
-    G.massSummonActive=2; // permite 2 invocaciones más este turno sin coste
-    msg=`${card.name}: ¡Puedes invocar 2 monstruos de nivel 3 o menos gratis!`;
-    sfx('spell');
-
-  // ── id:128 Barrera de Energía → inmunidad trampas en defensa 2T ─
-  } else if(card.special==='defBarrier'){
-    G.p1DefBarrier=2;
-    msg=`${card.name}: ¡Monstruos en Defensa son inmunes a trampas por 2 turnos!`;
-    sfx('spell');
-
-  // ── id:133 Multiplicar → roba 2 cartas ─────────────────────────
-  } else if(card.special==='draw2'){
-    let drawn=0;
-    if(G.p1Deck.length){ G.p1Hand.push(G.p1Deck.shift()); drawn++; }
-    if(G.p1Deck.length){ G.p1Hand.push(G.p1Deck.shift()); drawn++; }
-    msg=`${card.name}: ¡${drawn} cartas robadas!`; sfx('draw');
-
-  // ── id:134 Drenaje de Mana → rival descarta 1 carta aleatoria ───
-  } else if(card.special==='discard'){
-    if(G.p2Hand.length){
-      const idx=Math.floor(Math.random()*G.p2Hand.length);
-      const discarded=G.p2Hand.splice(idx,1)[0];
-      G.p2Grave.push(discarded);
-      msg=`${card.name}: ¡Rival descarta 1 carta!`;
-    } else msg='El rival no tiene cartas en mano.';
-    sfx('spell');
-
-  // ── id:137 Golpe de Suerte → roba 1, si Lv3 puedes invocar gratis
-  } else if(card.special==='luckyDraw'){
-    if(G.p1Deck.length){
-      const drawn=G.p1Deck.shift();
-      G.p1Hand.push(drawn);
-      sfx('draw');
-      if(drawn.type==='monster'&&drawn.lv<=3){
-        G.massSummonActive=(G.massSummonActive||0)+1;
-        msg=`${card.name}: ¡Robaste ${drawn.name}! Puedes invocarlo gratis.`;
-      } else {
-        msg=`${card.name}: ¡Robaste ${drawn.name}!`;
-      }
-    } else msg='Mazo vacío.';
-
-  // ── id:138 Señal de Alerta → revela todo + rival no activa trampas
-  } else if(card.special==='alertReveal'){
-    DAL_TRAMPAS.revelarCampo('p2');
-    G.p2NoTrap=true; // rival no puede activar trampas este turno
-    msg=`${card.name}: ¡Cartas rivales reveladas! No puede activar trampas.`;
-    sfx('spell');
-
-  // ── id:139 Impulso → monstruo tuyo mueve 1 casilla extra ────────
-  } else if(card.special==='extraMove'){
-    G.p1ExtraMove=true;
-    msg=`${card.name}: ¡Un monstruo tuyo puede moverse 1 casilla adicional!`;
-    sfx('spell');
-
-  // ── id:140 Parálisis Leve → 1 monstruo rival no puede moverse ───
-  } else if(card.special==='paralyze'){
-    if(OBJ.length){
-      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      const p=G.board[t.r][t.c].piece; if(p) p.slowed=Math.max(p.slowed||0,1);
-      msg=`${card.name}: ¡${t.card.name} no podrá moverse en su próximo turno!`;
-    } else msg='Sin monstruos rivales.';
-    sfx('spell');
-
-  // ── id:182 Pacto de Sangre → -1000 LP propio, destruye más fuerte
-  } else if(card.special==='bloodPact'){
-    if(G.p1LP<=1000){ msg='No tienes suficientes LP para activar.'; }
-    else if(!OBJ.length){ msg='Sin monstruos rivales.'; }
-    else {
-      G.p1LP=Math.max(1,G.p1LP-1000);
-      spawnDmgFx(G.p1Pos.r,G.p1Pos.c,1000,'p1');
-      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      destroyPiece('p2',t.r,t.c);
-      msg=`${card.name}: ¡-1000 LP propios → ${t.card.name} destruido!`;
-      sfx('destroy');
-    }
-
-  // ── id:181 Torbellino → mueve rivales 1 casilla en espiral ──────
-  } else if(card.special==='whirlwind'){
-    const dirs=[[0,1],[1,0],[0,-1],[-1,0]]; // horario
-    OBJ.forEach(m=>{
-      for(const [dr,dc] of dirs){
-        const nr=m.r+dr, nc=m.c+dc;
-        if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-          const piece=G.board[m.r][m.c].piece;
-          G.board[m.r][m.c].piece=null;
-          G.board[nr][nc].piece=piece;
-          m.r=nr; m.c=nc; break;
-        }
-      }
-    });
-    msg=`${card.name}: ¡Monstruos rivales desplazados!`; sfx('spell');
-
-  // ── id:183 Cristalización → fuerza modo DEF boca abajo 2 turnos ─
-  } else if(card.special==='crystalize'){
-    if(OBJ.length){
-      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      t.mode='def'; t.acted=true; t._crystalized=2;
-      const p=G.board[t.r][t.c].piece;
-      if(p){ ponerEnDefensa(p); p.acted=true; }
-      msg=`${card.name}: ¡${t.card.name} en modo Defensa por 2 turnos!`;
-    } else msg='Sin monstruos rivales.';
-    sfx('spell');
-
-  // ── id:184 Viento Favorable → todos tus monstruos +1 mov ────────
-  } else if(card.special==='tailwind'){
-    G.p1TailWind=true;
-    msg=`${card.name}: ¡Todos tus monstruos pueden moverse 1 casilla más!`;
-    sfx('spell');
-
-  // ── id:185 Poción de Fuerza → +600 ATK a 1 monstruo ────────────
-  } else if(card.special==='powerPotion'){
-    if(G.p1Mons.length){
-      const t=G.p1Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      t.boosted=(t.boosted||0)+600;
-      const p=G.board[t.r][t.c].piece; if(p) p.boosted=(p.boosted||0)+600;
-      msg=`${card.name}: ¡${t.card.name} gana +600 ATK!`;
-    } else msg='Sin monstruos.';
-    sfx('spell');
-
-  // ── id:186 Espejo del Alma → copia última magia del rival ────────
-  } else if(card.special==='soulMirror'){
-    const lastSpell=G.p2Grave.filter(c=>c.type==='spell'&&c.dmg).pop();
-    if(lastSpell){
-      G.p2LP=Math.max(0,G.p2LP-lastSpell.dmg);
-      spawnDmgFx(G.p2Pos.r,G.p2Pos.c,lastSpell.dmg,'p2');
-      msg=`${card.name}: ¡${lastSpell.name} copiada → ${lastSpell.dmg} daño al rival!`;
-    } else msg='No hay magia del rival que copiar.';
-    sfx('spell');
-
-  } else {
-    msg=`${card.name} activada.`;
-    sfx('spell');
-  }
-
-  G.p1Hand.splice(handIdx,1);
-  G.p1Grave.push(card);
-  DAL_EFECTOS.trasMagia('p1');
-  deselectHand();
-  setBlog('✨ MAGIA', msg, 'bb-magic');
-  // Animación de magia
-  spawnSpellFX(G.p2Pos.r, G.p2Pos.c, '#7b2fff');
-  renderBoard(); renderHand(); updateHUD();
-  if(G.p2LP<=0){ endGame('p1'); return; }
-  if(G.p1LP<=0){ endGame('p2'); return; }
-  setCtx('Magia activada. Puedes seguir jugando');
-  showBtn('btnSkipPhase',G.phase!=='move');
+// Teletransporte: el jugador toca el monstruo y después la casilla
+function pedirTeletransporte() {
+  G.teleportPending=true; G.teleportStep='selectMon'; G.teleportMon=null;
+  G.highlights=G.p1Mons.map(m=>({r:m.r,c:m.c,type:'hl-sel'}));
+  renderBoard();
+  setBlog('🌀 TELETRANSPORTE','Selecciona el monstruo que quieres teletransportar.','bb-magic');
+  setCtx('Toca un monstruo tuyo para moverlo');
+  showBtn('btnCancel',true); showBtn('btnSkipPhase',false);
 }
 
 function placeCardOnField(handIdx) {
@@ -5990,9 +5671,16 @@ function doAITurn() {
     () => { aiMoveAvatar(DAL_IA.decidirAvatar(ver())); return true; },
     () => aiLanzarMagia(ver()),
     () => aiLanzarMagia(ver()),
-    () => { const d=DAL_IA.decidirInvocacion(ver(), sacRequired); G.p2NoSummon=false; return aiSummon(d); },
+    () => { const d=DAL_IA.decidirInvocacion(ver(), sacRequired); const no=G.p2NoSummon; G.p2NoSummon=false; if(no) G.p2Gratis=0; return aiSummon(d); },
+    // Invocación Masiva y Golpe de Suerte: monstruos de nivel 3 o menor, además del normal
+    () => masInvocacion(), () => masInvocacion(),
     () => { const l=DAL_IA.decidirCampo(ver()); l.forEach(aiPlaceField); return l.length>0; },
   ];
+  function masInvocacion(){
+    if(!(G.p2Gratis>0)) return false;
+    const v=ver(); v.yo.mano=v.yo.mano.filter(c=>c.type!=='monster'||c.lv<=3);
+    const d=DAL_IA.decidirInvocacion(v, sacRequired); G.p2Gratis--; return aiSummon(d);
+  }
   // Un paso por monstruo; se recalcula la vista en cada uno
   const usados = new Set();
   const siguiente = () => DAL_TRAMPAS.sinMover('p2') ? undefined : ver().yo.mons.map(m=>[m, G.p2Mons.find(x=>x.r===m.r&&x.c===m.c)])
@@ -6069,11 +5757,12 @@ function aiSummon(d){
 // ── Lanzar magia (IA) ─────────────────────────────
 // ── Modal: Rival activa carta — muestra qué está haciendo ──
 function showRivalCardActivation(card, msg, callback) {
-  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG = {
     legendary:'linear-gradient(170deg,#1c1000,#3d2000)',
     epic:     'linear-gradient(170deg,#120a06,#2a1000)',
     rare:     'linear-gradient(170deg,#08081a,#0c1832)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141428)',
   };
   const border = RAR_BORDER[card.rarity]||'#888';
@@ -6107,7 +5796,7 @@ function showRivalCardActivation(card, msg, callback) {
         <div style="display:flex;gap:4px;align-items:center;margin-top:2px;">
           <span style="font-family:'Cinzel',serif;font-size:7px;color:${typeColor};
             border:1px solid ${typeColor}55;border-radius:3px;padding:1px 4px">${typeLabel}</span>
-          <span style="font-family:'Cinzel',serif;font-size:7px;color:${border}">${card.rarity.toUpperCase()}</span>
+          <span style="font-family:'Cinzel',serif;font-size:7px;color:${border}">${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</span>
         </div>
       </div>
 
@@ -6178,84 +5867,21 @@ function aiLanzarMagia(vista){
 }
 
 function aiCastSpell(card){
-  if(!card || card.type!=='spell' || !G.p2Hand.includes(card)) return;
+  if(!card || card.type!=='spell' || !G.p2Hand.includes(card) || DAL_MAGIAS.impide('p2',card)) return;
   if(DAL_TRAMPAS.frenarMagia('p2',card)) return;
-
-  // Preparar mensaje del efecto
-  let msg='';
-  const applySpell = () => {
-    const OBJ = DAL_EFECTOS.objetivosMagia('p1',card);
-    const masDano = card.dmg ? DAL_EFECTOS.masDano('p2') : 0;
-    if(card.dmg && !card.aoe && !card.destroyAll){
-      DAL_TRAMPAS.quitarLP('p1',card.dmg+masDano);
-      msg=`¡${card.dmg+masDano} de daño directo al jugador!`;
-      sfx('spell');
-    } else if(card.heal){
-      G.p2LP=Math.min(4000,G.p2LP+card.heal);
-      msg=`Rival recupera ${card.heal} LP.`;
-      sfx('heal');
-    } else if(card.destroyAll){
-      const d=OBJ.length;
-      OBJ.forEach(m=>destroyPiece('p1',m.r,m.c));
-      const td=d ? (card.dmg||0)*d+masDano : 0;
-      G.p1LP=Math.max(0,G.p1LP-td);
-      if(td>0) spawnDmgFx(G.p1Pos.r,G.p1Pos.c,td,'p1');
-      msg=`¡${d} monstruos destruidos!${td>0?' '+td+' daño adicional':''}`;
-      sfx('destroy');
-    } else if(card.aoe && card.dmg){
-      let dest=0;
-      OBJ.forEach(m=>{
-        spawnDmgFx(m.r,m.c,card.dmg,'p1');
-        if(card.dmg>DAL_EFECTOS.resiste(G,G.board[m.r][m.c].piece,m.r,m.c)){ destroyPiece('p1',m.r,m.c); dest++; sfx('destroy'); }
-      });
-      G.p1LP=Math.max(0,G.p1LP-(OBJ.length ? card.dmg*OBJ.length+masDano : 0));
-      msg=`¡${card.dmg} daño a todos los monstruos!${dest>0?' '+dest+' destruidos':''}`;
-    } else if(card.special==='destroy1' && OBJ.some(m=>!G.board[m.r][m.c].piece.facedown)){
-      // Elige entre los monstruos que puede ver
-      const t=OBJ.filter(m=>!G.board[m.r][m.c].piece.facedown).reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      const dmg=Math.floor(t.card.atk/2);
-      destroyPiece('p1',t.r,t.c);
-      G.p1LP=Math.max(0,G.p1LP-dmg);
-      spawnDmgFx(G.p1Pos.r,G.p1Pos.c,dmg,'p1');
-      msg=`¡${t.card.name} destruido! ${dmg} daño.`;
-      sfx('destroy');
-    } else if(card.special==='double' && G.p2Mons.length>0){
-      const s=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      s.boosted=(s.boosted||0)+s.card.atk;
-      const p=G.board[s.r][s.c].piece; if(p) p.boosted=(p.boosted||0)+s.card.atk;
-      msg=`¡ATK de ${s.card.name} duplicado!`;
-      sfx('spell');
-    } else if(card.special==='noSummon'){
-      G.p1NoSummonNext=true;
-      msg=`¡No puedes invocar monstruos el próximo turno!`;
-      sfx('spell');
-    } else {
-      msg=`Efecto activado.`;
-      sfx('spell');
-    }
-
-    const idx = G.p2Hand.indexOf(card);
-    if(idx>=0) G.p2Hand.splice(idx,1);
-    G.p2Grave.push(card);
-    DAL_EFECTOS.trasMagia('p2');
-    setBlog('✨ RIVAL MAGIA', `${card.name}: ${msg}`, 'bb-magic');
-    renderBoard(); updateHUD();
-    if(G.p1LP<=0){ endGame('p2'); return; }
-    if(G.p2LP<=0){ endGame('p1'); return; }
-  };
-
-  // Calcular mensaje preview antes de aplicar
-  if(card.dmg && !card.aoe && !card.destroyAll) msg=`${card.dmg} daño directo`;
-  else if(card.heal) msg=`Rival recupera ${card.heal} LP`;
-  else if(card.destroyAll) msg=`¡Destruye TODOS tus monstruos!`;
-  else if(card.aoe) msg=`${card.dmg} daño a todos tus monstruos`;
-  else if(card.special==='destroy1') msg='Destruye tu monstruo visible más fuerte';
-  else if(card.special==='double') msg='Duplica el ATK de su monstruo más fuerte';
-  else if(card.special==='noSummon') msg='¡No podrás invocar el próximo turno!';
-  else msg=card.effect||'Efecto especial activado';
-
-  // Mostrar modal y luego aplicar efecto
-  showRivalCardActivation(card, msg, applySpell);
+  showRivalCardActivation(card, card.effect, () => {
+    if(G.gameOver) return;
+    DAL_MAGIAS.lanzar('p2', card, (msg) => {
+      const i = G.p2Hand.indexOf(card);
+      if(i>=0) G.p2Hand.splice(i,1);
+      G.p2Grave.push(card);
+      DAL_EFECTOS.trasMagia('p2');
+      setBlog('✨ RIVAL MAGIA', `${card.name}: ${msg}.`, 'bb-magic');
+      renderBoard(); renderHand(); updateHUD();
+      if(G.p1LP<=0){ endGame('p2'); return; }
+      if(G.p2LP<=0) endGame('p1');
+    });
+  });
 }
 
 // ── Colocar trampa o señuelo (IA) ─────────────────
@@ -6282,7 +5908,7 @@ function aiMoveMon(mon, d){
     aiCombat(mon.r,mon.c,d.r,d.c);
     return !G.gameOver && G.p2Mons.includes(mon) && !mon.acted ? 'sigue' : true;
   }
-  if(d.modo!==piece.mode){
+  if(d.modo!==piece.mode && !(piece.cristal && piece.sinAtacar>0)){
     if(d.modo==='def') ponerEnDefensa(piece); else { piece.mode='atk'; revelarPieza(piece); }
     mon.mode=d.modo;
   }
@@ -6291,6 +5917,7 @@ function aiMoveMon(mon, d){
   piece.movio=true;
   const sigue=!piece.ataco && DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[mon.r][mon.c].terrain));
   mon.acted=!sigue;
+  if(G.p2ExtraMove && (d.camino||[]).length>1) G.p2ExtraMove=false; // Impulso: un solo monstruo
   recorrerCamino('p2', mon, piece, d.camino||[{r:d.r,c:d.c}], d.dos);
   if(sigue && !mon.acted && !G.gameOver) return 'sigue';
   return true;
@@ -6358,7 +5985,6 @@ function endAITurn(){
   G.summoned=false;
   G.avatarMoved=false;
   G.aiThinking=false;
-  G.p1Shield=false;
   // Oscuridad Total del rival: dura este turno del jugador
   G.p1SinInvocar=!!G.p1NoSummonNext; G.p1NoSummonNext=false;
 
@@ -6923,6 +6549,13 @@ let CARD_COPIES = {};
 function unlockStarterDeck(deckId) {
   const deck = DECKS.find(d=>d.id===deckId);
   if(!deck) return 0;
+  if(deck.coleccion){ // reino: 50 cartas, 40 de ellas ya armadas como primer mazo
+    deck.coleccion.forEach(id=>{ CARD_COPIES[id]=(CARD_COPIES[id]||0)+1; });
+    sincronizarMazos(); // una partida anterior conserva sus mazos
+    PLAYER.mazos.push({nombre:deck.name.slice(0,24), ids:[...deck.cardIds]}); PLAYER.mazoSel = PLAYER.mazos.length-1;
+    CUSTOM_DECK = [...deck.cardIds];
+    return new Set(deck.coleccion).size;
+  }
   const uniqueIds = [...new Set(deck.cardIds)];
   uniqueIds.forEach(id => {
     CARD_COPIES[id] = (CARD_COPIES[id]||0) + 1;
@@ -6930,29 +6563,29 @@ function unlockStarterDeck(deckId) {
   return uniqueIds.length;
 }
 
+// Cartas que pueden salir hoy: reinos activos y, según el avance, las avanzadas
+function pozo(rarity, premium=false) {
+  const op = {rango:getRank(PLAYER.rankPts||0).id, premium};
+  return CARDS.filter(c=>c.rarity===rarity && DAL_REINOS.obtenible(c, op));
+}
+
 function unlockAlbumSlots(rarity, count=1) {
-  const pool = CARDS.filter(c=>c.rarity===rarity);
-  if(!pool.length) return;
   for(let i=0;i<count;i++){
-    const card = pool[Math.floor(Math.random()*pool.length)];
-    CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1;
+    const card = DAL_RAREZAS.carta(rarity, pozo, Math.random);
+    if(card) CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1;
   }
 }
 
-// Recompensa al ganar batalla — solo comunes y raras bajas
+// Recompensa al ganar batalla: comunes y poco comunes, y a veces una rara.
 // Legendarias y épicas NUNCA se obtienen por batalla
 function unlockBattleRewards() {
-  // 3 comunes garantizadas
-  unlockAlbumSlots('common', 3);
-  // 15% de probabilidad de 1 rara
-  if(Math.random() < 0.15) unlockAlbumSlots('rare', 1);
-  // Épicas y legendarias: NUNCA por batalla
+  DAL_RAREZAS.premioDuelo(pozo).forEach(card=>{ CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1; });
   saveGame();
 }
 
 // Copias de una carta en el mazo activo (personalizado o, si no hay, el inicial)
 function mazoActivo() {
-  if(CUSTOM_DECK.length) return CUSTOM_DECK;
+  if(CUSTOM_DECK.length || PLAYER.mazos.length) return CUSTOM_DECK;
   return DECKS.find(d=>d.id===PLAYER.starterDeckId)?.cardIds || [];
 }
 // Totales: sin límite. Usadas: en el mazo. Disponibles: las que quedan libres.
@@ -7019,7 +6652,7 @@ function renderAlbum() {
   else if(ALBUM_FILTER==='unlocked') cards = cards.filter(c=>copiesOwned(c.id)>0);
 
   // Ordenar: primero las que tienes, luego bloqueadas; dentro de cada grupo por rareza
-  const rarOrder = {legendary:0,epic:1,rare:2,common:3};
+  const rarOrder = {legendary:0,epic:1,rare:2,uncommon:3,common:4};
   cards = [...cards].sort((a,b)=>{
     const aOwned = copiesOwned(a.id)>0;
     const bOwned = copiesOwned(b.id)>0;
@@ -7027,14 +6660,15 @@ function renderAlbum() {
     return rarOrder[a.rarity]-rarOrder[b.rarity];
   });
 
-  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG = {
     legendary:'linear-gradient(170deg,#1c1000,#2e1a00 50%,#1a0e00)',
     epic:     'linear-gradient(170deg,#120a06,#200e00 50%,#120800)',
     rare:     'linear-gradient(170deg,#08081a,#0c1032 50%,#080818)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141422 50%,#0d0d18)',
   };
-  const RAR_GLOW = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',common:'transparent'};
+  const RAR_GLOW = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',uncommon:'rgba(63,191,111,.35)',common:'transparent'};
   const ART_BG_MAP = {
     'bg-fire':'radial-gradient(ellipse at 50% 80%,#ff6600,#cc2200 50%,#2a0000)',
     'bg-ice':'radial-gradient(ellipse at 50% 65%,#88ddff,#0066cc 50%,#000820)',
@@ -7057,7 +6691,7 @@ function renderAlbum() {
     const border  = RAR_BORDER[card.rarity]||'#555';
     const bg      = RAR_BG[card.rarity]||RAR_BG.common;
     const glow    = RAR_GLOW[card.rarity]||'transparent';
-    const rarLabel = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+    const rarLabel = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
 
     if(owned){
       const artBg = ART_BG_MAP[card.bg]||'radial-gradient(ellipse at center,#1a0a2a,#060310)';
@@ -7088,7 +6722,7 @@ function renderAlbum() {
         ${copies>1?`<div style="position:absolute;top:2px;right:2px;background:${border};border-radius:4px;padding:1px 4px;font-family:'Cinzel',serif;font-size:7px;font-weight:900;color:#000">×${copies}</div>`:''}
       </div>`;
     } else {
-      const lockBorder = {legendary:'rgba(255,215,0,.12)',epic:'rgba(255,153,0,.1)',rare:'rgba(68,136,255,.1)',common:'rgba(255,255,255,.06)'}[card.rarity]||'rgba(255,255,255,.06)';
+      const lockBorder = {legendary:'rgba(255,215,0,.12)',epic:'rgba(255,153,0,.1)',rare:'rgba(68,136,255,.1)',uncommon:'rgba(63,191,111,.1)',common:'rgba(255,255,255,.06)'}[card.rarity]||'rgba(255,255,255,.06)';
       return `<div style="width:100%;height:100%;border-radius:9px;overflow:hidden;
         border:2px solid ${lockBorder};
         background:linear-gradient(170deg,#0a0814,#100e1e 50%,#0a0814);
@@ -7100,14 +6734,15 @@ function renderAlbum() {
   }).join('');
 }
 
-  const RAR_BORDER_DETAIL = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER_DETAIL = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG_DETAIL = {
     legendary:'linear-gradient(170deg,#1c1000,#2e1a00 50%,#1a0e00)',
     epic:     'linear-gradient(170deg,#120a06,#200e00 50%,#120800)',
     rare:     'linear-gradient(170deg,#08081a,#0c1032 50%,#080818)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141422 50%,#0d0d18)',
   };
-  const RAR_GLOW_DETAIL = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',common:'transparent'};
+  const RAR_GLOW_DETAIL = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',uncommon:'rgba(63,191,111,.35)',common:'transparent'};
   const ART_BG_MAP_DETAIL = {
     'bg-fire':'radial-gradient(ellipse at 50% 80%,#ff6600,#cc2200 50%,#2a0000)',
     'bg-ice':'radial-gradient(ellipse at 50% 65%,#88ddff,#0066cc 50%,#000820)',
@@ -7128,13 +6763,43 @@ function showCardDetail(cardId) {
   const card = CARDS.find(c=>c.id===cardId);
   if(!card) return;
   const e = estadoCopias(cardId);
-  pintarFicha(card, {}, `Tus copias: ${e.total} · en el mazo ${e.usadas} de ${MAX_COPIES_DECK} · disponibles ${e.disponibles}`, '');
+  pintarFicha(card, {coleccion:true}, `Tus copias: ${e.total} · en el mazo ${e.usadas} de ${MAX_COPIES_DECK} · disponibles ${e.disponibles}`, '');
 }
 
 // ══════════════════════════════════════════════════
 //  CONSTRUCTOR DE MAZO
 // ══════════════════════════════════════════════════
-let CUSTOM_DECK = [];
+let CUSTOM_DECK = []; // mazo que se está usando; todos se guardan en PLAYER.mazos
+const TAM_MAZO = 40;
+function sincronizarMazos() {
+  if(!PLAYER.mazos.length && CUSTOM_DECK.length){ PLAYER.mazos=[{nombre:'Mi mazo',ids:[]}]; PLAYER.mazoSel=0; }
+  const m = PLAYER.mazos[PLAYER.mazoSel];
+  if(m) m.ids = [...CUSTOM_DECK];
+}
+function usarMazo(i) {
+  if(!PLAYER.mazos[i]) return;
+  sincronizarMazos();
+  PLAYER.mazoSel = i; CUSTOM_DECK = sanearMazo(PLAYER.mazos[i].ids);
+  saveGame();
+}
+function nuevoMazo(nombre) {
+  sincronizarMazos();
+  PLAYER.mazos.push({nombre:nombre||`Mazo ${PLAYER.mazos.length+1}`, ids:[]});
+  usarMazo(PLAYER.mazos.length-1);
+}
+function borrarMazo(i) { // las cartas siguen en la colección
+  if(PLAYER.mazos.length<2 || !PLAYER.mazos[i]) return false;
+  sincronizarMazos();
+  PLAYER.mazos.splice(i,1);
+  PLAYER.mazoSel = Math.max(0, PLAYER.mazoSel - (i<=PLAYER.mazoSel ? 1 : 0));
+  CUSTOM_DECK = sanearMazo(PLAYER.mazos[PLAYER.mazoSel].ids);
+  saveGame(); return true;
+}
+function renombrarMazo(nombre) {
+  sincronizarMazos();
+  const m = PLAYER.mazos[PLAYER.mazoSel]; nombre = String(nombre||'').trim().slice(0,24);
+  if(m && nombre){ m.nombre = nombre; saveGame(); }
+}
 let DB_FILTER = 'all';
 let DB_TAB    = 'deck';
 
@@ -7155,7 +6820,7 @@ function setDbTab(tab) {
 
 function renderDeckBuilder() {
   // Cargar mazo inicial si CUSTOM_DECK está vacío
-  if(PLAYER.starterDeckId && CUSTOM_DECK.length===0){
+  if(PLAYER.starterDeckId && CUSTOM_DECK.length===0 && !PLAYER.mazos.length){
     const deck = DECKS.find(d=>d.id===PLAYER.starterDeckId);
     if(deck) CUSTOM_DECK = [...deck.cardIds];
   }
@@ -7169,17 +6834,18 @@ function updateDbCounts() {
   const bc = $('dbCount');     if(bc) bc.textContent = `${CUSTOM_DECK.length} / 40`;
 }
 
-const RAR_BORDER_DB = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#444'};
+const RAR_BORDER_DB = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#444'};
 const RAR_BG_DB = {
   legendary:'linear-gradient(170deg,#1c1000,#2e1a00)',
   epic:'linear-gradient(170deg,#120a06,#1e1000)',
   rare:'linear-gradient(170deg,#08081a,#0c1032)',
+  uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
   common:'linear-gradient(170deg,#0d0d16,#141420)',
 };
 
 function cardBorder(card){ return card.type==='spell'?'#7b2fff':card.type==='trap'?'#cc2200':(RAR_BORDER_DB[card.rarity]||'#444'); }
 function cardBg(card){ return card.type==='spell'?'linear-gradient(170deg,#08001a,#120030)':card.type==='trap'?'linear-gradient(170deg,#180200,#300500)':(RAR_BG_DB[card.rarity]||RAR_BG_DB.common); }
-function rarShort(r){ return {legendary:'LEG',epic:'ÉPI',rare:'RAR',common:'COM'}[r]||''; }
+function rarShort(r){ return {legendary:'LEG',epic:'ÉPI',rare:'RAR',uncommon:'P.C.',common:'COM'}[r]||''; }
 
 function cardHtml(card, count, onclick, extraBadge='', dimmed=false) {
   const b = cardBorder(card);
@@ -7283,26 +6949,19 @@ function dbRemove(cardId){ dbRemoveOne(cardId); }
 function renderDbChips(){ updateDbCounts(); }
 
 function saveCustomDeck() {
-  if(CUSTOM_DECK.length < 20){
-    const o=document.createElement('div');
-    o.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);border:1px solid var(--p2);color:#ff7070;font-family:\'Cinzel\',serif;font-size:11px;padding:8px 18px;border-radius:16px;z-index:200;pointer-events:none;';
-    o.textContent='⚠️ Necesitas al menos 20 cartas';
-    document.body.appendChild(o);
-    setTimeout(()=>o.remove(),2500);
-    return;
-  }
   saveGame();
   const o=document.createElement('div');
   o.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);border:1px solid var(--gold);color:var(--gold2);font-family:\'Cinzel\',serif;font-size:11px;padding:8px 18px;border-radius:16px;z-index:200;pointer-events:none;';
-  o.textContent='💾 Mazo guardado!';
+  o.textContent=CUSTOM_DECK.length===TAM_MAZO?'Mazo guardado':`Borrador guardado: ${CUSTOM_DECK.length} de ${TAM_MAZO} cartas`;
   document.body.appendChild(o);
   setTimeout(()=>o.remove(),2000);
 }
 
 function playCustomDeck() {
   CUSTOM_DECK = sanearMazo(CUSTOM_DECK);
-  if(CUSTOM_DECK.length < 20){
-    showToast('⚠️ Necesitas al menos 20 cartas en tu mazo para jugar','#ff7070');
+  if(CUSTOM_DECK.length !== TAM_MAZO){
+    showToast(`Tu mazo tiene ${CUSTOM_DECK.length} cartas: para jugar necesita ${TAM_MAZO}`,'#ff7070');
+    if(!$('scr-deckbuilder').classList.contains('active')) goTo('deckbuilder');
     return;
   }
   saveCustomDeck();
@@ -7327,15 +6986,15 @@ function renderShop() {
       name:'Sobre Común', ico:'📦', cost:200, packType:'common',
       currency:'gems',
       border:'#666', bg:'linear-gradient(135deg,#111,#222)',
-      desc:'5 cartas · 1 Rara garantizada',
-      detail:'Solo Comunes y Raras · Sin épicas',
+      desc:'5 cartas · 1 Poco común o mejor',
+      detail:'Sin Épicas ni Legendarias',
       tag:''
     },
     {
       name:'Sobre Común', ico:'📦', cost:500, packType:'common',
       currency:'coins',
       border:'#cd7f32', bg:'linear-gradient(135deg,#120a00,#281500)',
-      desc:'5 cartas · 1 Rara garantizada',
+      desc:'5 cartas · 1 Poco común o mejor',
       detail:'🪙 Se paga con Monedas de Campaña',
       tag:'MONEDAS'
     },
@@ -7343,16 +7002,16 @@ function renderShop() {
       name:'Sobre Élite', ico:'⚔️', cost:400, packType:'rare',
       currency:'gems',
       border:'#4488ff', bg:'linear-gradient(135deg,#050a1a,#0a1535)',
-      desc:'5 cartas · Raras · 10% Épica',
-      detail:'Sin Legendarias · Épica muy rara',
+      desc:'5 cartas · 1 Rara o Épica',
+      detail:'Sin Legendarias',
       tag:''
     },
     {
       name:'Sobre Premium', ico:'👑', cost:900, packType:'premium',
       currency:'gems',
       border:'#ffd700', bg:'linear-gradient(135deg,#1a1200,#3d2d00)',
-      desc:'5 cartas · 1 Legendaria GARANTIZADA',
-      detail:'⭐ ÚNICA forma de obtener Legendarias',
+      desc:'5 cartas · 1 Épica o Legendaria',
+      detail:'Legendaria: 20 % en la primera carta',
       tag:'EXCLUSIVO'
     },
   ];
@@ -7433,47 +7092,8 @@ function buyPack(packType, cost, currency='gems') {
   if(shopGemsEl) shopGemsEl.textContent = PLAYER.gems.toLocaleString();
   saveGame();
 
-  let drawn = [];
-
-  if(packType==='common'){
-    // Sobre Común: 4 comunes + 1 rara
-    // SIN épicas NI legendarias — nunca
-    const rares   = CARDS.filter(c=>c.rarity==='rare');
-    const commons  = CARDS.filter(c=>c.rarity==='common');
-    if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<5 && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-
-  } else if(packType==='rare'){
-    // Sobre Élite: 3 raras + 1 épica (10% prob) + 1 común
-    // SIN legendarias — nunca
-    const epics   = CARDS.filter(c=>c.rarity==='epic');
-    const rares   = CARDS.filter(c=>c.rarity==='rare');
-    const commons  = CARDS.filter(c=>c.rarity==='common');
-    // 10% chance de épica, 90% rara extra
-    if(Math.random()<0.10 && epics.length)
-      drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    else if(rares.length)
-      drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    // 2 raras garantizadas
-    for(let i=0;i<2;i++) if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    // 1 rara o común para completar
-    if(Math.random()<0.5 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    else if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-    // 1 común siempre
-    if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-
-  } else if(packType==='premium'){
-    // Sobre Premium: ÚNICA forma de obtener legendarias
-    // 1 legendaria GARANTIZADA + 2 épicas + 2 raras
-    const legs    = CARDS.filter(c=>c.rarity==='legendary');
-    const epics   = CARDS.filter(c=>c.rarity==='epic');
-    const rares   = CARDS.filter(c=>c.rarity==='rare');
-    if(legs.length) drawn.push(legs[Math.floor(Math.random()*legs.length)]);
-    for(let i=0;i<2;i++) if(epics.length) drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    for(let i=0;i<2;i++) if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-  }
-
+  // Probabilidades en juego/rarezas.js, las mismas que muestra la tienda
+  const drawn = generatePackCards(packType==='rare' ? 'elite' : packType, 5);
   showPackResult(drawn);
 }
 
@@ -7496,7 +7116,7 @@ function showPackResult(cards) {
 
   const overlay = document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
-  const rarColors={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'};
+  const rarColors={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'};
 
   overlay.innerHTML=`
     <div style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--gold2);letter-spacing:3px">¡CARTAS OBTENIDAS!</div>
@@ -7512,7 +7132,7 @@ function showPackResult(cards) {
           ${isSpecial?`<div style="font-size:8px;font-family:'Cinzel',serif;color:${border};letter-spacing:1px">${c.rarity==='legendary'?'👑':'💎'}</div>`:''}
           <div style="font-size:${isSpecial?'28':'24'}px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))">${c.ico}</div>
           <div style="font-family:'Cinzel',serif;font-size:5px;color:#fff;text-align:center;padding:0 4px;line-height:1.2">${c.name}</div>
-          <div style="font-size:5px;color:${border};font-family:'Cinzel',serif;font-weight:700">${c.rarity.toUpperCase()}</div>
+          <div style="font-size:5px;color:${border};font-family:'Cinzel',serif;font-weight:700">${DAL_RAREZAS.nombre(c.rarity).toUpperCase()}</div>
           ${(CARD_COPIES[c.id]||1)>1?`<div style="font-size:8px;font-family:'Cinzel',serif;color:${border};font-weight:900">×${CARD_COPIES[c.id]}</div>`:''}
         </div>`;
       }).join('')}
@@ -8212,5 +7832,6 @@ if('serviceWorker' in navigator){
 <script src="av/capa-audiovisual.js"></script>
 <script src="av/pantallas.js"></script>
 <script src="av/portada.js"></script>
+<script src="juego/coleccion.js"></script>
 </body>
 </html>

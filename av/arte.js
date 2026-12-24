@@ -37,6 +37,7 @@
     legendary: { col: '#ffd700', aura: 0.75, crown: true },
     epic:      { col: '#ff9a1a', aura: 0.55, crown: false },
     rare:      { col: '#4f93ff', aura: 0.35, crown: false },
+    uncommon:  { col: '#3fbf6f', aura: 0.18, crown: false },
     common:    { col: '#9aa3b5', aura: 0.0,  crown: false },
   };
 

@@ -172,7 +172,7 @@
       if (m) l.push({ txt: `${m} ${m === 1 ? 'misión completada' : 'misiones completadas'} por reclamar`, ir: 'dailymissions' });
       if (DAILY_STATE.date !== hoy) l.push({ txt: 'Hay misiones diarias nuevas', ir: 'dailymissions' });
     } catch (e) { /* sin misiones */ }
-    if (!PLAYER.starterDeckId) l.push({ txt: 'Elige tu mazo inicial para empezar', ir: 'deckselect' });
+    if (!PLAYER.starterDeckId) l.push({ txt: 'Elige tu reino para empezar', ir: 'deckselect' });
     return l;
   }
 
@@ -189,7 +189,7 @@
   function duelar() {
     const deck = DECKS.find((d) => d.id === PLAYER.starterDeckId);
     if (!deck) goTo('deckselect');
-    else if (sanearMazo(CUSTOM_DECK).length >= 20) playCustomDeck();
+    else if (PLAYER.mazos.length || sanearMazo(CUSTOM_DECK).length === TAM_MAZO) playCustomDeck();
     else startBattle(deck.id);
   }
 
@@ -266,7 +266,7 @@
     $id('batallaCuerpo').innerHTML = `
       <section class="pt-panel pt-mazo">
         <div class="pt-mazo-arte">${hero ? root.DAL_ARTE.cardArt(hero, { tag: 'bt' }) : ''}</div>
-        <div><small>Tu mazo</small><h3>${esc(propio ? 'Mazo personalizado' : deck ? deck.name : 'Sin mazo elegido')}</h3>
+        <div><small>Tu mazo</small><h3>${esc(propio ? (PLAYER.mazos[PLAYER.mazoSel] || {}).nombre || 'Mazo personalizado' : deck ? deck.name : 'Sin mazo elegido')}</h3>
         <button type="button" class="pt-sec" onclick="goTo('${deck ? 'deckbuilder' : 'deckselect'}')">${deck ? 'Editar mazo' : 'Elegir mazo'}</button></div>
       </section>
       <section class="pt-panel pt-zona-act pt-t-${arena.mainTerrain || 'prairie'}">
@@ -343,7 +343,7 @@
     const h = $id('scr-' + id).querySelector('.ds-hdr');
     const t = document.createElement('div');
     t.className = 'pt-pest';
-    t.innerHTML = [['album', 'Álbum'], ['deckbuilder', 'Mi mazo'], ['deckselect', 'Mazos']].map(([k, x]) => `<button type="button" ${k === id ? 'aria-current="page"' : ''} onclick="goTo('${k}')">${x}</button>`).join('');
+    t.innerHTML = [['album', 'Álbum'], ['deckbuilder', 'Mi mazo'], ['deckselect', 'Reinos']].map(([k, x]) => `<button type="button" ${k === id ? 'aria-current="page"' : ''} onclick="goTo('${k}')">${x}</button>`).join('');
     h.after(t);
   });
 

@@ -454,7 +454,7 @@
               <div class="av-pcard-art">${ARTE.cardArt(cd, { tag: 'pk' + i })}</div>
               <div class="av-pcard-nm">${escHtml(cd.name)}</div>
               ${cd.type === 'monster' ? `<div class="av-pcard-st"><span>${cd.atk}⚔</span><span>${cd.def}🛡</span><span>Nv${cd.lv}</span></div>` : `<div class="av-pcard-st"><span>${cd.type === 'spell' ? 'MAGIA' : 'TRAMPA'}</span></div>`}
-              <div class="av-pcard-rar">${({ legendary: 'LEGENDARIA', epic: 'ÉPICA', rare: 'RARA', common: 'COMÚN' })[cd.rarity] || ''}</div>
+              <div class="av-pcard-rar">${({ legendary: 'LEGENDARIA', epic: 'ÉPICA', rare: 'RARA', uncommon: 'POCO COMÚN', common: 'COMÚN' })[cd.rarity] || ''}</div>
             </div></div>`;
             if (cd.rarity === 'legendary' || cd.rarity === 'epic') { const rc = center(el.getBoundingClientRect()); if (rc) spawn('avfx-ring gold', rc.x, rc.y, 160, 900); }
           });
@@ -507,7 +507,7 @@
   // ── v0.5 · Vitrina de cartas: álbum, constructor, detalle y selección de mazos ──
   // Solo presentación. Lee CARDS/DECKS/CARD_COPIES del motor y conserva los onclick
   // originales; no cambia colecciones, mazos, estadísticas ni reglas.
-  const RAR_TXT = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' };
+  const RAR_TXT = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', uncommon: 'Poco común', common: 'Común' };
   const TIPO_TXT = { monster: 'Monstruo', spell: 'Magia', trap: 'Trampa' };
   const tieneArte = (card) => !!(card && ARTE.REAL && ARTE.REAL[card.id]);
   // Catálogo de prueba: muestra las 200 cartas completas sin tocar la colección guardada.
@@ -561,7 +561,7 @@
     const f = typeof ALBUM_FILTER !== 'undefined' ? ALBUM_FILTER : 'all';
     if (f === 'monster' || f === 'spell' || f === 'trap') cards = cards.filter((c) => c.type === f);
     else if (f === 'unlocked') cards = cards.filter((c) => own(c.id) > 0);
-    const ro = { legendary: 0, epic: 1, rare: 2, common: 3 };
+    const ro = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
     cards = [...cards].sort((a, b) => (own(b.id) > 0) - (own(a.id) > 0) || ro[a.rarity] - ro[b.rarity] || a.id - b.id);
     grid.classList.add('av-vitrina');
     grid.innerHTML = cards.map((c) => {
@@ -586,7 +586,7 @@
 
   // Selección de mazos: estandarte con la ilustración del mazo y estadísticas legibles
   function heroeDeMazo(deck) {
-    const ro = { legendary: 0, epic: 1, rare: 2, common: 3 };
+    const ro = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
     const cs = [...new Set(deck.cardIds)].map((id) => CARDS.find((c) => c.id === id)).filter(Boolean);
     const mons = cs.filter((c) => c.type === 'monster');
     const con = mons.filter(tieneArte).sort((a, b) => ro[a.rarity] - ro[b.rarity] || b.atk - a.atk);

@@ -1,0 +1,16 @@
+/* Perfil de prueba (juego/prueba.js): solo aparece en las entregas de prueba */
+.pr-velo{position:fixed;inset:0;z-index:5000;display:flex;padding:16px;overflow:auto;background:rgba(5,4,20,.88)}
+.pr-caja{margin:auto;width:min(440px,100%);box-sizing:border-box;padding:20px;border-radius:18px;border:1.5px solid #f4b942;background:#14163f;color:#e6e4f7;font:600 16px/1.35 'Rajdhani',sans-serif}
+.pr-caja h2{margin:0 0 6px;font:700 24px/1.2 'Cinzel',serif;color:#ffe08a}.pr-caja p{margin:0 0 14px}.pr-caja small{display:block;margin-top:12px;font-size:14px;color:#b9b6dc}
+.pr-op{display:block;width:100%;margin-top:10px;padding:12px 14px;text-align:left;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);background:#23266a;color:#fff;cursor:pointer;font:inherit}
+.pr-op b{display:block;font-size:19px}.pr-op span{color:#cfccf0}.pr-op.pr-si{border-color:#f4b942;background:#4a3a10}.pr-op:focus-visible{outline:3px solid #7cd4ff;outline-offset:2px}
+.pr-panel{border-color:#f4b942}.pr-bot{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pr-bot label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pr-bot select{min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:#10123a;color:#fff;font:600 16px 'Rajdhani',sans-serif;padding:0 10px}
+.pr-panel .pr-ver{font-size:14px}
+.pr-duelo{position:relative;font:700 13px 'Rajdhani',sans-serif}
+.pr-duelo summary{list-style:none;cursor:pointer;box-sizing:border-box;min-height:36px;display:flex;align-items:center;padding:0 7px;border-radius:9px;border:1px solid #f4b942;background:rgba(20,22,63,.92);color:#ffe08a;text-align:center}.pr-duelo summary::-webkit-details-marker{display:none}
+.pr-duelo[open]{z-index:160}.pr-duelo button{position:absolute;right:0;top:40px;width:104px;min-height:44px;padding:0 12px;border-radius:9px;border:1px solid #f4b942;background:#23266a;color:#fff;font:inherit;cursor:pointer}
+.pr-duelo button:last-child{top:88px}
+#scr-battle>div:first-child:has(.pr-duelo[open]){position:relative;z-index:160}
+/* En teléfonos estrechos el botón ocupa el sitio de los dos retratos del marcador */
+@media(max-width:410px){.pr-duelo summary{padding:0 4px}#scr-battle>div:first-child:has(.pr-duelo)>div:nth-child(odd):not(:last-child)>div:first-child:not([style*="text-align"]),#scr-battle>div:first-child:has(.pr-duelo)>div:first-child>div:first-child{display:none!important}}

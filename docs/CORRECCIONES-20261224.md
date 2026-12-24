@@ -40,6 +40,10 @@ Simulación de 100 duelos por fila (20 por mazo) contra un jugador automático s
 
 La propuesta da duelos más cortos y con menos turnos bloqueados, pero la IA gana más. El jugador simulado no juega como una persona, así que estas cifras sirven para comparar reglas, no para predecir partidas reales. Tabla de las 200 cartas: `docs/AUDITORIA-CARTAS.md`.
 
+## Etapa siguiente
+
+Los reinos, las barajas, el álbum y las magias están en `docs/ESTUDIO-REINOS.md`. Las cifras de equilibrio de este documento son anteriores a esa etapa.
+
 ## Pruebas
 
 - `node --test av/test/*.test.js juego/test/*.test.js`: 310 de 310. Las de esta entrega están en `juego/test/correcciones.test.js` y `juego/test/efectos.test.js`.

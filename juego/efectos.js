@@ -46,6 +46,9 @@
     }).length;
   }
   const junto = (m, r, c) => Math.abs(m.r - r) + Math.abs(m.c - c) === 1;
+  // Dragón Esmeralda: boca arriba y en bosque, refuerza a sus vecinos de Bosque
+  const esmeralda = (S, j, k, r, c, op) => (k.habitat === 'forest' ? 200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 224 && junto(m, r, c)
+    && S.board[m.r][m.c].terrain.id === 'forest' && !S.board[m.r][m.c].piece.facedown) : 0);
   function valorAtk(S, p, r, c, op = {}) {
     if (p.type === 'avatar') return 500;
     const k = p.card; const id = ef(k); const j = p.player; const o = otro(j);
@@ -64,8 +67,10 @@
     if (id === 97 && turno !== j) v += 200;
     if (id === 156 && t.id === 'ocean') v += 300;
     if (id === 157 && S[o + 'LP'] > S[j + 'LP']) v += 200;
-    if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'ice').length;
+    if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'mountain').length;
     if (id === 178 && t.id === 'volcano') v += 200;
+    if (id === 212 && cuenta((m) => m.card.habitat === 'forest' && junto(m, r, c))) v += 150;
+    v += esmeralda(S, j, k, r, c, op);
     if (id === 100 && turno === j) {
       // Turno del rival inmediatamente anterior a este
       const ult = yo(j) ? S.turnNum - 1 : S.turnNum;
@@ -80,6 +85,9 @@
     if (id === 16 && turno !== j) v += 300;
     if (id === 97 && turno !== j) v += 200;
     if (id === 104 && vecinas(r, c).some(([a, b]) => S.board[a][b].terrain.id === 'earth')) v += 200;
+    if (id === 202 && t.id === 'ocean') v += 200;
+    v += 100 * aliados(S, j, r, c, op, (m) => ef(m.card) === 210 && junto(m, r, c) && S.board[m.r][m.c].terrain.id === 'forest');
+    v += esmeralda(S, j, k, r, c, op);
     if (t.id === 'earth') v += 200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 98 && junto(m, r, c));
     return Math.max(0, v);
   }
@@ -102,7 +110,9 @@
     G.board[r][c].piece = null; G.board[nr][nc].piece = p; reg.r = nr; reg.c = nc;
   }
   const oculta = (p) => !!p && (p.type === 'facedown' || (p.type === 'monster' && p.facedown));
-  const movible = (p) => !(p.type === 'monster' && ef(p.card) === 173);
+  // Cangrejo Blindado, siempre; Vigía de la Cumbre, en montaña
+  const firme = (p, r, c) => p.type === 'monster' && (ef(p.card) === 173 || (ef(p.card) === 215 && terr(r, c) === 'mountain'));
+  function movible(p) { for (let r = 0; r < R.N; r++) for (let c = 0; c < R.N; c++) if (pieza(r, c) === p) return !firme(p, r, c); return true; }
   function ocultasDe(j) {
     const l = [];
     for (let r = 0; r < R.N; r++) for (let c = 0; c < R.N; c++) { const p = pieza(r, c); if (p && p.player === j && oculta(p)) l.push({ r, c, p }); }
@@ -340,6 +350,7 @@
     const j = k.player; const id = ef(k.card);
     if (id === 7 && robar(j)) avisa('🧙 ARCANO', `${nombre(k)} roba 1 carta.`, 'bb-magic');
     if (id === 19) { const p = otro(j) + 'Poison'; G[p] = (G[p] || 0) + 200; avisa('🐍 VENENO', 'Envenenado: -200 LP por turno.', 'bb-atk'); }
+    if (id === 206) { T().quitarLP(otro(j), 150); avisa('🦎 SALAMANDRA', `${nombre(k)}: el rival pierde 150 LP.`, 'bb-atk'); }
     if (id === 61) { const m = monEn(j, r, c); k.card.atk += 500; if (m && m.card !== k.card) m.card.atk = k.card.atk; avisa('🐲 HIDRA', `${nombre(k)} gana +500 ATK.`, 'bb-ok'); }
   }
 
@@ -428,6 +439,9 @@
 
     // Defensores que responden al ataque
     if (idd === 70 && D.mode === 'def' && pieza(tr, tc) === D) { T().quitarLP(v, 300, { r: fr, c: fc }); avisa('💎 REBOTE', 'Golem de Cristal devuelve 300 de daño.', 'bb-info'); }
+    if (idd === 213 && pieza(tr, tc) === D && !G.gameOver) avisa('🌳 ENT', `Ent Centenario resiste: +${curar(o, 100)} LP.`, 'bb-ok');
+    // Arponero Abisal: a quien ataca, si sigue en el tablero
+    if (ida === 203 && pieza(tr, tc) === D && D.type === 'monster') { D.slowed = Math.max(D.slowed || 0, alcanzaTurno(o)); D.slowedEn = G.turnNum; avisa('🔱 ARPÓN', `${nombre(D)} no podrá moverse en su próximo turno.`, 'bb-atk'); }
     if (esMon && donde()) {
       if (idd === 85) { A.sinAtacar = alcanzaTurno(v); A.sinAtacarEn = G.turnNum; avisa('🧜 SIRENA', `${nombre(A)} queda aturdido: no atacará en su próximo turno.`, 'bb-info'); }
       if (idd === 158) { T().inmovilizar(A, monDeA(), 1); avisa('❄️ MEDUSA', `${nombre(A)} queda congelado 1 turno.`, 'bb-info'); }
@@ -478,7 +492,7 @@
       if (id === 163 && destruye) return false; // Golem de Sal
       if (id === 118 && dano && card.dmg < 400) return false; // Ánima Flotante
       if (id === 180 && dano && terr(m.r, m.c) === 'mountain') return false; // Oso Polar
-      if (id === 173 && ['whirlwind', 'returnAll'].includes(card.special)) return false; // Cangrejo Blindado
+      if (firme(p, m.r, m.c) && ['whirlwind', 'returnAll'].includes(card.special)) return false;
       return true;
     });
   }
@@ -495,9 +509,13 @@
       const id = ef(m.card); const t = terr(m.r, m.c);
       const hueco = () => vecinas(m.r, m.c).find(([a, b]) => libre(a, b));
       if (id === 161 && t === 'prairie') { const n = curar(j, 100); if (n) avisa('☀️ GUERRERO SOLAR', `${nombre(p)}: +${n} LP.`, 'bb-ok'); }
+      if (id === 224 && t === 'forest' && !p.facedown) {
+        const n = curar(j, Math.min(300, 100 * mons(j).filter((x) => x.card.habitat === 'forest' && !pieza(x.r, x.c).facedown).length));
+        if (n) avisa('🐉 DRAGÓN ESMERALDA', `${nombre(p)}: +${n} LP.`, 'bb-ok');
+      }
       if (id === 177 && t === 'mountain' && robar(j)) avisa('🎶 CANTOR', `${nombre(p)}: 1 carta adicional.`, 'bb-ok');
       if (id === 165 && t === 'forest') { // Druida: trampa común que se activa por cercanía
-        const l = CARDS.filter((k) => k.type === 'trap' && k.rarity === 'common' && (T().T[T().clave(k)] || {}).en === 'cerca'); const x = hueco();
+        const l = CARDS.filter((k) => k.type === 'trap' && (k.rarityBase || k.rarity) === 'common' && (T().T[T().clave(k)] || {}).en === 'cerca'); const x = hueco();
         if (x && l.length && ponerOculto(j, l[Math.floor(Math.random() * l.length)], x[0], x[1])) avisa('🌳 DRUIDA', `${nombre(p)} coloca una trampa boca abajo.`, 'bb-trap');
       }
       if (id === 167) { // Señor de los Lobos: cada tercer turno propio
@@ -537,7 +555,7 @@
     mons(j).forEach((m) => { const p = pieza(m.r, m.c); if (p) { p.golpes = 0; p.justSummoned = false; } });
   }
 
-  const API = { valorAtk, valorDef, resiste, caza, combate, alInvocar, alMover, alDestruir, rompioOculta, objetivosMagia, masDano, trasMagia, inicioTurno, finTurno, elegir, cancelar, eligiendo, INVOCAR };
+  const API = { valorAtk, valorDef, resiste, caza, combate, alInvocar, alMover, alDestruir, rompioOculta, objetivosMagia, firme, curar, masDano, trasMagia, inicioTurno, finTurno, elegir, cancelar, eligiendo, INVOCAR };
   root.DAL_EFECTOS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

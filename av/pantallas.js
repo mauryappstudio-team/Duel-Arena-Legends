@@ -153,11 +153,46 @@
     return String(text || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
   }
 
+  // Probabilidades reales de cada sobre (juego/rarezas.js)
+  function oddsHtml(packType) {
+    const R = root.DAL_RAREZAS;
+    if (!R) return '';
+    const o = R.probabilidades(packType === 'rare' ? 'elite' : packType);
+    return `<details class="avp-odds"><summary>Probabilidades</summary><p><b>Primera carta:</b> ${esc(o.primera)}</p><p><b>Cada una de las demás:</b> ${esc(o.resto)}</p>${o.tema ? `<p><b>De este reino:</b> ${o.tema} % de probabilidad en cada carta. Las otras son de fuera del reino.</p>` : ''}</details>`;
+  }
+
+  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando
+  const PRECIO_REINO = { gems: 300, coins: 750 };
+  function sobresReinoHtml() {
+    const N = root.DAL_REINOS;
+    const A = root.DAL_ARTE;
+    if (!N || !A) return '';
+    const cartas = getEngine().cards;
+    return `<div class="avp-sec-title">${icon('card')}<span>Sobres de los Reinos</span></div>
+      <div class="avp-packs-grid">${N.REINOS.map((r) => `<article class="avp-pack-card" style="--pk-col:${r.borde};">
+        <div class="avp-pack-art avp-pack-reino">
+          <img src="${PACK_ART.common}" alt="" width="256" height="340" decoding="async">
+          <span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>
+        </div>
+        <div class="avp-pack-info">
+          <div class="avp-pack-name"><span>${esc(r.nombre)}</span></div>
+          <div class="avp-pack-desc">5 cartas · 1 Poco común o Rara</div>
+          <div class="avp-pack-detail">Sobre todo cartas de ${esc(N.HABITATS[r.habitat].nombre)} · Sin Épicas ni Legendarias</div>
+          ${oddsHtml(r.id)}
+          <div class="avp-pack-pagos">
+            <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="buyPack('${r.id}',${PRECIO_REINO.gems},'gems')">${icon('gem')}<span>${PRECIO_REINO.gems} Gemas</span></button>
+            <button type="button" class="avp-btn avp-pack-buy avp-curr-coin" onclick="buyPack('${r.id}',${PRECIO_REINO.coins},'coins')">${icon('coin')}<span>${PRECIO_REINO.coins} Monedas</span></button>
+          </div>
+        </div>
+      </article>`).join('')}</div>`;
+  }
+
   function rarMeta(rarity) {
     const map = {
       legendary: { label: 'Legendaria', col: '#F2CA50' },
       epic:      { label: 'Épica',      col: '#FF9A1A' },
       rare:      { label: 'Rara',       col: '#4FA3FF' },
+      uncommon:  { label: 'Poco común', col: '#3FBF6F' },
       common:    { label: 'Común',      col: '#A8B2C4' },
     };
     return map[rarity] || map.common;
@@ -812,29 +847,29 @@
       {
         name: 'Sobre Común', cost: 200, packType: 'common', currency: 'gems',
         col: '#A8B2C4', art: PACK_ART.common,
-        desc: '5 cartas · 1 Rara garantizada',
-        detail: 'Solo Comunes y Raras · Se adquiere con Gemas',
+        desc: '5 cartas · 1 Poco común o mejor',
+        detail: 'Sin Épicas ni Legendarias · Se adquiere con Gemas',
         tag: 'GEMAS',
       },
       {
         name: 'Sobre Común', cost: 500, packType: 'common', currency: 'coins',
         col: '#F4B942', art: PACK_ART.common,
-        desc: '5 cartas · 1 Rara garantizada',
+        desc: '5 cartas · 1 Poco común o mejor',
         detail: 'Se adquiere con Monedas de Campaña',
         tag: 'MONEDAS',
       },
       {
         name: 'Sobre Élite', cost: 400, packType: 'rare', currency: 'gems',
         col: '#4FA3FF', art: PACK_ART.elite,
-        desc: '5 cartas · Raras · 10% Épica',
+        desc: '5 cartas · 1 Rara o Épica',
         detail: 'Sin Legendarias · Ideal para reforzar mazos',
         tag: 'ÉLITE',
       },
       {
         name: 'Sobre Premium', cost: 900, packType: 'premium', currency: 'gems',
         col: '#F2CA50', art: PACK_ART.premium,
-        desc: '5 cartas · 1 Legendaria GARANTIZADA',
-        detail: 'Única fuente directa de cartas Legendarias',
+        desc: '5 cartas · 1 Épica o Legendaria',
+        detail: 'El único sobre de la tienda con Legendarias',
         tag: 'EXCLUSIVO',
       },
     ];
@@ -892,6 +927,7 @@
               <div class="avp-pack-name"><span>${esc(p.name)}</span><span class="avp-pack-tag">${esc(p.tag)}</span></div>
               <div class="avp-pack-desc">${esc(p.desc)}</div>
               <div class="avp-pack-detail">${esc(p.detail)}</div>
+              ${oddsHtml(p.packType)}
               <button type="button" class="avp-btn avp-pack-buy ${currCls}" onclick="buyPack('${p.packType}',${p.cost},'${p.currency}')">
                 ${currIco}<span>Abrir · ${p.cost} ${currName}</span>
               </button>
@@ -899,6 +935,10 @@
           </article>`;
         }).join('')}
       </div>
+
+      ${sobresReinoHtml()}
+
+      <div class="avp-odds-pase"><b>Sobre Legendario</b> · solo como recompensa del Pase de Batalla ${oddsHtml('legendary')}</div>
 
       <div class="avp-sec-title">${icon('gem')}<span>Vitrina de Gemas</span></div>
       <div class="avp-nopay-banner" role="note">
