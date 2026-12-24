@@ -1,7 +1,7 @@
 /* Duel Arena Legends — portada, navegación, Batalla/Clan/Más/Ajustes, Zonas y
  * HUD del duelo (orden 20261222-904). Todo bajo html.av-on salvo .hud-reloj y
  * .db-copias, que también usa el juego sin la capa. */
-:root{--pt-oro:#f2ca50;--pt-oro2:#ffe9a6;--pt-noche:#0d1030;--pt-panel:#1a1c48;--pt-borde:rgba(242,202,80,.38);--pt-txt:#f3efff;--pt-sua:#c3bfe6;--pt-nav:70px}
+:root{--pt-oro:#f2ca50;--pt-oro2:#ffe9a6;--pt-noche:#0d1030;--pt-panel:#1a1c48;--pt-borde:rgba(242,202,80,.38);--pt-txt:#f3efff;--pt-sua:#c3bfe6;--pt-nav:78px}
 
 /* Reloj y copias */
 .hud-reloj{font:700 20px/1 'Rajdhani',sans-serif;color:#fff;min-width:44px;text-align:center;padding:5px 8px;border-radius:10px;font-variant-numeric:tabular-nums;
@@ -87,12 +87,28 @@ html.av-on #scr-title.pt-activa>.home-content,html.av-on #scr-title.pt-activa>.h
 #ptPortada .pt-temp.lista,#ptPortada .pt-rapido.lista{background-color:transparent;border-color:transparent;box-shadow:none}
 .pt-temp.lista{padding-left:11%;padding-right:11%}.pt-temp.lista b{font-size:15px}
 
+/* Ajustes con las piezas oficiales puestas (orden 20261224-915) */
+.pt-logo p{color:var(--pt-oro2);text-shadow:0 0 3px #120a2c,0 0 6px #120a2c,0 2px 8px #120a2c}
+.pt-duelista.lista{filter:none;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.pt-escena:has(.pt-duelista.lista){margin:0;overflow:visible}.pt-izq.lista{left:-12px}.pt-der.lista{right:-12px}
+.pt-franja:has(.pt-temp.lista){align-items:center;justify-content:center}
+.pt-temp.lista{min-height:0;aspect-ratio:var(--prop);max-width:330px;padding:0 17%;gap:1px}
+.pt-temp.lista small{font-size:clamp(13px,4vw,17px)}.pt-temp.lista b{font-size:clamp(12px,3.4vw,16px);white-space:nowrap}
+.pt-rapido.lista{margin:0;padding:0 13%;gap:8px;min-height:62px;font-size:clamp(14px,4.3vw,21px);white-space:nowrap;color:#2c1300;text-shadow:0 1px 0 #ffeeb0}
+.pt-rapido.lista .pt-i{width:26px}
+@media(max-height:700px){:root{--pt-nav:72px}#ptPortada{gap:4px}.pt-marca.lista{width:min(56%,calc(88px*var(--prop)))}.pt-logo p{margin-top:3px;font-size:12px}.pt-escena{min-height:104px}
+  .pt-rapido.lista{min-height:50px}.pt-atajos{gap:6px}.pt-atajos button{min-height:63px;gap:3px;padding:4px 2px;font-size:12px}.pt-atajos .pt-i.lista{height:32px !important}}
+
 /* Barra inferior */
 #ptNav{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--pt-nav) + env(safe-area-inset-bottom));padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;justify-content:center;background-color:#10123a;border-top:2.5px solid var(--pt-oro);box-shadow:0 -6px 18px rgba(0,0,0,.4)}
 #ptNav button{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:1.5px solid transparent;border-radius:11px;color:var(--pt-sua);font-size:13px;font-weight:700;text-transform:uppercase;padding:0}
 #ptNav button{position:relative}#ptNav button+button::before{content:'';position:absolute;left:-2px;top:14%;bottom:14%;width:1px;background:rgba(255,255,255,.16)}
 #ptNav .pt-i{width:26px;height:26px}
 #ptNav button[aria-current]{color:#fff;border-color:#5cc8ff;background:linear-gradient(180deg,#1f5fc4,#143074);box-shadow:0 0 12px rgba(92,200,255,.5)}#ptNav button[aria-current] .pt-i{color:var(--pt-oro)}
+/* El marco va en border-image (recorte de la pieza oficial) para que las esquinas no se aplasten */
+#ptNav.lista{background-image:none !important;background-color:transparent;border:0;box-shadow:none;max-width:640px;margin:0 auto;padding:13px 16px calc(9px + env(safe-area-inset-bottom))}
+#ptNav.lista::before{content:'';position:absolute;inset:0 0 env(safe-area-inset-bottom);z-index:-1;border:22px solid transparent;border-top-width:26px;border-image:url("portada-img/barra-marco.webp") 80 74 64 74 fill/26px 24px 21px 24px stretch}
+#ptNav.lista button{font-size:clamp(11px,3.2vw,13px);color:#e6e2fb}
 html.pt-en-duelo #ptNav{display:none}
 html.av-on .screen:not(#scr-battle):not(#scr-title){padding-bottom:calc(var(--pt-nav) + env(safe-area-inset-bottom));box-sizing:border-box}
 
@@ -180,3 +196,7 @@ html.av-on .av-carta:has(.db-copias em) .av-c-pie{bottom:50px}
 html.av-on #dbGrid .av-c-meta,html.av-on #dbGrid .av-c-cnt{display:none}
 html.av-on #dbGrid .av-c-dim{opacity:1}html.av-on #dbGrid .av-c-dim .av-c-arte{filter:brightness(.5)}
 html.av-on #scr-title.pt-activa::before,html.av-on #scr-title.pt-activa::after{display:none !important}
+
+/* Área táctil de 44 px para los botones pequeños de la cabecera (orden 915) */
+#ptPortada .pt-ico::after,#ptPortada .pt-mon::after{content:'';position:absolute;inset:-5px -2px}
+#ptPortada .pt-mon{position:relative}

@@ -20,8 +20,16 @@
   const LP_MAX = 4000;
   const MAX_CAMPO = 5;
 
-  // Trampas cuyo efecto actual funciona cuando la coloca la IA
-  const TRAMPAS_UTILES = ['noAtk', 'freeze', 'web', 'weaken800', 'gravityTrap', 'slow', 'abyss', 'blockDirect', 'negate1'];
+  // Valor de cada trampa para la IA. Las que faltan (Niebla, Multiplicada,
+  // Pacto con el Diablo, Bomba Mágica) no le dan ventaja y no las coloca.
+  const VALOR_TRAMPA = {
+    negate: 900, bottomless: 850, judgment: 500, pit: 700, abyss: 650, freeze: 600, web: 600, mirrorDmg: 800, thorns: 600, reflect: 650,
+    blockDirect: 550, lightBarrier: 500, timeLoop: 600, mirror: 450, negate1: 500, weaken800: 550, gravityTrap: 500, masterTrap: 450,
+    id51: 500, id58: 300, id147: 550, id150: 450, id151: 350, id197: 250, swapStats: 350, redirect: 300, darkVortex: 400, iceStorm: 400,
+    noAtk: 350, pushBack: 350, slip: 300, slow: 250, interrupt: 400, dmgMirror: 450, quake: 300, warCry: 200, fakeTrap: 300, fieldCollapse: 250, mineField: 200, echo: 200,
+  };
+  // Actúan desde cualquier casilla: se guardan lejos del rival
+  const A_DISTANCIA = ['bottomless', 'mirrorDmg', 'thorns', 'reflect', 'blockDirect', 'lightBarrier', 'timeLoop', 'mirror', 'negate1', 'swapStats', 'redirect'];
 
   const clave = (r, c) => r * N + c;
   const dentro = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
@@ -51,7 +59,7 @@
           if (!m) continue;
           v.yo.mons.push({
             r, c, card: p.card, mode: p.mode, oculto: !!p.facedown,
-            puede: !m.acted && !p.acted && !(p.frozen > 0),
+            puede: !m.acted && !p.acted && !(p.frozen > 0), lento: p.slowed > 0,
             atk: p.card.atk + (enHabitat(p.card, celda.terrain) ? Math.floor(p.card.atk * 0.2) : 0) + (p.boosted || 0),
           });
         } else {
@@ -206,14 +214,15 @@
   }
 
   // ── Trampas y señuelos ────────────────────────────────────────────
-  const trampaUtil = (c) => c.type === 'trap' && ((c.dmg && !c.onDestroy) || TRAMPAS_UTILES.includes(c.special));
+  const trampaUtil = (c) => c.type === 'trap' && valorTrampa(c) > 0;
+  function valorTrampa(c) { return VALOR_TRAMPA[c.special || 'id' + c.id] || 0; }
 
   function decidirCampo(v) {
     if (v.yo.campo.length >= MAX_CAMPO) return [];
     const celdas = casillasColocar(v).sort((a, b) => valorGuardia(v, b) - valorGuardia(v, a));
     const out = [];
-    const trampa = v.yo.mano.filter(trampaUtil).sort((a, b) => (b.dmg || 450) - (a.dmg || 450))[0];
-    if (trampa && celdas.length > 1) out.push({ card: trampa, uso: 'trampa', ...celdas.shift() });
+    const trampa = v.yo.mano.filter(trampaUtil).sort((a, b) => valorTrampa(b) - valorTrampa(a))[0];
+    if (trampa && celdas.length > 1) out.push({ card: trampa, uso: 'trampa', ...(A_DISTANCIA.includes(trampa.special) ? celdas.pop() : celdas.shift()) });
     // Señuelo: una magia que ahora no sirve se coloca boca abajo como falsa trampa
     const senuelos = v.yo.campo.filter((f) => f.card.type === 'spell').length;
     if (v.dificultad !== 'easy' && senuelos < 2 && v.yo.campo.length + out.length < MAX_CAMPO && celdas.length > 1) {
@@ -257,7 +266,7 @@
     const meta = cerca && dist(cerca, m) < dist(v.rival.pos, m) ? cerca : v.rival.pos;
     const defensor = m.card.def > m.card.atk || v.yo.lp <= 1200;
     const celdas = [{ r: m.r, c: m.c, quieto: true }]
-      .concat(alcance(v.ocup, m.r, m.c, rangoDe(v, m.card, m.r, m.c)).filter((x) => !v.ocup[clave(x.r, x.c)]));
+      .concat(m.lento ? [] : alcance(v.ocup, m.r, m.c, rangoDe(v, m.card, m.r, m.c)).filter((x) => !v.ocup[clave(x.r, x.c)]));
     celdas.forEach((x) => {
       const oc = { ...v.ocup }; delete oc[clave(m.r, m.c)]; oc[clave(x.r, x.c)] = 'yo';
       const golpe = amenaza(v, x, oc).max;

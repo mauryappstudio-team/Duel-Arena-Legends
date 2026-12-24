@@ -1938,6 +1938,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <div id="fxLayer"></div>
 
 <script src="juego/ia.js"></script>
+<script src="juego/trampas.js"></script>
 <script>
 'use strict';
 // ══════════════════════════════════════════════════
@@ -2599,8 +2600,6 @@ function initGame(deckId, arenaId, opciones = {}) {
     teleportMon: null,
     p1Poison: 0,
     p2Poison: 0,
-    quakeActive: false,
-    revealedUntilEnd: false,
     difficulty: opciones.dificultad || PLAYER.dificultad || 'easy',
     // Menor dificultad usada en el duelo: con ella se calculan los puntos de liga
     difMin: opciones.dificultad || PLAYER.dificultad || 'easy',
@@ -4078,6 +4077,12 @@ function setPhase(phase) {
       }
     });
 
+    // Congelados, encadenados o sin fase de movimiento por una trampa
+    G.p1Mons.forEach(m => {
+      const piece = G.board[m.r]?.[m.c]?.piece;
+      if(piece && (piece.frozen>0 || DAL_TRAMPAS.sinMover('p1'))){ m.acted=true; piece.acted=true; }
+    });
+
     // Resetear cartas boca abajo (trampas/magias en campo) — también se pueden mover
     G.p1Field.forEach(f => {
       f.acted = false;
@@ -4232,6 +4237,8 @@ function endTurn() {
   renderBoard();
 
   // Start AI turn
+  DAL_TRAMPAS.finTurno('p1');
+  if(G.gameOver) return;
   G.turn='p2';
   iniciarReloj('p2');
   G.aiThinking=true;
@@ -4531,8 +4538,10 @@ function renderPiece(piece, r, c) {
 
   } else if(piece.type==='facedown'){
     // Trap/magic bluff facedown
+    // Trampa Revelada y Señal de Alerta la muestran durante el turno
+    const vista = piece.player==='p2' && G.p2Field.some(f=>f.r===r && f.c===c && f.revealed);
     wrap.className = `piece facedown ${piece.player}`;
-    wrap.innerHTML = `🂠`;
+    wrap.innerHTML = vista ? `<div class="mon-ico">${piece.card.ico}</div><div class="mon-nm">${piece.card.name.split(' ')[0]}</div>` : `🂠`;
   }
 
   return wrap;
@@ -4749,7 +4758,8 @@ function selectPiece(r, c) {
 function calcHighlights(r, c, piece) {
   G.highlights = [];
   const moves = getMoves(r, c, piece);
-  moves.forEach(m => G.highlights.push(m));
+  // Trampa de Lodo: puede atacar, pero no moverse
+  moves.forEach(m => { if(!(piece.slowed>0 && m.type==='hl-move')) G.highlights.push(m); });
 }
 
 function getMoves(r, c, piece) {
@@ -4823,12 +4833,6 @@ function movePiece(fr, fc, tr, tc) {
   const piece = G.board[fr][fc].piece;
   if(!piece) return;
 
-  // Check trap activation on target cell (field cards)
-  const trapField = G.p2Field.find(f=>f.r===tr&&f.c===tc);
-  if(trapField && !trapField.revealed && trapField.card.type==='trap'){
-    activateFieldCard(trapField, 'p1', piece);
-  }
-
   G.board[tr][tc].piece = piece;
   G.board[fr][fc].piece = null;
 
@@ -4841,7 +4845,9 @@ function movePiece(fr, fc, tr, tc) {
     showBtn('btnCancel',false);
     setBlog('👣 AVATAR','Avatar movido.','bb-info');
     renderBoard(); updateHUD();
-    checkDirectDamage(tr,tc,'p1');
+    checkAdjacentTraps(tr,tc,'p1');
+    if(G.gameOver) return;
+    renderBoard(); updateHUD();
     setPhase('summon');
 
   } else if(piece.type==='monster' || piece.type==='facedown'){
@@ -4885,95 +4891,21 @@ function movePiece(fr, fc, tr, tc) {
 
     clearHighlights(); G.selected=null; showBtn('btnCancel',false);
     checkAdjacentTraps(tr,tc,'p1');
-    checkTrapOnCell(tr,tc,'p1');
     if(G.gameOver) return;
     renderBoard(); updateHUD();
     setCtx('Toca otra pieza para moverla, o presiona Fin de Turno');
 
-  } else if(piece.type==='facedown'){
-    sfx('move');
-    const field = G.p1Field.find(f=>f.r===fr&&f.c===fc);
-    if(field){ field.r=tr; field.c=tc; field.acted=true; }
-    piece.acted=true;
-    clearHighlights();
-    G.selected=null;
-    showBtn('btnCancel',false);
-    setBlog('🎭 MOVIMIENTO','Carta boca abajo movida. El rival no sabe qué es.','bb-trap');
-    // Al moverse, verificar si queda adyacente a piezas rivales
-    // (si es trampa, se activa si el rival ya estaba adyacente)
-    if(piece.card && piece.card.type==='trap'){
-      checkTrapActivationOnMove(tr, tc);
-    }
-    if(G.gameOver) return;
-    renderBoard();
-    setCtx('Toca otra pieza para moverla, o presiona Fin de Turno');
   }
 }
 
-// Verifica si al mover una carta boca abajo a (r,c),
-// alguna pieza rival ya está adyacente → activa la trampa
-function checkTrapActivationOnMove(r, c) {
-  const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-  const trap = G.p1Field.find(f=>f.r===r&&f.c===c&&!f.revealed);
-  if(!trap || trap.card.type!=='trap') return;
-  for(const [dr,dc] of dirs){
-    const nr=r+dr, nc=c+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const rivalPiece = G.board[nr][nc].piece;
-    if(rivalPiece && rivalPiece.player==='p2' && rivalPiece.type!=='facedown'){
-      // Pieza rival ya está adyacente → trampa se activa
-      setBlog('🪤 TRAMPA',`¡${trap.card.name} se activa al quedar adyacente al rival!`,'bb-trap');
-      sfx('trap');
-      activateFieldCard(trap, 'p1', rivalPiece);
-      return;
-    }
-  }
-}
-
-function checkDirectDamage(r,c,player){
-  // If player avatar is adjacent to enemy avatar → deal damage
-  const enemyPos = player==='p1'?G.p2Pos:G.p1Pos;
-  const dist = Math.abs(r-enemyPos.r)+Math.abs(c-enemyPos.c);
-  // Direct adjacency already handled in combat
-}
-
-// Trampa: se activa cuando un monstruo rival entra a una casilla
-// adyacente a la trampa (arriba, abajo, izquierda, derecha)
-function checkAdjacentTraps(r, c, player) {
-  // 'player' es quien acaba de mover a (r,c)
-  // Buscar trampas PROPIAS del rival en las 4 casillas adyacentes a (r,c)
-  const rivalField = player==='p1' ? G.p2Field : G.p1Field;
-  const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-  for(const [dr,dc] of dirs){
-    const tr = r+dr, tc = c+dc;
-    if(tr<0||tr>=BOARD_SIZE||tc<0||tc>=BOARD_SIZE) continue;
-    const fp = rivalField.find(f=>f.r===tr&&f.c===tc&&!f.revealed&&f.card.type==='trap');
-    if(fp){
-      const piece = G.board[r][c].piece;
-      setBlog('🪤 TRAMPA',`¡${fp.card.name} se activa! El monstruo rival quedó adyacente.`,'bb-trap');
-      sfx('trap');
-      activateFieldCard(fp, player, piece);
-      if(G.gameOver) return;
-    }
-  }
-}
-
-// Trampa: también se activa si el monstruo pisa EXACTAMENTE la casilla de la trampa
-function checkTrapOnCell(r, c, player) {
-  const rivalField = player==='p1' ? G.p2Field : G.p1Field;
-  const fp = rivalField.find(f=>f.r===r&&f.c===c&&!f.revealed&&f.card.type==='trap');
-  if(fp){
-    const piece = G.board[r][c].piece;
-    setBlog('🪤 TRAMPA',`¡${fp.card.name} activada al pisar la casilla!`,'bb-trap');
-    sfx('trap');
-    activateFieldCard(fp, player, piece);
-  }
-}
+// Trampas del rival contiguas a (r,c), donde `player` acaba de llegar.
+// Los efectos y condiciones de cada trampa están en juego/trampas.js
+function checkAdjacentTraps(r, c, player) { DAL_TRAMPAS.alAcercarse(player, r, c); }
 
 // ══════════════════════════════════════════════════
 //  COMBATE
 // ══════════════════════════════════════════════════
-function combat(fr, fc, tr, tc) {
+function combat(fr, fc, tr, tc, desviado) {
   const attacker = G.board[fr][fc].piece;
   const defender = G.board[tr][tc].piece;
   if(!attacker||!defender) return;
@@ -4988,27 +4920,20 @@ function combat(fr, fc, tr, tc) {
     if(defender.card.type==='trap'){
       // Es trampa → se activa contra el atacante
       setBlog('🪤 ¡TRAMPA!',`¡${defender.card.name} era una trampa!`,'bb-trap');
-      const fp = G.p2Field.find(f=>f.r===tr&&f.c===tc);
-      if(fp){
-        const cancelled = activateFieldCard(fp,'p1',attacker);
+      if(DAL_TRAMPAS.atacarTrampa('p1',fr,fc,tr,tc)){
         if(G.gameOver) return;
         clearHighlights(); G.selected=null; showBtn('btnCancel',false);
         renderBoard(); updateHUD();
+        terminarAvatar(attacker);
         return;
       }
+      avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
+      return;
     } else if(defender.card.type==='spell'){
       // Es magia colocada como señuelo → se destruye sin efecto
       setBlog('✨ SEÑUELO',`¡Era una carta de magia! ${defender.card.name} destruida.`,'bb-magic');
       destroyPiece('p2',tr,tc);
-      // Atacante avanza
-      G.board[tr][tc].piece=attacker;
-      G.board[fr][fc].piece=null;
-      const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
-      if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
-      if(attacker.type==='monster') attacker.acted=true;
-      else G.p1Pos={r:tr,c:tc};
-      clearHighlights(); G.selected=null; showBtn('btnCancel',false);
-      renderBoard(); updateHUD();
+      avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
       return;
     } else {
       // Era monstruo boca abajo → combate normal ya revelado, continúa abajo
@@ -5017,29 +4942,17 @@ function combat(fr, fc, tr, tc) {
     }
   }
 
-  // ── Pre-combate: verificar trampas ────────────────
-  // 1) Trampa exactamente en la casilla del defensor
-  const trapOnDef = G.p2Field.find(f=>f.r===tr&&f.c===tc&&!f.revealed);
-  if(trapOnDef){
-    const cancelled = activateFieldCard(trapOnDef,'p1',attacker);
+  // ── Pre-combate: trampas del rival ────────────────
+  const tramp = desviado ? null : DAL_TRAMPAS.antesDeAtaque('p1',fr,fc,tr,tc);
+  if(tramp){
     if(G.gameOver) return;
-    if(cancelled){ clearHighlights(); G.selected=null; showBtn('btnCancel',false); renderBoard(); updateHUD(); return; }
-  }
-
-  // 2) El atacante ataca un monstruo en casilla ADYACENTE a una trampa p2
-  //    → la trampa se activa por el intento de ataque
-  const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-  for(const [dr,dc] of dirs){
-    const nr=tr+dr, nc=tc+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const adjTrap = G.p2Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed&&f.card.type==='trap');
-    if(adjTrap){
-      setBlog('🪤 TRAMPA',`¡${adjTrap.card.name} se activa al intentar atacar!`,'bb-trap');
-      sfx('trap');
-      const cancelled2 = activateFieldCard(adjTrap,'p1',attacker);
-      if(G.gameOver) return;
-      if(cancelled2){ clearHighlights(); G.selected=null; showBtn('btnCancel',false); renderBoard(); updateHUD(); return; }
-    }
+    if(tramp.redir){ combat(fr,fc,tramp.redir.r,tramp.redir.c,true); return; }
+    const m=G.p1Mons.find(x=>G.board[x.r][x.c].piece===attacker);
+    if(m){ m.acted=true; attacker.acted=true; }
+    clearHighlights(); G.selected=null; showBtn('btnCancel',false);
+    renderBoard(); updateHUD();
+    terminarAvatar(attacker);
+    return;
   }
 
   // Quien ataca y quien es atacado quedan a la vista, sobrevivan o no
@@ -5112,12 +5025,12 @@ function combat(fr, fc, tr, tc) {
       attacker._extraDmg = 0;
       attacker._obsidian = false;
       // id:67 Dragón de Obsidiana → daño directo ignora todo
-      G.p2LP = Math.max(0, G.p2LP - dmg);
-      spawnDmgFx(tr, tc, dmg, 'p2');
       setBlog('⚔ ATAQUE DIRECTO',`¡${dmg} daño directo al rival!`,'bb-atk');
+      DAL_TRAMPAS.quitarLP('p2', dmg, {combate:true, r:tr, c:tc});
       sfx('attack');
       trackMission('damage', dmg);
       if(G.p2LP<=0){ endGame('p1'); return; }
+      if(G.p1LP<=0){ endGame('p2'); return; }
     }
     if(attacker.type==='monster'){
       attacker.acted=true;
@@ -5167,6 +5080,7 @@ function combat(fr, fc, tr, tc) {
           setBlog('🦅 FÉNIX','¡Fénix Eterno renace con 1500 ATK!','bb-ok');
           sfx('summon'); renderBoard(); updateHUD();
           clearHighlights(); G.selected=null; showBtn('btnCancel',false);
+          terminarAvatar(attacker);
           return;
         }
         // id:86 Golem de Barro → bloquea casilla 1 turno al morir
@@ -5180,22 +5094,18 @@ function combat(fr, fc, tr, tc) {
 
         destroyPiece('p2',tr,tc); sfx('destroy');
 
-        if(obsidianAttack){
-          // Daño directo al rival
-          G.p2LP=Math.max(0,G.p2LP-dmg);
-          spawnDmgFx(tr,tc,dmg,'p2');
-        } else if(defender.mode==='atk'){
-          G.p2LP=Math.max(0,G.p2LP-dmg);
-          spawnDmgFx(tr,tc,dmg,'p2');
-        }
+        // Obsidiana hace daño directo aunque el defensor esté en Defensa
+        if(obsidianAttack || defender.mode==='atk') DAL_TRAMPAS.quitarLP('p2',dmg,{combate:true,r:tr,c:tc});
         setBlog('⚔ VICTORIA',`${attacker.type==='avatar'?'Avatar':attacker.card.name} destruyó a ${defender.card.name}!`,'bb-atk');
         trackMission('kills');
 
-        G.board[tr][tc].piece=attacker;
+        // Un ataque desviado por Señuelo no mueve al atacante
+        const [ar,ac] = desviado ? [fr,fc] : [tr,tc];
         G.board[fr][fc].piece=null;
+        G.board[ar][ac].piece=attacker;
         if(attacker.type==='monster'){
           const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
-          if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
+          if(mon){mon.r=ar;mon.c=ac;mon.acted=true;}
           attacker.acted=true;
           // id:7 Hechicero Arcano → roba carta al destruir
           if(attacker.card.id===7 && G.p1Deck.length){
@@ -5207,7 +5117,7 @@ function combat(fr, fc, tr, tc) {
           // id:10 Guerrero de Hielo → congela monstruo destruido (ya muerto, congela al siguiente)
           if(attacker.card.id===10) setBlog('❄️ HIELO','¡El monstruo destruido queda congelado!','bb-info');
           // id:79 Valkiria Dorada → puede atacar de nuevo
-          if(attacker.card.id===79){ attacker.acted=false; const m=G.p1Mons.find(m=>m.r===tr&&m.c===tc); if(m) m.acted=false; setBlog('⚔️ VALKIRIA','¡Valkiria puede atacar nuevamente!','bb-ok'); }
+          if(attacker.card.id===79){ attacker.acted=false; const m=G.p1Mons.find(m=>m.r===ar&&m.c===ac); if(m) m.acted=false; setBlog('⚔️ VALKIRIA','¡Valkiria puede atacar nuevamente!','bb-ok'); }
           // id:17 Mago del Hielo → reduce -400 ATK rival
           if(attacker.card.id===17){
             const tMon=G.p2Mons.find(m=>m.r===tr&&m.c===tc);
@@ -5216,7 +5126,7 @@ function combat(fr, fc, tr, tc) {
           // id:61 Hidra Abismal → revive con +500 ATK
           if(attacker.card.id===61){ attacker.card={...attacker.card,atk:attacker.card.atk+500}; setBlog('🐲 HIDRA','¡Hidra revive con +500 ATK!','bb-ok'); }
           // id:77 Brujo del Pantano → trampa activa quita 600 ATK permanente
-          // (se aplica en activateFieldCard)
+          // (se aplica en juego/trampas.js)
           // id:85 Sirena Encantadora → el que la atacó queda aturdido
           if(defender.card.id===85){
             const atkMon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
@@ -5225,9 +5135,14 @@ function combat(fr, fc, tr, tc) {
           // id:88 Oso Berserker → si sobrevive con daño, +400 ATK
           if(attacker.card.id===88 && dmg>0 && atkVal>defVal){ attacker._berserkerBoost=true; }
         } else {
-          G.p1Pos={r:tr,c:tc};
+          G.p1Pos={r:ar,c:ac};
         }
+        DAL_TRAMPAS.alMorir('p2',defender.card,ar,ac);
         if(G.p2LP<=0){endGame('p1');return;}
+        if(G.p1LP<=0){endGame('p2');return;}
+        // Al avanzar puede quedar junto a otra trampa, igual que la IA
+        if(!desviado) checkAdjacentTraps(tr,tc,'p1');
+        if(G.gameOver) return;
       }
 
     } else if(atkVal < defVal){
@@ -5237,20 +5152,18 @@ function combat(fr, fc, tr, tc) {
         const dmg=defVal-atkVal;
         // id:88 Oso Berserker: fue destruido atacando → NO gana boost (ya está muerto)
         destroyPiece('p1',fr,fc);
-        G.p1LP=Math.max(0,G.p1LP-dmg);
-        spawnDmgFx(fr,fc,dmg,'p1');
         setBlog('⚔ DERROTA',`${attacker.card.name} fue destruido.`,'bb-atk');
+        DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:fr,c:fc});
         sfx('damage');
         if(G.p1LP<=0){endGame('p2');return;}
-        applyContragolpe(dmg);
+        if(G.p2LP<=0){endGame('p1');return;}
       } else {
         const dmg=defVal-atkVal;
-        G.p1LP=Math.max(0,G.p1LP-dmg);
-        spawnDmgFx(fr,fc,dmg,'p1');
         setBlog('⚔ REBOTE','Tu Avatar fue repelido.','bb-atk');
+        DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:fr,c:fc});
         sfx('damage');
         if(G.p1LP<=0){endGame('p2');return;}
-        applyContragolpe(dmg);
+        if(G.p2LP<=0){endGame('p1');return;}
       }
     } else {
       // Empate → ambos destruidos
@@ -5267,6 +5180,28 @@ function combat(fr, fc, tr, tc) {
   showBtn('btnCancel',false);
   renderBoard(); updateHUD();
   setCtx('Toca otro monstruo para moverlo, o presiona Fin de Turno');
+  terminarAvatar(attacker);
+}
+
+// El Avatar tiene una acción por turno: moverse, quedarse o atacar
+function terminarAvatar(p) {
+  if(p.type!=='avatar' || G.gameOver || G.phase!=='avatar') return;
+  G.avatarMoved=true;
+  setPhase('summon');
+}
+// El atacante ocupa la casilla de una carta de campo destruida
+function avanzarSobreSenuelo(attacker, fr, fc, tr, tc) {
+  G.board[tr][tc].piece=attacker;
+  G.board[fr][fc].piece=null;
+  const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
+  if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
+  if(attacker.type==='monster') attacker.acted=true;
+  else G.p1Pos={r:tr,c:tc};
+  clearHighlights(); G.selected=null; showBtn('btnCancel',false);
+  checkAdjacentTraps(tr,tc,'p1');
+  if(G.gameOver) return;
+  renderBoard(); updateHUD();
+  terminarAvatar(attacker);
 }
 
 // ── Helpers de efectos de combate ──────────────────
@@ -5279,19 +5214,6 @@ function getArenaCombatBonus(card, stat) {
   if(arena.id==='ocean'   && (card.monType==='aqua'||card.monType==='spellcaster')&& stat==='def') return Math.floor(base*.10);
   if(arena.id==='dark'    && (card.monType==='zombie'||card.monType==='fiend'))    return Math.floor(base*.15);
   return 0;
-}
-
-function applyContragolpe(dmg) {
-  // Contragolpe (id:47): trampa propia → refleja daño al rival
-  const reflect = G.p1Field.find(f=>f.card.id===47);
-  if(reflect){
-    G.p2LP = Math.max(0, G.p2LP - dmg);
-    spawnDmgFx(G.p2Pos.r, G.p2Pos.c, dmg, 'p2');
-    setBlog('🔄 CONTRAGOLPE',`¡${dmg} daño reflejado al rival!`,'bb-trap');
-    sfx('trap');
-    G.p1Field = G.p1Field.filter(f=>f!==reflect);
-    G.board[reflect.r][reflect.c].piece=null;
-  }
 }
 
 function spawnFantasmaOnDeath(player, r, c) {
@@ -5591,7 +5513,7 @@ function openCardModal(card, idx) {
       <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
 
   } else if(card.type==='trap'){
-    $('modalSacInfo').textContent = 'Trampa: se activa cuando el rival pasa por ella.';
+    $('modalSacInfo').textContent = card.effect;
     $('modalOpts').innerHTML = `
       <button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">🪤 Colocar en campo</button>
       <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
@@ -5783,6 +5705,8 @@ function tryPlaceCard(r, c) {
     // Magias/trampas NO consumen el turno de invocación de monstruo
     // ni avanzan automáticamente de fase — el jugador puede seguir colocando más
     setBlog('🪤 CAMPO',`${card.name} colocada boca abajo. Puedes seguir jugando cartas.`,'bb-trap');
+    DAL_TRAMPAS.alColocar('p1',card);
+    if(G.gameOver) return;
   }
 
   clearHighlights();
@@ -5810,11 +5734,15 @@ function castSpellFromHand(handIdx) {
   closeModal('modalCard');
   const card = G.p1Hand[handIdx];
   let msg = '';
+  if(DAL_TRAMPAS.frenarMagia('p1',card)){
+    deselectHand(); clearHighlights(); G.selected=null;
+    if(!G.gameOver){ renderBoard(); renderHand(); updateHUD(); showBtn('btnSkipPhase',G.phase!=='move'); }
+    return;
+  }
 
   // ── Magias con daño directo ──────────────────────
   if(card.dmg && !card.aoe){
-    G.p2LP = Math.max(0, G.p2LP - card.dmg);
-    spawnDmgFx(G.p2Pos.r, G.p2Pos.c, card.dmg, 'p2');
+    DAL_TRAMPAS.quitarLP('p2', card.dmg);
     msg = `${card.name}: ¡${card.dmg} daño al rival!`;
     sfx('spell');
 
@@ -5871,9 +5799,7 @@ function castSpellFromHand(handIdx) {
 
   // ── Revela trampas rivales ───────────────────────
   } else if(card.special==='revealTraps'){
-    G.p2Field.forEach(f=>{ f.revealed=true; });
-    G.revealedUntilEnd=true;
-    msg = `${card.name}: ¡todas las cartas rivales reveladas este turno!`;
+    msg = DAL_TRAMPAS.revelarCampo('p2') ? `${card.name}: ¡todas las cartas rivales reveladas este turno!` : `${card.name}: la Niebla Espesa oculta las cartas rivales.`;
     sfx('spell');
 
   // ── Teletransporte (flujo interactivo) ───────────
@@ -6065,7 +5991,7 @@ function castSpellFromHand(handIdx) {
 
   // ── id:138 Señal de Alerta → revela todo + rival no activa trampas
   } else if(card.special==='alertReveal'){
-    G.p2Field.forEach(f=>f.revealed=true);
+    DAL_TRAMPAS.revelarCampo('p2');
     G.p2NoTrap=true; // rival no puede activar trampas este turno
     msg=`${card.name}: ¡Cartas rivales reveladas! No puede activar trampas.`;
     sfx('spell');
@@ -6166,6 +6092,7 @@ function castSpellFromHand(handIdx) {
   spawnSpellFX(G.p2Pos.r, G.p2Pos.c, '#7b2fff');
   renderBoard(); renderHand(); updateHUD();
   if(G.p2LP<=0){ endGame('p1'); return; }
+  if(G.p1LP<=0){ endGame('p2'); return; }
   setCtx('Magia activada. Puedes seguir jugando');
   showBtn('btnSkipPhase',G.phase!=='move');
 }
@@ -6174,376 +6101,6 @@ function placeCardOnField(handIdx) {
   closeModal('modalCard');
   G.pendingCard = {card:G.p1Hand[handIdx], handIdx, mode:'field'};
   showSummonHighlights();
-}
-
-// ══════════════════════════════════════════════════
-//  ACTIVACIÓN DE FIELD CARDS — Trampas completas
-// ══════════════════════════════════════════════════
-function activateFieldCard(fieldEntry, victim, triggerPiece) {
-  const card = fieldEntry.card;
-  fieldEntry.revealed = true;
-
-  // Quitar del campo y del tablero
-  G.board[fieldEntry.r][fieldEntry.c].piece = null;
-  G.p1Field = G.p1Field.filter(f=>f!==fieldEntry);
-  G.p2Field = G.p2Field.filter(f=>f!==fieldEntry);
-
-  let msg = '';
-  let cancelled = false; // si true, cancela el movimiento/ataque del rival
-
-  if(card.type==='trap'){
-    sfx('trap');
-
-    // ── Daño directo ─────────────────────────────
-    if(card.dmg && !card.onDestroy){
-      const target = victim==='p1' ? 'p1' : 'p2';
-      if(target==='p2'){ G.p2LP=Math.max(0,G.p2LP-card.dmg); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,card.dmg,'p2'); }
-      else             { G.p1LP=Math.max(0,G.p1LP-card.dmg); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,card.dmg,'p1'); }
-      msg = `${card.name}: ¡${card.dmg} daño!`;
-
-    // ── noAtk: monstruo no puede atacar ─────────
-    } else if(card.special==='noAtk' && triggerPiece){
-      triggerPiece.acted=true;
-      if(triggerPiece.card){
-        const mon=(victim==='p1'?G.p2Mons:G.p1Mons).find(m=>m.card===triggerPiece.card||m.card.id===triggerPiece.card.id);
-        if(mon) mon.acted=true;
-      }
-      cancelled=true;
-      msg = `${card.name}: ¡monstruo bloqueado, no puede atacar!`;
-
-    // ── bottomless: destruye monstruo ≥1500 ATK ─
-    } else if(card.special==='bottomless' && triggerPiece?.card && triggerPiece.card.atk>=1500){
-      const mlist = victim==='p1' ? G.p2Mons : G.p1Mons;
-      const mon = mlist.find(m=>m.r===fieldEntry.r&&m.c===fieldEntry.c) ||
-                  mlist.find(m=>triggerPiece.card && m.card.id===triggerPiece.card.id);
-      if(mon){
-        destroyPiece(victim==='p1'?'p2':'p1', mon.r, mon.c);
-        sfx('destroy');
-      }
-      cancelled=true;
-      msg = `${card.name}: ¡monstruo destruido en la fosa!`;
-
-    // ── freeze: congela monstruo 2 turnos ────────
-    } else if(card.special==='freeze' && triggerPiece){
-      triggerPiece.frozen=2;
-      triggerPiece.acted=true;
-      cancelled=true;
-      msg = `${card.name}: ¡monstruo congelado por 2 turnos!`;
-
-    // ── weaken800: reduce 800 ATK permanente ─────
-    } else if(card.special==='weaken800' && triggerPiece?.card){
-      triggerPiece.card.atk=Math.max(0,triggerPiece.card.atk-800);
-      msg = `${card.name}: ¡${triggerPiece.card.name} pierde 800 ATK!`;
-
-    // ── negate: niega efecto y destruye ──────────
-    } else if(card.special==='negate' && triggerPiece){
-      const mlist = victim==='p1' ? G.p2Mons : G.p1Mons;
-      const mon = mlist.find(m=>triggerPiece.card && m.card.id===triggerPiece.card.id);
-      if(mon){ destroyPiece(victim==='p1'?'p2':'p1', mon.r, mon.c); sfx('destroy'); }
-      cancelled=true;
-      msg = `${card.name}: ¡efecto negado y monstruo destruido!`;
-
-    // ── web: no puede moverse ni atacar 2 turnos ────
-    } else if(card.special==='web' && triggerPiece){
-      triggerPiece.frozen=2; triggerPiece.acted=true;
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      const mon=mlist.find(m=>triggerPiece.card&&m.card.id===triggerPiece.card.id);
-      if(mon){mon.frozen=2;mon.acted=true;}
-      cancelled=true;
-      msg=`${card.name}: ¡monstruo atrapado en la red por 2 turnos!`;
-
-    // ── gravityTrap: pierde 500 ATK y DEF permanente ─
-    } else if(card.special==='gravityTrap' && triggerPiece?.card){
-      triggerPiece.card.atk=Math.max(0,triggerPiece.card.atk-500);
-      triggerPiece.card.def=Math.max(0,triggerPiece.card.def-500);
-      msg=`${card.name}: ¡${triggerPiece.card.name} pierde 500 ATK y DEF!`;
-
-    // ── pushBack: retrocede 1 casilla ───────────────
-    } else if(card.special==='pushBack' && triggerPiece){
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      const mon=mlist.find(m=>triggerPiece.card&&m.card.id===triggerPiece.card.id);
-      if(mon){
-        const dr=mon.r<fieldEntry.r?-1:mon.r>fieldEntry.r?1:0;
-        const dc=mon.c<fieldEntry.c?-1:mon.c>fieldEntry.c?1:0;
-        const nr=mon.r+dr, nc=mon.c+dc;
-        if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-          G.board[mon.r][mon.c].piece=null;
-          G.board[nr][nc].piece=triggerPiece;
-          mon.r=nr; mon.c=nc;
-        }
-      }
-      triggerPiece.acted=true;
-      cancelled=true;
-      msg=`${card.name}: ¡monstruo retrocede 1 casilla!`;
-
-    // ── slip: desplaza casilla aleatoria ────────────
-    } else if(card.special==='slip' && triggerPiece){
-      const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      const mon=mlist.find(m=>triggerPiece.card&&m.card.id===triggerPiece.card.id);
-      if(mon){
-        const valid=dirs.map(([dr,dc])=>({r:mon.r+dr,c:mon.c+dc}))
-          .filter(({r,c})=>r>=0&&r<BOARD_SIZE&&c>=0&&c<BOARD_SIZE&&!G.board[r][c].piece);
-        if(valid.length){
-          const dest=valid[Math.floor(Math.random()*valid.length)];
-          G.board[mon.r][mon.c].piece=null;
-          G.board[dest.r][dest.c].piece=triggerPiece;
-          mon.r=dest.r; mon.c=dest.c;
-        }
-      }
-      triggerPiece.acted=true;
-      cancelled=true;
-      msg=`${card.name}: ¡monstruo resbala a casilla aleatoria!`;
-
-    // ── judgment: destruye todos si rival tiene 3+ ──
-    } else if(card.special==='judgment'){
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      if(mlist.length>=3){
-        const dmg=400*mlist.length;
-        mlist.forEach(m=>{G.board[m.r][m.c].piece=null;});
-        if(victim==='p1'){G.p2Mons=[];G.p2LP=Math.max(0,G.p2LP-dmg);spawnDmgFx(G.p2Pos.r,G.p2Pos.c,dmg,'p2');}
-        else{G.p1Mons=[];G.p1LP=Math.max(0,G.p1LP-dmg);spawnDmgFx(G.p1Pos.r,G.p1Pos.c,dmg,'p1');}
-        msg=`${card.name}: ¡Juicio Final! Todos destruidos · ${dmg} daño!`;
-        sfx('destroy');
-      } else {
-        msg=`${card.name}: no hay 3 monstruos en campo.`;
-      }
-
-    // ── mineField: coloca 2 Bomba Mágica adyacentes ─
-    } else if(card.special==='mineField'){
-      const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-      let placed=0;
-      const bomba=CARDS.find(c=>c.id===55);
-      if(bomba){
-        for(const [dr,dc] of dirs){
-          if(placed>=2) break;
-          const nr=fieldEntry.r+dr, nc=fieldEntry.c+dc;
-          if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-            const piece=makeFacedownPiece('p1',bomba);
-            G.board[nr][nc].piece=piece;
-            G.p1Field.push({card:{...bomba},r:nr,c:nc});
-            placed++;
-          }
-        }
-      }
-      msg=`${card.name}: ¡${placed} Bombas Mágicas colocadas!`;
-
-    // ── swapStats: intercambia ATK/DEF del atacante ─
-    } else if(card.special==='swapStats' && triggerPiece?.card){
-      const tmp=triggerPiece.card.atk;
-      triggerPiece.card.atk=triggerPiece.card.def;
-      triggerPiece.card.def=tmp;
-      msg=`${card.name}: ¡ATK y DEF de ${triggerPiece.card.name} intercambiados!`;
-
-    // ── darkVortex: todos los monstruos rivales boca abajo ─
-    } else if(card.special==='darkVortex'){
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      mlist.forEach(m=>{
-        const p=G.board[m.r][m.c].piece;
-        if(p){ponerEnDefensa(p);m.mode='def';}
-      });
-      cancelled=true;
-      msg=`${card.name}: ¡Todos los monstruos quedan boca abajo!`;
-
-    // ── iceStorm: congela monstruos adyacentes ──────
-    } else if(card.special==='iceStorm'){
-      const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-      let cnt=0;
-      dirs.forEach(([dr,dc])=>{
-        const nr=fieldEntry.r+dr, nc=fieldEntry.c+dc;
-        if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-        const p=G.board[nr][nc].piece;
-        if(p&&p.player!=='p1'&&p.type==='monster'){
-          const mlist=G.p2Mons;
-          const mon=mlist.find(m=>m.r===nr&&m.c===nc);
-          if(mon){mon.frozen=1;mon.acted=true;p.frozen=1;p.acted=true;cnt++;}
-        }
-      });
-      msg=`${card.name}: ¡${cnt} monstruos congelados!`;
-
-    // ── thorns: rebote = DEF tuya, SOLO si tu monstruo iba a ser destruido ─
-    } else if(card.special==='thorns'){
-      // Buscar el monstruo tuyo que iba a ser atacado
-      const myMons = victim==='p1' ? G.p1Mons : G.p2Mons;
-      const defMon = myMons.reduce((closest, m) => {
-        const d = Math.abs(m.r-fieldEntry.r)+Math.abs(m.c-fieldEntry.c);
-        return !closest || d < Math.abs(closest.r-fieldEntry.r)+Math.abs(closest.c-fieldEntry.c) ? m : closest;
-      }, null);
-
-      if(triggerPiece && defMon){
-        const atkVal = triggerPiece.card.atk;
-        const myVal  = defMon.mode==='atk' ? defMon.card.atk : defMon.card.def;
-
-        if(atkVal > myVal){
-          // Mi monstruo iba a ser destruido → activar rebote
-          const thornsDmg = defMon.card.def;
-          if(victim==='p1'){
-            G.p2LP=Math.max(0,G.p2LP-thornsDmg);
-            spawnDmgFx(triggerPiece.r||fieldEntry.r, triggerPiece.c||fieldEntry.c, thornsDmg,'p2');
-          } else {
-            G.p1LP=Math.max(0,G.p1LP-thornsDmg);
-            spawnDmgFx(fieldEntry.r,fieldEntry.c,thornsDmg,'p1');
-          }
-          msg=`${card.name}: ¡${defMon.card.name} destruido pero rebote de ${thornsDmg} daño!`;
-        } else {
-          // Mi monstruo sobrevivía → trampa NO se activa
-          msg=`${card.name}: tu monstruo no iba a ser destruido. Sin efecto.`;
-        }
-      } else {
-        msg=`${card.name}: sin monstruo defensor.`;
-      }
-
-    // ── abyss: no puede atacar ni moverse 3 turnos ──
-    } else if(card.special==='abyss' && triggerPiece){
-      triggerPiece.frozen=3; triggerPiece.acted=true;
-      const mlist=victim==='p1'?G.p2Mons:G.p1Mons;
-      const mon=mlist.find(m=>triggerPiece.card&&m.card.id===triggerPiece.card.id);
-      if(mon){mon.frozen=3;mon.acted=true;}
-      cancelled=true;
-      msg=`${card.name}: ¡${triggerPiece.card?.name||'Monstruo'} encadenado por 3 turnos!`;
-
-    // ── lightBarrier: niega primer ataque este turno ─
-    } else if(card.special==='lightBarrier'){
-      G.p1Shield=true;
-      cancelled=true;
-      msg=`${card.name}: ¡Barrera activa! Primer ataque bloqueado.`;
-
-    // ── masterTrap: rival no puede activar nada 1 turno ─
-    } else if(card.special==='masterTrap'){
-      G.p2NoTrap=true; G.p2NoSummon=true;
-      msg=`${card.name}: ¡El rival no puede activar magias ni trampas el próximo turno!`;
-
-    // ── dmgMirror: refleja el próximo daño recibido ─
-    } else if(card.special==='dmgMirror'){
-      G.p1DmgMirror=true;
-      msg=`${card.name}: ¡El próximo daño que recibas se devuelve al rival!`;
-
-    // ── fieldCollapse: destruye cartas adyacentes ───
-    } else if(card.special==='fieldCollapse'){
-      const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-      let cnt=0;
-      dirs.forEach(([dr,dc])=>{
-        const nr=fieldEntry.r+dr, nc=fieldEntry.c+dc;
-        if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-        const p=G.board[nr][nc].piece;
-        if(p && p.type==='monster'){
-          if(p.player==='p2') destroyPiece('p2',nr,nc);
-          else destroyPiece('p1',nr,nc);
-          cnt++;
-        }
-      });
-      msg=`${card.name}: ¡${cnt} cartas destruidas!`;
-
-    // ── multiTrap: coloca copia en casilla adyacente ─
-    } else if(card.special==='multiTrap'){
-      const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-      let placed=false;
-      for(const [dr,dc] of dirs){
-        const nr=fieldEntry.r+dr, nc=fieldEntry.c+dc;
-        if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
-          const piece=makeFacedownPiece('p1',card);
-          G.board[nr][nc].piece=piece;
-          G.p1Field.push({card:{...card},r:nr,c:nc});
-          placed=true; break;
-        }
-      }
-      msg=`${card.name}: ¡${placed?'Copia colocada adyacente':'Sin espacio'}!`;
-
-    // ── timeLoop: devuelve magia/trampa rival al mazo ─
-    } else if(card.special==='timeLoop'){
-      const last=G.p2Grave.filter(c=>c.type==='spell'||c.type==='trap').pop();
-      if(last){
-        G.p2Grave=G.p2Grave.filter(c=>c!==last);
-        G.p2Deck.unshift(last);
-        G.p2LP=Math.max(0,G.p2LP-500);
-        spawnDmgFx(G.p2Pos.r,G.p2Pos.c,500,'p2');
-        msg=`${card.name}: ¡${last.name} regresa al mazo rival + 500 daño!`;
-      } else {
-        msg=`${card.name}: no hay cartas en el cementerio rival.`;
-      }
-
-    // ── fakeTrap: no hace nada, bloquea movimiento ──
-    } else if(card.special==='fakeTrap'){
-      cancelled=true;
-      msg=`${card.name}: ¡Trampa Falsa! No hace nada... pero el rival la creyó.`;
-
-    // ── negate1: niega efecto sin destruir ──────────
-    } else if(card.special==='negate1'){
-      cancelled=true;
-      msg=`${card.name}: ¡efecto negado!`;
-      // Se activa en endGame/combat cuando p1 recibe daño — ver applyContragolpe()
-      msg = `${card.name}: reflejo activado!`;
-
-    // ── quake: DEF de rivales a 0 ───────────────
-    } else if(card.special==='quake'){
-      const mlist = victim==='p1' ? G.p2Mons : G.p1Mons;
-      mlist.forEach(m=>{ m._origDef=m.card.def; m.card.def=0; const p=G.board[m.r][m.c].piece; if(p&&p.card) p.card.def=0; });
-      G.quakeActive=true;
-      msg = `${card.name}: ¡DEF de todos los monstruos rivales a 0!`;
-
-    // ── slow: monstruo no puede moverse ─────────
-    } else if(card.special==='slow' && triggerPiece){
-      triggerPiece.slowed=1;
-      triggerPiece.acted=true;
-      cancelled=true;
-      msg = `${card.name}: ¡monstruo atrapado en el lodo!`;
-
-    // ── blockDirect: niega ataque al avatar ──────
-    } else if(card.special==='blockDirect'){
-      cancelled=true;
-      msg = `${card.name}: ¡ataque directo bloqueado!`;
-
-    // ── redirect: redirige ataque ────────────────
-    } else if(card.special==='redirect'){
-      // Buscar monstruo propio con mayor DEF
-      const myMons = victim==='p1' ? G.p1Mons : G.p2Mons;
-      if(myMons.length){
-        const best=myMons.reduce((a,b)=>b.card.def>a.card.def?b:a);
-        msg=`${card.name}: ¡ataque redirigido a ${best.card.name}!`;
-      } else {
-        msg=`${card.name} activada.`;
-      }
-
-    // ── mirror: devuelve magia a la mano ─────────
-    } else if(card.special==='mirror'){
-      // Devuelve última magia usada por el rival a su mano
-      const lastSpell=G.p2Grave.filter(c=>c.type==='spell').pop();
-      if(lastSpell){
-        G.p2Hand.push(lastSpell);
-        G.p2Grave=G.p2Grave.filter(c=>c!==lastSpell);
-      }
-      msg=`${card.name}: ¡magia devuelta a la mano del rival!`;
-
-    } else {
-      msg = `${card.name} activada.`;
-    }
-
-  } else if(card.type==='spell'){
-    sfx('spell');
-    if(card.dmg && !card.aoe){
-      const target = victim==='p1' ? 'p2' : 'p1';
-      if(target==='p2'){ G.p2LP=Math.max(0,G.p2LP-card.dmg); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,card.dmg,'p2'); }
-      else             { G.p1LP=Math.max(0,G.p1LP-card.dmg); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,card.dmg,'p1'); }
-      msg=`${card.name} (campo): ¡${card.dmg} daño!`;
-    } else {
-      msg=`${card.name} activada desde campo.`;
-    }
-  }
-
-  setBlog('🪤 TRAMPA', msg, 'bb-trap');
-  // Animación de trampa
-  spawnTrapFX(fieldEntry.r, fieldEntry.c);
-
-  // Mostrar modal si fue el RIVAL quien activó la trampa contra el JUGADOR
-  if(victim === 'p1' && msg){
-    const previewMsg = msg.replace(card.name+': ','').replace(card.name,'');
-    showRivalCardActivation(card, previewMsg || msg, null);
-  }
-
-  updateHUD();
-  if(G.p1LP<=0){ endGame('p2'); return cancelled; }
-  if(G.p2LP<=0){ endGame('p1'); return cancelled; }
-  return cancelled;
 }
 
 // Aplicar efectos de turno persistentes (veneno, quake recovery, freeze)
@@ -6608,15 +6165,10 @@ function applyTurnEffects() {
   // Restaurar Caballero Lunar
   G.p1Mons.forEach(m=>{ if(m.card.id===16&&m._lunarBoosted){ m._lunarBoosted=false; m.card.def-=300; const p=G.board[m.r]?.[m.c]?.piece; if(p&&p.card) p.card.def-=300; } });
 
-  // Restaurar quake
-  if(G.quakeActive){
-    [...G.p1Mons,...G.p2Mons].forEach(m=>{ if(m._origDef!==undefined){ m.card.def=m._origDef; delete m._origDef; const p=G.board[m.r]?.[m.c]?.piece; if(p&&p.card) p.card.def=m.card.def; } });
-    G.quakeActive=false;
-  }
-
   // Descongelar monstruos
   [...G.p1Mons,...G.p2Mons].forEach(m=>{
     const p=G.board[m.r]?.[m.c]?.piece;
+    if(p&&p.slowed>0) p.slowed--;
     if(p&&p.frozen>0){ p.frozen--; if(p.frozen===0){ p.acted=false; m.acted=false; setBlog('🌡️ LIBRE','Monstruo descongelado.','bb-info'); } }
   });
 
@@ -6653,7 +6205,7 @@ function doAITurn() {
   ];
   // Un paso por monstruo; se recalcula la vista en cada uno
   const usados = new Set();
-  const siguiente = () => ver().yo.mons.map(m=>[m, G.p2Mons.find(x=>x.r===m.r&&x.c===m.c)])
+  const siguiente = () => DAL_TRAMPAS.sinMover('p2') ? undefined : ver().yo.mons.map(m=>[m, G.p2Mons.find(x=>x.r===m.r&&x.c===m.c)])
     .filter(([m,mon])=>m.puede && !usados.has(mon))
     .map(([m,mon])=>({m, mon, d:DAL_IA.decidirMonstruo(ver(), m, Math.random())}))
     .sort((a,b)=>b.d.p-a.d.p)[0];
@@ -6696,16 +6248,17 @@ function aiMoveAvatar(d){
   const dmg = 500;
   if(tp.type==='avatar'){
     if(G.p1Shield){ G.p1Shield=false; setBlog('🛡 ESCUDO','Tu escudo bloqueó el ataque.','bb-magic'); return; }
-    applyContragolpe(dmg);
-    G.p1LP=Math.max(0,G.p1LP-dmg);
-    spawnDmgFx(d.r,d.c,dmg,'p1');
+    const t=DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c);
+    if(t) return;
     setBlog('⚔ IA','Avatar rival ataca: '+dmg+' daño!','bb-atk');
+    DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:d.r,c:d.c});
     sfx('damage');
-    if(G.p1LP<=0) endGame('p2');
+    if(G.p1LP<=0) endGame('p2'); else if(G.p2LP<=0) endGame('p1');
     return;
   }
   // decidirAvatar solo propone monstruos visibles a los que supera
   if(tp.type==='monster' && dmg>(tp.mode==='atk'?tp.card.atk:tp.card.def)){
+    if(DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c)) return;
     destroyPiece('p1',d.r,d.c);
     setBlog('⚔ IA','Avatar rival destruyó '+tp.card.name,'bb-atk');
     sfx('destroy');
@@ -6832,6 +6385,7 @@ function showRivalCardActivation(card, msg, callback) {
 }
 
 function aiLanzarMagia(vista){
+  if(G.trampas && G.trampas.anulado.p2>0) return false;
   const d = DAL_IA.decidirMagia(vista);
   if(!d) return false;
   if(d.desde==='campo'){
@@ -6846,13 +6400,13 @@ function aiLanzarMagia(vista){
 
 function aiCastSpell(card){
   if(!card || card.type!=='spell' || !G.p2Hand.includes(card)) return;
+  if(DAL_TRAMPAS.frenarMagia('p2',card)) return;
 
   // Preparar mensaje del efecto
   let msg='';
   const applySpell = () => {
     if(card.dmg && !card.aoe && !card.destroyAll){
-      G.p1LP=Math.max(0,G.p1LP-card.dmg);
-      spawnDmgFx(G.p1Pos.r,G.p1Pos.c,card.dmg,'p1');
+      DAL_TRAMPAS.quitarLP('p1',card.dmg);
       msg=`¡${card.dmg} de daño directo al jugador!`;
       sfx('spell');
     } else if(card.heal){
@@ -6910,6 +6464,7 @@ function aiCastSpell(card){
     setBlog('✨ RIVAL MAGIA', `${card.name}: ${msg}`, 'bb-magic');
     renderBoard(); updateHUD();
     if(G.p1LP<=0){ endGame('p2'); return; }
+    if(G.p2LP<=0){ endGame('p1'); return; }
   };
 
   // Calcular mensaje preview antes de aplicar
@@ -6934,6 +6489,7 @@ function aiPlaceField({card, r, c}){
   G.p2Hand.splice(G.p2Hand.indexOf(card),1);
   setBlog('🎮 IA','Rival coloca carta boca abajo.','bb-info');
   sfx('trap');
+  DAL_TRAMPAS.alColocar('p2',card);
 }
 
 // ── Mover monstruo (IA) ───────────────────────────
@@ -6966,7 +6522,7 @@ function aiMoveMon(mon, d){
   return true;
 }
 
-function aiCombat(fr,fc,tr,tc){
+function aiCombat(fr,fc,tr,tc,desviado){
   const attacker=G.board[fr][fc].piece;
   const defender=G.board[tr][tc].piece;
   if(!attacker||!defender) return;
@@ -6975,17 +6531,14 @@ function aiCombat(fr,fc,tr,tc){
   // 1) Trampa exactamente en la casilla del defensor
   if(defender.type==='facedown'){
     if(defender.card.type==='trap'){
-      // Era una trampa → se activa contra el atacante y se consume
-      setBlog('🪤 TRAMPA',`¡${defender.card.name} se activa!`,'bb-trap');
-      sfx('trap');
-      activateFieldCard(G.p1Field.find(f=>f.r===tr&&f.c===tc),'p2',attacker);
-      renderBoard(); updateHUD();
-      return;
-    }
+      // Se activa contra el atacante; si no corresponde, se destruye y él avanza
+      if(DAL_TRAMPAS.atacarTrampa('p2',fr,fc,tr,tc)){ if(!G.gameOver){ renderBoard(); updateHUD(); } return; }
+    } else {
     // Era una magia: se destruye sin efecto y el atacante ocupa la casilla
     setBlog('✨ SEÑUELO',`El rival atacó tu ${defender.card.name}: se destruye sin efecto.`,'bb-magic');
     destroyPiece('p1',tr,tc);
     sfx('destroy');
+    }
     G.board[fr][fc].piece=null;
     G.board[tr][tc].piece=attacker;
     const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
@@ -6995,20 +6548,13 @@ function aiCombat(fr,fc,tr,tc){
     return;
   }
 
-  // 2) IA ataca monstruo adyacente a trampa del jugador
-  //    → trampa se activa por intento de ataque
-  const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
-  for(const [dr,dc] of dirs){
-    const nr=tr+dr, nc=tc+dc;
-    if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) continue;
-    const adjTrap=G.p1Field.find(f=>f.r===nr&&f.c===nc&&!f.revealed&&f.card.type==='trap');
-    if(adjTrap){
-      setBlog('🪤 TRAMPA',`¡${adjTrap.card.name} se activa al intentar atacar!`,'bb-trap');
-      sfx('trap');
-      const cancelled2=activateFieldCard(adjTrap,'p2',attacker);
-      if(G.gameOver) return;
-      if(cancelled2){ renderBoard(); updateHUD(); return; }
-    }
+  // 2) Trampas del jugador que responden al ataque
+  const tramp = desviado ? null : DAL_TRAMPAS.antesDeAtaque('p2',fr,fc,tr,tc);
+  if(tramp){
+    if(G.gameOver) return;
+    if(tramp.redir){ aiCombat(fr,fc,tramp.redir.r,tramp.redir.c,true); return; }
+    renderBoard(); updateHUD();
+    return;
   }
 
   // El defensor atacado queda a la vista, sobreviva o no
@@ -7023,13 +6569,11 @@ function aiCombat(fr,fc,tr,tc){
   if(defender.type==='avatar'){
     const dmg=atkVal;
     if(G.p1Shield){G.p1Shield=false;setBlog('🛡 BLOQ','Escudo bloqueó el ataque.','bb-magic');return;}
-    // Contragolpe del jugador
-    applyContragolpe(dmg);
-    G.p1LP=Math.max(0,G.p1LP-dmg);
-    spawnDmgFx(tr,tc,dmg,'p1');
     setBlog('⚔ IA ATACA',`${attacker.card.name} inflige ${dmg} daño!`,'bb-atk');
+    DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:tr,c:tc});
     sfx('damage');
     if(G.p1LP<=0){endGame('p2'); return;}
+    if(G.p2LP<=0){endGame('p1'); return;}
     const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
     if(mon) mon.acted=true;
     return;
@@ -7043,24 +6587,27 @@ function aiCombat(fr,fc,tr,tc){
     destroyPiece('p1',tr,tc);
     const dmg=atkVal-defVal;
     if(defender.mode==='atk'){
-      G.p1LP=Math.max(0,G.p1LP-dmg);
-      spawnDmgFx(tr,tc,dmg,'p1');
+      DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:tr,c:tc});
     }
     sfx('destroy');
+    const [ar,ac] = desviado ? [fr,fc] : [tr,tc]; // Señuelo no mueve al atacante
     G.board[fr][fc].piece=null;
-    G.board[tr][tc].piece=attacker;
+    G.board[ar][ac].piece=attacker;
     const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
-    if(mon){mon.r=tr;mon.c=tc;mon.acted=true;}
+    if(mon){mon.r=ar;mon.c=ac;mon.acted=true;}
     setBlog('⚔ IA',`${attacker.card.name} destruyó a ${defender.card.name}!`,'bb-atk');
-    // Al avanzar, revisar trampas adyacentes
-    checkAdjacentTraps(tr,tc,'p2');
-    checkTrapOnCell(tr,tc,'p2');
-    if(G.gameOver) return;
+    DAL_TRAMPAS.alMorir('p1',defender.card,ar,ac);
     if(G.p1LP<=0){endGame('p2'); return;}
+    if(G.p2LP<=0){endGame('p1'); return;}
+    // Al avanzar, revisar trampas adyacentes
+    if(!desviado) checkAdjacentTraps(tr,tc,'p2');
+    if(G.gameOver) return;
   } else if(atkVal<defVal){
     destroyPiece('p2',fr,fc);
     const dmg=defVal-atkVal;
-    G.p2LP=Math.max(0,G.p2LP-dmg);
+    DAL_TRAMPAS.quitarLP('p2',dmg,{combate:true,r:fr,c:fc});
+    if(G.p2LP<=0){endGame('p1'); return;}
+    if(G.p1LP<=0){endGame('p2'); return;}
     sfx('destroy');
     setBlog('⚔ RECHAZADO',`${attacker.card.name} fue destruido.`,'bb-atk');
 
@@ -7092,6 +6639,8 @@ function endAITurn(){
     return;
   }
 
+  DAL_TRAMPAS.finTurno('p2');
+  if(G.gameOver) return;
   G.turn='p1';
   G.turnNum++;
   G.summoned=false;
