@@ -302,7 +302,7 @@
       <section class="pt-panel pt-linea"><span>Sonido y música</span><button type="button" class="pt-sec" id="ptSonido" aria-pressed="${!MUTED}">${MUTED ? 'Desactivado' : 'Activado'}</button></section>
       <section class="pt-panel pt-linea"><span>Tutorial en el próximo duelo</span><button type="button" class="pt-sec" id="ptTutorial" aria-pressed="${!PLAYER.tutorialDone}">${PLAYER.tutorialDone ? 'No mostrar' : 'Mostrar'}</button></section>
       <section class="pt-panel"><label>Sacrificios para invocar</label>
-        <div class="pt-dif pt-dos" role="radiogroup" aria-label="Regla de sacrificios">${[['actual', 'Actual', 'Niv. 4-5: 1 · 6-7: 2 · 8-9: 3'], ['propuesta', 'De prueba', 'Niv. 5-6: 1 · 7-8: 2 · 9: 3']].map(([k, t, d]) => `<button type="button" role="radio" aria-checked="${PLAYER.reglaSacrificios === k}" data-regla="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+        <div class="pt-dif pt-dos" role="radiogroup" aria-label="Regla de sacrificios">${[['nueva', 'Nueva', 'Niv. 5-6: 1 · 7-8: 2 · 9: 3'], ['anterior', 'Anterior', 'Niv. 4-5: 1 · 6-7: 2 · 8-9: 3']].map(([k, t, d]) => `<button type="button" role="radio" aria-checked="${PLAYER.reglaSacrificios === k}" data-regla="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
         <p>Vale igual para ti y para el rival. Se aplica desde el próximo duelo.</p></section>`;
     $id('ajustesCuerpo').querySelectorAll('[data-regla]').forEach((b) => { b.onclick = () => { PLAYER.reglaSacrificios = b.dataset.regla; saveGame(); pintarAjustes(); }; });
     $id('ptGuardar').onclick = () => {

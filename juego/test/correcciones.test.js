@@ -160,19 +160,22 @@ test('con cartas ocultas junto a una ruta, el jugador elige por dónde pasar', (
 });
 
 // ── Sacrificios ─────────────────────────────────────────────────────
-test('tabla de sacrificios: actual y propuesta', () => {
+test('tabla de sacrificios: nueva y anterior', () => {
   const f = (regla) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((lv) => R.sacrificios({ type: 'monster', lv }, regla));
-  assert.deepEqual(f('actual'), [0, 0, 0, 1, 1, 2, 2, 3, 3, 3]);
-  assert.deepEqual(f('propuesta'), [0, 0, 0, 0, 1, 1, 2, 2, 3, 3]);
+  assert.deepEqual(f('anterior'), [0, 0, 0, 1, 1, 2, 2, 3, 3, 3]);
+  assert.deepEqual(f('nueva'), [0, 0, 0, 0, 1, 1, 2, 2, 3, 3]);
   assert.equal(R.sacrificios({ type: 'spell' }), 0);
 });
 
 test('la regla elegida queda fija durante el duelo y se guarda', () => {
-  const j = crear(); assert.equal(j.ej('PLAYER.reglaSacrificios'), 'actual');
-  j.ej("PLAYER.reglaSacrificios='propuesta'"); j.duelo(); j.ej("PLAYER.reglaSacrificios='actual'");
-  assert.equal(j.ej('sacRequired({type:"monster",lv:4})'), 0);
-  const k = crear({ reglaSacrificios: 'propuesta', starterDeckId: 'dragons' }); k.ej('loadGame()');
-  assert.equal(k.ej('PLAYER.reglaSacrificios'), 'propuesta');
+  const j = crear(); assert.equal(j.ej('PLAYER.reglaSacrificios'), 'nueva');
+  j.ej("PLAYER.reglaSacrificios='anterior'"); j.duelo(); j.ej("PLAYER.reglaSacrificios='nueva'");
+  assert.equal(j.ej('sacRequired({type:"monster",lv:4})'), 1);
+  const k = crear({ reglaSacrificios: 'anterior', starterDeckId: 'dragons' }); k.ej('loadGame()');
+  assert.equal(k.ej('PLAYER.reglaSacrificios'), 'anterior');
+  // Una partida guardada con la versión de prueba toma la regla nueva
+  const v = crear({ reglaSacrificios: 'actual', starterDeckId: 'dragons' }); v.ej('loadGame()');
+  assert.equal(v.ej('PLAYER.reglaSacrificios'), 'nueva');
 });
 
 test('la IA no puede invocar sin pagar los mismos sacrificios', () => {

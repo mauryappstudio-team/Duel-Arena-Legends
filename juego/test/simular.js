@@ -2,7 +2,7 @@
 // maneja la misma lógica de juego/ia.js mirando el tablero desde su lado, así
 // que mide a la IA contra un rival constante, no contra una persona.
 //   node juego/test/simular.js <duelos por mazo> <easy|medium|hard> [nivel del jugador simulado]
-// REGLA=propuesta usa la tabla de sacrificios propuesta (juego/reglas.js)
+// REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
 const MAZOS = ['dragons', 'undead', 'nature', 'machines', 'ocean'];
@@ -38,7 +38,7 @@ MAZOS.forEach((mazo, k) => {
   for (let i = 0; i < Number(n); i++) {
     const j = crear(null, 1000 * k + i + 1); j.ej(BOT);
     j.ej(`globalThis.fin=null;const _e=endGame;endGame=(w)=>{if(!G.gameOver)fin=w;_e(w);};globalThis.act=[];const _s=setBlog;setBlog=(t,m,c)=>{if(t==='🪤 TRAMPA'||t==='🔄 CONTRAGOLPE'||t==='🌹 ESPINAS')act.push(String(m).split(':')[0]);_s(t,m,c);};
-      PLAYER.reglaSacrificios='${process.env.REGLA || 'actual'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';startBattle('${mazo}');`);
+      PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';startBattle('${mazo}');`);
     let t = 0;
     while (!j.ej('fin') && t++ < 120) {
       if (j.ej("G.turn==='p1'&&!G.finPendiente")) j.ej('turnoBot()');
@@ -55,4 +55,4 @@ MAZOS.forEach((mazo, k) => {
 });
 const total = Number(n) * MAZOS.length;
 res.turnos = +(res.turnos / total).toFixed(1);
-console.log(JSON.stringify({ ia: dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'actual', errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));
+console.log(JSON.stringify({ ia: dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));

@@ -6,7 +6,7 @@ Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Lo
 
 ## Resumen por nivel
 
-| Nivel | Cartas | ATK medio | ATK mín-máx | DEF media | Sacrificios hoy | Sacrificios propuestos |
+| Nivel | Cartas | ATK medio | ATK mín-máx | DEF media | Sacrificios antes | Sacrificios ahora |
 |---|---|---|---|---|---|---|
 | 1 | 12 | 663 | 500-800 | 704 | 0 | 0 |
 | 2 | 18 | 1064 | 900-1300 | 908 | 0 | 0 |
@@ -18,7 +18,7 @@ Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Lo
 | 8 | 7 | 2871 | 2600-3200 | 2771 | 3 | **2** |
 | 9 | 6 | 3217 | 3000-3500 | 2417 | 3 | 3 |
 
-La propuesta cambia los niveles 4, 6 y 8: 43 monstruos piden un sacrificio menos. Ninguno pide más.
+La regla nueva cambia los niveles 4, 6 y 8: 43 monstruos piden un sacrificio menos. Ninguno pide más.
 
 ## Monstruos cuyo efecto no tiene código propio
 
@@ -28,7 +28,7 @@ Gnomo Explorador (25), Pez Eléctrico (105), Goblin Ladrón (111), Pixie Travies
 
 ## Monstruos
 
-| Id | Carta | Nivel | ATK | DEF | Hábitat | Sacr. hoy | Sacr. prop. | Efecto |
+| Id | Carta | Nivel | ATK | DEF | Hábitat | Sacr. antes | Sacr. ahora | Efecto |
 |---|---|---|---|---|---|---|---|---|
 | 25 | Gnomo Explorador | 1 | 800 | 900 | Pradera | 0 | 0 | Al moverse junto a una carta boca abajo rival, la revela automáticamente. |
 | 105 | Pez Eléctrico | 1 | 800 | 700 | Océano | 0 | 0 | Al ser destruido inflige 200 de daño al monstruo que lo destruyó. |

@@ -42,14 +42,16 @@
     guardaespaldas: 175,       // Escudero Fiel
   };
 
-  // Sacrificios por nivel: el índice es el nivel
+  // Sacrificios por nivel: el índice es el nivel. 'nueva' es la regla del juego
+  // desde el 24/12/2026 (1-4: 0, 5-6: 1, 7-8: 2, 9-10: 3). Los nombres no coinciden
+  // con los de la versión de prueba, así las partidas guardadas toman la nueva.
   const SACRIFICIOS = {
-    actual: [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3],
-    propuesta: [0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3],
+    nueva: [0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3],
+    anterior: [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3],
   };
   function sacrificios(card, regla) {
     if (!card || card.type !== 'monster') return 0;
-    return (SACRIFICIOS[regla] || SACRIFICIOS.actual)[Math.min(10, Math.max(1, card.lv || 1))];
+    return (SACRIFICIOS[regla] || SACRIFICIOS.nueva)[Math.min(10, Math.max(1, card.lv || 1))];
   }
 
   /** Lo que `j` puede saber del tablero. */

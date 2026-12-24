@@ -25,7 +25,7 @@ Base: versión integrada 915 (PR 23). Rama: `claude/correcciones-prueba-mauricio
 
 ## Sacrificios: comprobación de equilibrio
 
-La regla actual sigue siendo la predeterminada. La propuesta se puede probar en Más → Ajustes → Sacrificios para invocar.
+**Decisión de Mauricio (24/12/2026):** la propuesta es la regla predeterminada, para el jugador y la IA. Niveles 1-4: ninguno; 5-6: uno; 7-8: dos; 9-10: tres. La anterior queda como opción en Ajustes → Sacrificios para invocar. En la tabla, «Actual» es la regla anterior.
 
 Simulación de 100 duelos por fila (20 por mazo) contra un jugador automático sencillo:
 
