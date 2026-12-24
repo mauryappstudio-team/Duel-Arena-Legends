@@ -217,8 +217,8 @@ Cinco rarezas, aplicadas en `juego/rarezas.js` por lo que hace cada carta y no p
 | Rareza | Cartas | % del catálogo | Referencia |
 |---|---|---|---|
 | Común | 109 | 49 % | 50 % |
-| Poco común | 60 | 27 % | 26 % |
-| Rara | 31 | 14 % | 14 % |
+| Poco común | 58 | 26 % | 26 % |
+| Rara | 33 | 15 % | 14 % |
 | Épica | 18 | 8 % | 8 % |
 | Legendaria | 6 | 3 % | 2 % |
 
@@ -232,14 +232,15 @@ Cinco rarezas, aplicadas en `juego/rarezas.js` por lo que hace cada carta y no p
 |---|---|---|
 | Sobre Común | Rara 10 % · Poco común 90 % | Rara 2 % · Poco común 20 % · Común 78 % |
 | Sobre Élite | Épica 10 % · Rara 90 % | Rara 10 % · Poco común 45 % · Común 45 % |
+| Sobre de reino | Rara 30 % · Poco común 70 % | Rara 4 % · Poco común 26 % · Común 70 % |
 | Sobre Premium | Legendaria 20 % · Épica 80 % | Épica 7 % · Rara 38 % · Poco común 55 % |
 | Sobre Legendario | Legendaria 100 % | Épica 40 % · Rara 60 % |
 
-Son las que usa el juego y las que muestra la tienda. El Sobre Premium ya no garantiza una legendaria: ahora solo hay seis en todo el catálogo. El Sobre Legendario solo sale en el Pase de Batalla. Ganar un duelo da tres cartas (75 % común, 25 % poco común cada una) y, un 15 % de las veces, una rara más.
+Son las que usa el juego y las que muestra la tienda. El Sobre Premium ya no garantiza una legendaria: ahora solo hay seis en todo el catálogo. El Sobre Legendario solo sale en el Pase de Batalla. Hay un **Sobre de reino** por cada uno de los cuatro (300 gemas o 750 monedas del juego): cada carta tiene un 80 % de probabilidad de ser de ese reino y el resto son de fuera de él. Dragón Marino y Medusa Glacial pasaron a raras para que el sobre de Océano no repitiera siempre la misma rara. Ganar un duelo da tres cartas (75 % común, 25 % poco común cada una) y, un 15 % de las veces, una rara más.
 
 ## 12. Pendiente de esta etapa
 
 - Revisar las demás cartas de la sección 5.
-- Mapa del mundo, sobres por reino, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
+- Mapa del mundo, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
 - Los mundos 8 y 10 de la campaña usan Oscuridad, un reino reservado: se dejaron como estaban.
 

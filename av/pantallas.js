@@ -158,7 +158,33 @@
     const R = root.DAL_RAREZAS;
     if (!R) return '';
     const o = R.probabilidades(packType === 'rare' ? 'elite' : packType);
-    return `<details class="avp-odds"><summary>Probabilidades</summary><p><b>Primera carta:</b> ${esc(o.primera)}</p><p><b>Cada una de las demás:</b> ${esc(o.resto)}</p></details>`;
+    return `<details class="avp-odds"><summary>Probabilidades</summary><p><b>Primera carta:</b> ${esc(o.primera)}</p><p><b>Cada una de las demás:</b> ${esc(o.resto)}</p>${o.tema ? `<p><b>De este reino:</b> ${o.tema} % de probabilidad en cada carta. Las otras son de fuera del reino.</p>` : ''}</details>`;
+  }
+
+  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando
+  const PRECIO_REINO = { gems: 300, coins: 750 };
+  function sobresReinoHtml() {
+    const N = root.DAL_REINOS;
+    const A = root.DAL_ARTE;
+    if (!N || !A) return '';
+    const cartas = getEngine().cards;
+    return `<div class="avp-sec-title">${icon('card')}<span>Sobres de los Reinos</span></div>
+      <div class="avp-packs-grid">${N.REINOS.map((r) => `<article class="avp-pack-card" style="--pk-col:${r.borde};">
+        <div class="avp-pack-art avp-pack-reino">
+          <img src="${PACK_ART.common}" alt="" width="256" height="340" decoding="async">
+          <span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>
+        </div>
+        <div class="avp-pack-info">
+          <div class="avp-pack-name"><span>${esc(r.nombre)}</span></div>
+          <div class="avp-pack-desc">5 cartas · 1 Poco común o Rara</div>
+          <div class="avp-pack-detail">Sobre todo cartas de ${esc(N.HABITATS[r.habitat].nombre)} · Sin Épicas ni Legendarias</div>
+          ${oddsHtml(r.id)}
+          <div class="avp-pack-pagos">
+            <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="buyPack('${r.id}',${PRECIO_REINO.gems},'gems')">${icon('gem')}<span>${PRECIO_REINO.gems} Gemas</span></button>
+            <button type="button" class="avp-btn avp-pack-buy avp-curr-coin" onclick="buyPack('${r.id}',${PRECIO_REINO.coins},'coins')">${icon('coin')}<span>${PRECIO_REINO.coins} Monedas</span></button>
+          </div>
+        </div>
+      </article>`).join('')}</div>`;
   }
 
   function rarMeta(rarity) {
@@ -909,6 +935,8 @@
           </article>`;
         }).join('')}
       </div>
+
+      ${sobresReinoHtml()}
 
       <div class="avp-odds-pase"><b>Sobre Legendario</b> · solo como recompensa del Pase de Batalla ${oddsHtml('legendary')}</div>
 

@@ -23,8 +23,8 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 90 | Guerrero del Océano | 4 | 1800 | 1400 | 0 | Común | Rara | Boceto | Lanzamiento |
 | 163 | Golem de Sal | 4 | 1300 | 1900 | 0 | Común | Rara | Boceto | Lanzamiento |
 | 203 | Arponero Abisal | 4 | 1750 | 1200 | 0 | Rara | Rara | Boceto | Lanzamiento |
-| 156 | Dragón Marino | 5 | 1800 | 1500 | 1 | Poco común | Rara | Boceto | Lanzamiento |
-| 158 | Medusa Glacial | 5 | 1700 | 1600 | 1 | Poco común | Rara | Boceto | Lanzamiento |
+| 156 | Dragón Marino | 5 | 1800 | 1500 | 1 | Rara | Rara | Boceto | Lanzamiento |
+| 158 | Medusa Glacial | 5 | 1700 | 1600 | 1 | Rara | Rara | Boceto | Lanzamiento |
 | 75 | Espíritu del Mar | 6 | 1900 | 2400 | 1 | Poco común | Épica | Boceto | Lanzamiento |
 | 204 | Guardián de la Fosa | 7 | 2300 | 2200 | 2 | Épica | Épica | Boceto | Lanzamiento |
 | 61 | Hidra Abismal | 9 | 3000 | 2400 | 3 | Épica | Legendaria | Realista | Lanzamiento |

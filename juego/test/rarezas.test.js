@@ -52,3 +52,15 @@ test('La ficha dice de dónde sale cada rareza', () => {
   eq(dice(224), 'Sobre Premium y Pase de Batalla'); eq(dice(29), 'Sobre Premium y Pase de Batalla'); eq(dice(208), 'Duelos, misiones y sobres'); eq(dice(3), 'Llegará con su reino, en otra temporada');
   eq(dice(61), 'Campaña y sobres Élite o Premium'); eq(dice(30), 'Sobre Premium. Desde Oro I, también: campaña y sobres Élite o Premium');
 });
+for (const z of R.REINOS) test(`Sobre de ${z.nombre}: 80 % de cartas del reino y variedad en cada rareza`, () => {
+  const az = semilla(11); const p = pozoDe(1); const n = 4000; let suyas = 0; const pr = {};
+  for (let i = 0; i < n; i++) { const l = Z.abrir(z.id, 5, p, az); eq(l.length, 5); l.forEach((c, k) => { if ((R.reinoDe(c) || {}).id === z.id) suyas++; assert.ok(!['epic', 'legendary'].includes(c.rarity)); eq(R.disponibilidad(c), 'lanzamiento'); if (!k) pr[c.rarity] = (pr[c.rarity] || 0) + 1; }); }
+  assert.ok(Math.abs(100 * suyas / (5 * n) - 80) < 1.5, `${suyas}`); assert.ok(Math.abs(100 * pr.rare / n - 30) < 2.5); eq(Z.probabilidades(z.id).tema, 80);
+  ['common', 'uncommon', 'rare'].forEach((r) => assert.ok(p(r).filter((c) => (R.reinoDe(c) || {}).id === z.id).length >= 3, `${z.nombre}: pocas ${r}`));
+});
+test('Los sobres de reino se pagan con gemas o monedas del juego, y sin saldo no se abren', () => {
+  for (const mon of ['gems', 'coins']) {
+    const j = crear(); j.ej(`PLAYER.gems=800;PLAYER.coins=800;for(const k in CARD_COPIES)delete CARD_COPIES[k];buyPack('reino_bosque',750,'${mon}')`); const total = () => Object.values(J(j, 'CARD_COPIES')).reduce((a, b) => a + b, 0);
+    eq(J(j, `PLAYER.${mon}`), 50); eq(total(), 5); j.ej(`buyPack('reino_bosque',750,'${mon}')`); eq(J(j, `PLAYER.${mon}`), 50); eq(total(), 5, 'sin saldo no da cartas');
+  }
+});
