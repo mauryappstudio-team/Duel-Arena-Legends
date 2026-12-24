@@ -23,6 +23,9 @@ const LOTE = {
 };
 const lote = {};
 for (const [k, ids] of Object.entries(LOTE)) ids.forEach((id) => { lote[id] = k; });
+// Lotes posteriores: los anota la rutina diaria (scripts/ilustraciones/rutina.py)
+const REG = path.join(raiz, 'av', 'ilustraciones-registro.json');
+if (fs.existsSync(REG)) for (const [id, c] of Object.entries(JSON.parse(fs.readFileSync(REG, 'utf8')).cartas)) lote[id] = c.fecha + ' · rutina diaria' + (c.trabajo === 'mejora' ? ' (mejora)' : '');
 const RAR = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' };
 const TIPO = { monster: 'Monstruo', spell: 'Magia', trap: 'Trampa' };
 const con = CARDS.filter((c) => REAL[c.id]);
