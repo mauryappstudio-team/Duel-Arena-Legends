@@ -257,9 +257,209 @@
    "id": 182,
    "estado": "lista",
    "descripcion": "dos brazaletes antiguos de oro entrelazados por una cinta de energía carmesí luminosa, con un gran rubí tallado en forma de estrella flotando en el centro que irradia luz cálida; sobre un pedestal de mármol claro con rosas rojas, al atardecer, sin personajes y sin ningún líquido."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "fondo",
+   "estado": "lista",
+   "descripcion": "portada: Paisaje vertical 9:16 sin personajes: a la izquierda, castillo de piedra sobre un acantilado con cascadas y bosque en tonos azules; a la derecha, volcán en erupción y ruinas con cielo violeta. Un rayo de luz dorada vertical divide el centro. El tercio inferior se oscurece hacia azul noche para poner botones encima. Centro despejado."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "caballero",
+   "estado": "lista",
+   "descripcion": "portada: Joven caballero adulto de cabello castaño despeinado y ojos azules, armadura plateada con filos dorados y capa roja, de medio cuerpo y de perfil mirando a la derecha, sonrisa decidida, sostiene un abanico de cartas azules brillantes con dorsos de estrella. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "hechicera",
+   "estado": "lista",
+   "descripcion": "portada: Hechicera adulta de cabello blanco y ojos violeta, túnica violeta con capucha y bordados dorados, de medio cuerpo y de perfil mirando a la izquierda, expresión segura, sostiene un abanico de cartas doradas y oscuras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "logotipo",
+   "estado": "lista",
+   "descripcion": "portada: Logotipo de videojuego con el texto exacto «DUEL ARENA» en letras metálicas doradas grandes y debajo «LEGENDS» en letras plateadas, sobre una placa azul noche con alas de metal dorado y una gema celeste tallada arriba. Ortografía exacta, sin ningún otro texto. Formato horizontal. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "marco-temporada",
+   "estado": "lista",
+   "descripcion": "portada: Marco ornamental horizontal vacío para un cartel: panel interior liso rojo oscuro, borde dorado grueso y una cabeza de dragón dorado a cada lado mirando hacia afuera. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "criaturas",
+   "estado": "lista",
+   "descripcion": "portada: Dos criaturas de cuerpo entero separadas, una al lado de la otra, vistas en tres cuartos: a la izquierda un lobo de hielo azul con aura celeste; a la derecha un gólem de roca volcánica con grietas de lava y aura naranja. Imponentes, no aterradoras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-1",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: mapa de pergamino con marcador rojo; tablilla con lista marcada; corona dorada; abanico de tres cartas azul, violeta y bronce. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-2",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: álbum violeta con estrella y esquinas doradas; coliseo de piedra con banderas rojas; copa dorada con laureles dorados; cofre rojo y dorado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-3",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 9 iconos de videojuego con volumen, en cuadrícula de 3 por 3 bien separados y del mismo tamaño: casa dorada; dos cartas azules; dos espadas cruzadas plateadas; tres personas en silueta plateada; bolso plateado; moneda de oro; diamante celeste; campana dorada; engranaje plateado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "boton-y-barra",
+   "estado": "lista",
+   "descripcion": "portada: Dos piezas de interfaz separadas, una encima de la otra: arriba un botón horizontal hexagonal alargado de oro brillante, vacío; abajo un marco horizontal ancho azul noche con borde dorado ornamentado y una punta central, vacío. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "estandartes",
+   "estado": "lista",
+   "descripcion": "portada: Dos estandartes verticales de tela separados, uno al lado del otro: el izquierdo azul con un emblema de león plateado, el derecho rojo con un emblema de dragón dorado, bordes dorados y punta triangular. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
   }
  ],
  "reservas": {
   "2026-12-24": "portada (aprobado por Mauricio el 23/12/2026)"
+ },
+ "portada": {
+  "boton-y-barra": {
+   "archivo": "av/portada-img/boton-y-barra.webp",
+   "tamano": [
+    672,
+    620
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/boton-y-barra.png",
+   "sha256": "7067042db637a21ae60b0d1df379e4c5845513b1e515e9e0b05232579061a77c"
+  },
+  "caballero": {
+   "archivo": "av/portada-img/caballero.webp",
+   "tamano": [
+    830,
+    1057
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/caballero.png",
+   "sha256": "6ff714e8748ab83434747f1a86e5572a46e5ebd55d2f5024e5dd886d05a2c9f6"
+  },
+  "criaturas": {
+   "archivo": "av/portada-img/criaturas.webp",
+   "tamano": [
+    1202,
+    661
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/criaturas.png",
+   "sha256": "0a4648373bb7e10839de40f6bfee109b98d2f66312860dd21a1e886c15dbd505"
+  },
+  "estandartes": {
+   "archivo": "av/portada-img/estandartes.webp",
+   "tamano": [
+    1012,
+    790
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/estandartes.png",
+   "sha256": "c2c4742c14e9440634db5e0ba6aa7a5976746b679ee06bf0325cf0d06e64373c"
+  },
+  "fondo": {
+   "archivo": "av/portada-img/fondo.webp",
+   "tamano": [
+    756,
+    1344
+   ],
+   "transparente": false,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/fondo.png",
+   "sha256": "a1fb1e4899eddee33113ed6005c1eae1b6cfee32f54ee5aa8b4219f7df7fde40"
+  },
+  "hechicera": {
+   "archivo": "av/portada-img/hechicera.webp",
+   "tamano": [
+    829,
+    994
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/hechicera.png",
+   "sha256": "585d30b9679ae043f8bbcc37b3778ed2c22f93091bf06d3b5033d5055be0b912"
+  },
+  "iconos-1": {
+   "archivo": "av/portada-img/iconos-1.webp",
+   "tamano": [
+    826,
+    762
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-1.png",
+   "sha256": "92dd027eb945ea31113f910f4f03cc77631a8ed5b6d0ecb3e2d8a3d9f2775dc6"
+  },
+  "iconos-2": {
+   "archivo": "av/portada-img/iconos-2.webp",
+   "tamano": [
+    790,
+    770
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-2.png",
+   "sha256": "f194e16430d3876508e0726c2b78af03acf68a55f68bdabce5a60b674089de61"
+  },
+  "iconos-3": {
+   "archivo": "av/portada-img/iconos-3.webp",
+   "tamano": [
+    780,
+    756
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-3.png",
+   "sha256": "5f7e212821cdc6efecaeb01c07c1fa889172550c6c05a9dbb271e57b47255d33"
+  },
+  "logotipo": {
+   "archivo": "av/portada-img/logotipo.webp",
+   "tamano": [
+    1168,
+    593
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/logotipo.png",
+   "sha256": "51e29b345470750dec1275dd16b233da503dad93acbc2d976fb4492015254ed3"
+  },
+  "marco-temporada": {
+   "archivo": "av/portada-img/marco-temporada.webp",
+   "tamano": [
+    1244,
+    357
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/marco-temporada.png",
+   "sha256": "5f7381ac5bdd382c797d878966f5223b51b673d9fa2584f0e49f67821c200f4d"
+  }
  }
 }

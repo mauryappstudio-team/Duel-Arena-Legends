@@ -149,13 +149,44 @@ def intento_portada(pieza):
     if any(i["id"] == pieza and i["estado"] == "pedida" for i in r["intentos"]): sys.exit("esa pieza ya tiene un intento abierto")
     r["intentos"].append({"fecha": hoy(), "id": pieza, "estado": "pedida", "descripcion": "portada: " + e[pieza]["texto"]}); guardar(r)
     print(f"anotada {pieza}; usadas hoy {usados(r)}/{MAX_DIA}")
-def sin_verde(im):
+def sin_verde(im, ajustar=True):
     """Quita el fondo verde plano (#00FF00 aproximado) y el reflejo verde de los bordes."""
     from PIL import ImageChops
     R, G, B = im.convert("RGB").split(); mx = ImageChops.lighter(R, B); exceso = ImageChops.subtract(G, mx)
     alfa = exceso.point([max(0, min(255, int(255 - (v - 30) * 255 / 90))) for v in range(256)])
     im = Image.merge("RGBA", (R, ImageChops.darker(G, mx), B, alfa)); caja = alfa.point(lambda v: 255 if v > 24 else 0).getbbox()
-    return im.crop(caja) if caja else im
+    return im.crop(caja) if caja and ajustar else im
+# Hojas con varias figuras: columnas x filas, iguales a PIEZAS en av/portada.js
+HOJAS = {"estandartes": (2, 1), "criaturas": (2, 1), "iconos-1": (2, 2), "iconos-2": (2, 2), "iconos-3": (3, 3), "boton-y-barra": (1, 2)}
+def aura_naranja(im):
+    """Resplandor naranja sobre verde: lo separa del fondo para que no quede amarillo verdoso."""
+    from PIL import ImageDraw
+    im = im.convert("RGB"); w, h = im.size; px = im.load(); K = px[3, 3]; F = (255, 120, 24)
+    marca = Image.new("L", (w + 2, h + 2), 255); m = marca.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if not (g > .62 * r and g > b + 40 and max(r, g) > 70): m[x + 1, y + 1] = 0
+    ImageDraw.floodfill(marca, (0, 0), 128)
+    d = [f - k for f, k in zip(F, K)]; n = sum(v * v for v in d); sal = sin_verde(im, False); s = sal.load()
+    for y in range(h):
+        for x in range(w):
+            if m[x + 1, y + 1] == 128:
+                a = sum((c - k) * v for c, k, v in zip(px[x, y], K, d)) / n
+                s[x, y] = F + (max(0, min(255, int((a - .04) * 265))),)
+    return sal
+def recortar(pieza, im):
+    """Quita el fondo; en las hojas centra cada figura en celdas del mismo tamaño."""
+    if pieza not in HOJAS: return sin_verde(im)
+    c, f = HOJAS[pieza]; w, h = im.size; figs = []
+    for k in range(c * f):
+        x, y = k % c, k // c; parte = im.crop((x * w // c, y * h // f, (x + 1) * w // c, (y + 1) * h // f))
+        fig = aura_naranja(parte) if (pieza, k) == ("criaturas", 1) else sin_verde(parte, False)
+        figs.append(fig.crop(fig.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()))
+    cw, ch = max(i.width for i in figs) + 8, max(i.height for i in figs) + 8; hoja = Image.new("RGBA", (cw * c, ch * f))
+    for k, i in enumerate(figs):  # las criaturas se apoyan en el suelo; lo demás va centrado
+        hoja.paste(i, (k % c * cw + (cw - i.width) // 2, k // c * ch + (ch - 4 - i.height if pieza == "criaturas" else (ch - i.height) // 2)))
+    return hoja
 def procesar_portada(bandeja):
     r = leer(); e = encargos()["piezas"]; os.makedirs(PORTADA, exist_ok=True); listas = []
     for f in sorted(glob.glob(os.path.join(bandeja, "portada_*.png"))):
@@ -167,7 +198,7 @@ def procesar_portada(bandeja):
         while os.path.exists(orig) and open(orig, "rb").read() != datos: orig = os.path.join(carpeta, f"{pieza}-{k}.png"); k += 1
         if not os.path.exists(orig): shutil.copy2(f, orig)
         im = Image.open(f).convert("RGB")
-        if e[pieza]["recorte"]: im = sin_verde(im)
+        if e[pieza]["recorte"]: im = recortar(pieza, im)
         im.save(os.path.join(PORTADA, pieza + ".webp"), "WEBP", quality=86, method=6)
         i["estado"] = "lista"
         r.setdefault("portada", {})[pieza] = {"archivo": f"av/portada-img/{pieza}.webp", "tamano": im.size, "transparente": e[pieza]["recorte"], "fecha": i["fecha"], "herramienta": "Gemini / Nano Banana",
