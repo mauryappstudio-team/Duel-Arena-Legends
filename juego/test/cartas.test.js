@@ -1,4 +1,4 @@
-// Las 23 cartas del primer lote (juego/cartas.js), jugadas por el jugador y por la IA.
+// Las cartas nuevas (juego/cartas.js), jugadas por el jugador y por la IA.
 const { test } = require('node:test'); const assert = require('node:assert/strict'); const eq = assert.equal;
 const { crear } = require('./arnes.js'); const { LISTA } = require('../cartas.js'); const R = require('../reinos.js');
 const F = 21; // Guerrero Común 1200/1000, sin efecto
@@ -74,8 +74,16 @@ carta(223, 'Alud: -300 ATK, y en montaña retrocede', (m) => {
   for (const [suelo, r] of [['ice', 2], ['mountain', 1]]) { const b = mesa(m.v); b.ej(`G.turn='${b.o}'`); b.suelo(suelo, [3, 3]); b.pon(b.v, 223, 3, 3); b.pon(b.o, F, 2, 1); b.mueve(b.o, 2, 1, [2, 2], [2, 3]); eq(b.en(r, 3), b.o + ':21'); eq(b.atk(r, 3), 900); }
 });
 
-test('las 23 cartas tienen prueba, identificador propio y ficha completa', () => {
-  eq(LISTA.length, 23); assert.deepEqual(LISTA.filter((c) => !hechas.has(c.id)).map((c) => c.id), []);
+carta(224, 'Dragón Esmeralda: refuerza a los vecinos de Bosque y cura al inicio del turno', (m) => {
+  m.pon(m.v, 224, 3, 3); m.pon(m.v, 211, 3, 4); m.pon(m.v, F, 3, 2); m.pon(m.v, 211, 5, 5); eq(m.atk(3, 4), 1450, 'fuera de bosque no');
+  m.suelo('forest', [3, 3]); eq(m.atk(3, 4), 1650); eq(m.def(3, 4), 1200); eq(m.atk(3, 2), 1200, 'solo Bosque'); eq(m.atk(5, 5), 1450, 'solo contiguos'); eq(m.atk(3, 3), 2800, 'a sí mismo no');
+  m.ej(`G.${m.v}LP=2000`); m.ej(`DAL_EFECTOS.inicioTurno('${m.v}')`); eq(m.lp(m.v), 2300); eq(m.lp(m.o), 4000);
+  m.pon(m.v, 211, 6, 1); m.ej(`DAL_EFECTOS.inicioTurno('${m.v}')`); eq(m.lp(m.v), 2600, 'máximo 300');
+  m.ej('G.board[3][3].piece.facedown=true'); m.ej(`DAL_EFECTOS.inicioTurno('${m.v}')`); eq(m.lp(m.v), 2600, 'boca abajo no'); eq(m.atk(3, 4), 1450);
+  m.ej(`G.board[3][3].piece.facedown=false;G.${m.v}LP=3900`); m.ej(`DAL_EFECTOS.inicioTurno('${m.v}')`); eq(m.lp(m.v), 4000, 'sin pasar del máximo');
+});
+test('las cartas nuevas tienen prueba, identificador propio y ficha completa', () => {
+  eq(LISTA.length, 24); assert.deepEqual(LISTA.filter((c) => !hechas.has(c.id)).map((c) => c.id), []);
   const j = crear(); const C = JSON.parse(j.ej('JSON.stringify(CARDS)')); eq(new Set(C.map((c) => c.id)).size, C.length); eq(new Set(C.map((c) => c.name)).size, C.length, 'nombres distintos');
   LISTA.forEach((c) => { const d = JSON.parse(j.ej(`JSON.stringify(DAL_FICHA.datos(CARDS.find(k=>k.id===${c.id}),{coleccion:true}))`)); assert.ok(d.nombre && d.efecto && d.filas.length >= 3, c.name); eq(R.disponibilidad(c), 'lanzamiento'); if (c.clan) eq(R.clase(c), 'especializada'); });
 });

@@ -4,7 +4,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 |  | Monstruos | Magias | Trampas | Total |
 |---|---|---|---|---|
-| Lanzamiento | 78 | 37 | 42 | 157 |
+| Lanzamiento | 79 | 37 | 42 | 158 |
 | Progresión | 0 | 10 | 6 | 16 |
 | Reservada | 50 | 0 | 0 | 50 |
 
@@ -53,7 +53,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 1 | Dragón Ancestral | 8 | 3200 | 2800 | 2 | Legendaria | Legendaria | Realista | Lanzamiento |
 | 67 | Dragón de Obsidiana | 9 | 3500 | 2300 | 3 | Épica | Legendaria | Realista | Lanzamiento |
 
-## Bosque: 19 monstruos
+## Bosque: 20 monstruos
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza | Rareza anterior | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
@@ -76,6 +76,7 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 | 213 | Ent Centenario | 6 | 1800 | 2400 | 1 | Rara | Rara | Boceto | Lanzamiento |
 | 8 | Bestia Salvaje | 7 | 2500 | 1400 | 2 | Rara | Épica | Realista | Lanzamiento |
 | 74 | Mantis Cazadora | 7 | 2600 | 1300 | 2 | Rara | Épica | Realista | Lanzamiento |
+| 224 | Dragón Esmeralda | 8 | 2800 | 2800 | 2 | Legendaria | Legendaria | Boceto | Lanzamiento |
 
 ## Montaña: 24 monstruos
 

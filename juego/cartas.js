@@ -3,7 +3,7 @@
  *
  *  Se suman al catálogo original de index.html, que no cambia. Primer lote
  *  (24/12/2026): 15 monstruos y las primeras magias y trampas ligadas a un
- *  reino. `clan` es el hábitat al que está ligada una magia o una trampa.
+ *  reino. La 224 es la legendaria de Bosque. `clan` es el hábitat al que está ligada una magia o una trampa.
  *  Los efectos están en efectos.js, reglas.js, trampas.js y magias.js.
  * ══════════════════════════════════════════════════════════════════ */
 (function (root) {
@@ -28,6 +28,7 @@
     m(213, 'Ent Centenario', 'beast', 'rare', 6, 1800, 2400, '🌳', 'forest', 'bg-beast', 'Cada vez que recibe un ataque y no es destruido, recuperas 100 LP.'),
     m(214, 'Cabra de Risco', 'beast', 'common', 1, 850, 800, '🐐', 'mountain', 'bg-ice', BASICA),
     m(215, 'Vigía de la Cumbre', 'warrior', 'common', 3, 1200, 1400, '🏔️', 'mountain', 'bg-ice', 'Mientras está en montaña, los efectos de las cartas rivales no pueden moverlo.'),
+    m(224, 'Dragón Esmeralda', 'dragon', 'legendary', 8, 2800, 2800, '🐉', 'forest', 'bg-beast', 'Boca arriba y en bosque: tus otros monstruos de Bosque contiguos ganan +200 ATK y DEF y, al inicio de tu turno, recuperas 100 LP por cada monstruo tuyo de Bosque boca arriba, hasta 300.'),
     magia(216, 'Marea Alta', 'rare', '🌊', 'ocean', 'tide', 'Tus monstruos de Océano pueden moverse 1 casilla más este turno.'),
     trampa(217, 'Remolino Oculto', 'rare', '🌀', 'ocean', 'whirlTrap', 'El monstruo que active esta trampa queda congelado 1 turno. Si la trampa está sobre océano: 2 turnos.'),
     magia(218, 'Furia Volcánica', 'rare', '🌋', 'volcano', 'fury', 'Tus monstruos de Volcán ganan +300 ATK hasta el fin del turno.'),

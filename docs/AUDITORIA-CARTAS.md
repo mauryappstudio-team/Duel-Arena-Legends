@@ -2,7 +2,7 @@
 
 Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Los sacrificios salen de `juego/reglas.js`.
 
-223 cartas: 128 monstruos, 47 magias y 48 trampas. No hay monstruos de nivel 10.
+224 cartas: 129 monstruos, 47 magias y 48 trampas. No hay monstruos de nivel 10.
 
 ## Resumen por nivel
 
@@ -15,10 +15,10 @@ Generado con `node juego/test/auditoria.js` a partir del catálogo del juego. Lo
 | 5 | 14 | 1757 | 1500-2000 | 1536 | 1 | 1 |
 | 6 | 15 | 2147 | 1800-2600 | 1933 | 2 | **1** |
 | 7 | 13 | 2208 | 1700-2600 | 2223 | 2 | 2 |
-| 8 | 7 | 2871 | 2600-3200 | 2771 | 3 | **2** |
+| 8 | 8 | 2863 | 2600-3200 | 2775 | 3 | **2** |
 | 9 | 6 | 3217 | 3000-3500 | 2417 | 3 | 3 |
 
-La regla nueva cambia los niveles 4, 6 y 8: 47 monstruos piden un sacrificio menos. Ninguno pide más.
+La regla nueva cambia los niveles 4, 6 y 8: 48 monstruos piden un sacrificio menos. Ninguno pide más.
 
 ## Monstruos cuyo efecto no tiene código propio
 
@@ -148,6 +148,7 @@ Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba p
 | 62 | Arcángel Caído | 8 | 2900 | 2700 | Montaña | 3 | 2 | Todos los monstruos aliados ganan +300 ATK mientras este esté en campo. |
 | 2 | Fénix Eterno | 8 | 2800 | 2200 | Montaña | 3 | 2 | La primera vez que sea destruido, revive al final del turno con 1500 ATK. |
 | 64 | Espectro del Caos | 8 | 2800 | 2600 | Oscuridad | 3 | 2 | Copia el efecto del último monstruo rival destruido en combate. |
+| 224 | Dragón Esmeralda | 8 | 2800 | 2800 | Bosque | 3 | 2 | Boca arriba y en bosque: tus otros monstruos de Bosque contiguos ganan +200 ATK y DEF y, al inicio de tu turno, recuperas 100 LP por cada monstruo tuyo de Bosque boca arriba, hasta 300. |
 | 68 | Reina de las Sombras | 8 | 2700 | 2800 | Oscuridad | 3 | 2 | Al activar una magia tuya: roba 1 carta adicional de tu mazo. |
 | 4 | Golem Titán | 8 | 2600 | 3400 | Tierra | 3 | 2 | Recibe solo la mitad del daño de monstruos con menos de 2000 ATK. |
 | 67 | Dragón de Obsidiana | 9 | 3500 | 2300 | Volcán | 3 | 3 | Sus ataques ignoran la DEF del monstruo defensor y hacen daño directo al rival. |

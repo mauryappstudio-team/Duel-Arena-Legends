@@ -25,7 +25,7 @@ test('todas las trampas del catálogo tienen un efecto definido', () => {
   const j = crear();
   assert.deepEqual([...j.ej("CARDS.filter(c=>c.type==='trap'&&!DAL_TRAMPAS.T[DAL_TRAMPAS.clave(c)]).map(c=>c.id)")], []);
   assert.equal(j.ej("CARDS.filter(c=>c.type==='trap').length"), 48);
-  assert.equal(j.ej('CARDS.length'), 223);
+  assert.equal(j.ej('CARDS.length'), 224);
 });
 
 caso('46 Trampa Divina destruye a quien la activa', (o, v) => { const j = mesa(o, v, 46); llega(j, v, FUERTE); assert.equal(vivo(j), false); assert.equal(j.ej(`G.${v}Mons.length`), 0); });

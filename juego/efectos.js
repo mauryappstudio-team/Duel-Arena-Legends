@@ -46,6 +46,9 @@
     }).length;
   }
   const junto = (m, r, c) => Math.abs(m.r - r) + Math.abs(m.c - c) === 1;
+  // Dragón Esmeralda: boca arriba y en bosque, refuerza a sus vecinos de Bosque
+  const esmeralda = (S, j, k, r, c, op) => (k.habitat === 'forest' ? 200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 224 && junto(m, r, c)
+    && S.board[m.r][m.c].terrain.id === 'forest' && !S.board[m.r][m.c].piece.facedown) : 0);
   function valorAtk(S, p, r, c, op = {}) {
     if (p.type === 'avatar') return 500;
     const k = p.card; const id = ef(k); const j = p.player; const o = otro(j);
@@ -67,6 +70,7 @@
     if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'mountain').length;
     if (id === 178 && t.id === 'volcano') v += 200;
     if (id === 212 && cuenta((m) => m.card.habitat === 'forest' && junto(m, r, c))) v += 150;
+    v += esmeralda(S, j, k, r, c, op);
     if (id === 100 && turno === j) {
       // Turno del rival inmediatamente anterior a este
       const ult = yo(j) ? S.turnNum - 1 : S.turnNum;
@@ -83,6 +87,7 @@
     if (id === 104 && vecinas(r, c).some(([a, b]) => S.board[a][b].terrain.id === 'earth')) v += 200;
     if (id === 202 && t.id === 'ocean') v += 200;
     v += 100 * aliados(S, j, r, c, op, (m) => ef(m.card) === 210 && junto(m, r, c) && S.board[m.r][m.c].terrain.id === 'forest');
+    v += esmeralda(S, j, k, r, c, op);
     if (t.id === 'earth') v += 200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 98 && junto(m, r, c));
     return Math.max(0, v);
   }
@@ -504,6 +509,10 @@
       const id = ef(m.card); const t = terr(m.r, m.c);
       const hueco = () => vecinas(m.r, m.c).find(([a, b]) => libre(a, b));
       if (id === 161 && t === 'prairie') { const n = curar(j, 100); if (n) avisa('☀️ GUERRERO SOLAR', `${nombre(p)}: +${n} LP.`, 'bb-ok'); }
+      if (id === 224 && t === 'forest' && !p.facedown) {
+        const n = curar(j, Math.min(300, 100 * mons(j).filter((x) => x.card.habitat === 'forest' && !pieza(x.r, x.c).facedown).length));
+        if (n) avisa('🐉 DRAGÓN ESMERALDA', `${nombre(p)}: +${n} LP.`, 'bb-ok');
+      }
       if (id === 177 && t === 'mountain' && robar(j)) avisa('🎶 CANTOR', `${nombre(p)}: 1 carta adicional.`, 'bb-ok');
       if (id === 165 && t === 'forest') { // Druida: trampa común que se activa por cercanía
         const l = CARDS.filter((k) => k.type === 'trap' && (k.rarityBase || k.rarity) === 'common' && (T().T[T().clave(k)] || {}).en === 'cerca'); const x = hueco();

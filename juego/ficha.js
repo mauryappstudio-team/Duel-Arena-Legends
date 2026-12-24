@@ -61,7 +61,15 @@
   const INMEDIATO = 'Inmediato: se resuelve al activarse.';
 
   // Monstruos: el momento se lee del propio texto de la carta
+  // Dónde sale cada rareza (juego/rarezas.js, campaña y misiones)
+  const ORIGEN = {
+    common: 'Duelos, misiones y sobres', uncommon: 'Duelos y sobres', rare: 'Duelos, campaña, misiones y sobres',
+    epic: 'Campaña y sobres Élite o Premium', legendary: 'Sobre Premium y Pase de Batalla',
+  };
+  const origen = (card, e) => (e === 'reserva' ? 'Llegará con su reino, en otra temporada'
+    : e === 'progresion' && card.rarity !== 'legendary' ? `Sobre Premium. Desde Oro I, también: ${ORIGEN[card.rarity].toLowerCase().replace('élite', 'Élite').replace('premium', 'Premium')}` : ORIGEN[card.rarity] || ORIGEN.common);
   const CUANDO_MONSTRUO = [
+    [/^boca arriba y en bosque/i, 'Siempre que esté boca arriba en bosque. La recuperación, al comenzar tu turno.'],
     [/^(sin efecto|unidad de combate básica)/i, null],
     [/no puede ser destruid[oa]/i, 'Siempre, mientras está en el tablero.'],
     [/^(al ser|al) invoca/i, 'Al ser invocado.'],
@@ -126,7 +134,7 @@
       const r = N.reinoDe(card); const e = N.disponibilidad(card);
       if (r) d.filas.push([card.type === 'monster' ? 'Reino' : 'Afinidad', r.nombre]);
       if (card.type !== 'monster') d.filas.push(['Uso', N.clase(card) === 'especializada' ? `Especializada: pensada para monstruos o casillas de ${TERRENO[card.clan]}` : N.clase(card) === 'combinacion' ? 'De combinación: sirve en cualquier mazo' : 'Universal: sirve en cualquier mazo']);
-      d.filas.push(['Cómo se consigue', { lanzamiento: 'Duelos, campaña, misiones y sobres', progresion: 'Sobres premium, o en cualquier sobre desde Oro I', reserva: 'Llegará con su reino, en otra temporada' }[e]]);
+      d.filas.push(['Cómo se consigue', origen(card, e)]);
     }
     if (d.cuando) d.filas.push(['Se activa', d.cuando]);
     if (d.dura) d.filas.push(['Duración', d.dura]);

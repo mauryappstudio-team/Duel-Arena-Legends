@@ -3,6 +3,7 @@
 // que mide a la IA contra un rival constante, no contra una persona.
 //   node juego/test/simular.js <duelos por mazo> <easy|medium|hard> [nivel del jugador simulado]
 // DESDE=<n> empieza en otra semilla, para repartir los duelos en procesos
+// CAMBIO=reino_x:8,74:224 pone la última carta en lugar de cada una de las otras, para medir su fuerza
 // REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
@@ -45,6 +46,7 @@ MAZOS.forEach((mazo, k) => {
     const otros = REINOS.filter((r) => r !== mazo); const rival = otros[i % otros.length];
     const cob = mazo === 'prueba';
     const j = crear(null, 1000 * k + i + 1 + Number(process.env.DESDE || 0)); j.ej(BOT);
+    if (process.env.CAMBIO) { const [z, a, b] = process.env.CAMBIO.split(':'); j.ej(`{const d=DECKS.find(x=>x.id==='${z}');d.cardIds=d.cardIds.map(i=>[${a}].includes(i)?${b}:i);}`); }
     j.ej(`globalThis.fin=null;const _e=endGame;endGame=(w)=>{if(!G.gameOver)fin=w;_e(w);};globalThis.act=[];const _s=setBlog;setBlog=(t,m,c)=>{if(t==='🪤 TRAMPA'||t==='🔄 CONTRAGOLPE'||t==='🌹 ESPINAS')act.push(String(m).split(':')[0]);_s(t,m,c);};
       PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv,c.id]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';${cob ? `{const l=${JSON.stringify(LOS52)};const mz=()=>shuffle([...l]).slice(0,28).concat([35,36,41,42,44,45,51,55,58,60,129,140]);DECKS.push({id:'prueba',name:'P',cardIds:mz()},{id:'prueba2',name:'P2',cardIds:mz()});globalThis.pel=[];const _c=DAL_EFECTOS.combate;DAL_EFECTOS.combate=(v,a,b,c,d,...x)=>{[[a,b],[c,d]].forEach(q=>{const z=G.board[q[0]][q[1]].piece;if(z&&z.type==='monster')pel.push([z.player,z.card.id]);});return _c(v,a,b,c,d,...x);};}` : ''}{const _i=initGame;initGame=(d,a,o)=>_i(d,a,{...o,mazoRival:'${cob ? 'prueba2' : rival}'});}startBattle('${mazo}');`);
     let t = 0;

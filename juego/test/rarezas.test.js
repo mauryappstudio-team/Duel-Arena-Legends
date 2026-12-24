@@ -47,3 +47,8 @@ test('Comprar un sobre en el juego cobra, suma 5 copias y no usa dinero real', (
 test('El Druida sigue eligiendo entre las mismas trampas básicas que antes', () => {
   assert.ok(C.filter((c) => c.rarityBase === 'common').length > 70); eq(C.find((c) => c.id === 56).rarityBase, 'common'); eq(C.find((c) => c.id === 51).rarityBase, 'rare');
 });
+test('La ficha dice de dónde sale cada rareza', () => {
+  const dice = (id) => J(m, `DAL_FICHA.datos(CARDS.find(c=>c.id===${id}),{coleccion:true}).filas`).find((f) => f[0] === 'Cómo se consigue')[1];
+  eq(dice(224), 'Sobre Premium y Pase de Batalla'); eq(dice(29), 'Sobre Premium y Pase de Batalla'); eq(dice(208), 'Duelos, misiones y sobres'); eq(dice(3), 'Llegará con su reino, en otra temporada');
+  eq(dice(61), 'Campaña y sobres Élite o Premium'); eq(dice(30), 'Sobre Premium. Desde Oro I, también: campaña y sobres Élite o Premium');
+});

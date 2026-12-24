@@ -4,11 +4,11 @@ Informe del 24/12/2026. Los datos salen del código (`node juego/test/inventario
 
 ## 1. El catálogo
 
-Las cifras de la auditoría eran correctas: 200 cartas, 113 monstruos, 43 magias y 44 trampas. Con el primer lote son **223: 128 monstruos, 47 magias y 48 trampas**.
+Las cifras de la auditoría eran correctas: 200 cartas, 113 monstruos, 43 magias y 44 trampas. Con el primer lote y la legendaria de Bosque son **224: 129 monstruos, 47 magias y 48 trampas**.
 
 |  | Monstruos | Magias | Trampas | Total |
 |---|---|---|---|---|
-| Lanzamiento | 78 | 37 | 42 | 157 |
+| Lanzamiento | 79 | 37 | 42 | 158 |
 | Progresión | 0 | 10 | 6 | 16 |
 | Reservada | 50 | 0 | 0 | 50 |
 
@@ -30,7 +30,7 @@ Magias y trampas afines: Trueno Devastador, Catapulta de Luz, Catapulta Mágica,
 
 **Guardianes del Bosque**
 
-Monstruos: Bestia Salvaje, Elfo Arquero, Serpiente Venenosa, Duende Veloz, Mantis Cazadora, Araña Tejedora, Oso Berserker, Dríada del Bosque, Guerrera Amazona, Eslime Venenoso, Hobgoblin, Sapo Venenoso, Druida del Bosque, Señor de los Lobos, Pixie Traviesa, Ciervo de Musgo, Cazadora de Zarzas, Guardabosques, Ent Centenario.
+Monstruos: Bestia Salvaje, Elfo Arquero, Serpiente Venenosa, Duende Veloz, Mantis Cazadora, Araña Tejedora, Oso Berserker, Dríada del Bosque, Guerrera Amazona, Eslime Venenoso, Hobgoblin, Sapo Venenoso, Druida del Bosque, Señor de los Lobos, Pixie Traviesa, Ciervo de Musgo, Cazadora de Zarzas, Guardabosques, Ent Centenario, Dragón Esmeralda.
 
 Magias y trampas afines: Curación, Poción Menor, Agujas Venenosas, Trampa Básica, Invocación Masiva, Curación Mayor, Elixir Menor, Campo Minado, Cactus Trampa, Viento Favorable, Trampa Multiplicada, Barrera de Luz, Trampa Espejo, Nube Tóxica, Savia Vital, Raíces Vivas.
 
@@ -97,10 +97,10 @@ Con 25 monstruos distintos por reino y esta curva de referencia: niveles 1 a 9 =
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Imperio del Océano | 1 (**faltan 1**) | 3 (**faltan 1**) | 3 (**faltan 1**) | 4 (**faltan 1**) | 2 (**faltan 1**) | 1 (**faltan 2**) | 1 (**faltan 1**) | 0 (**faltan 1**) | 3 | 9 | 2 | 7 |
 | Imperio del Fuego | 1 (**faltan 1**) | 2 (**faltan 2**) | 3 (**faltan 1**) | 3 (**faltan 2**) | 1 (**faltan 2**) | 2 (**faltan 1**) | 3 | 1 | 1 | 9 | 1 | 8 |
-| Guardianes del Bosque | 3 | 2 (**faltan 2**) | 3 (**faltan 1**) | 4 (**faltan 1**) | 3 | 2 (**faltan 1**) | 2 | 0 (**faltan 1**) | 0 (**faltan 1**) | 7 | 1 | 6 |
+| Guardianes del Bosque | 3 | 2 (**faltan 2**) | 3 (**faltan 1**) | 4 (**faltan 1**) | 3 | 2 (**faltan 1**) | 2 | 1 | 0 (**faltan 1**) | 6 | 1 | 5 |
 | Guardianes de la Montaña | 1 (**faltan 1**) | 4 | 3 (**faltan 1**) | 6 | 1 (**faltan 2**) | 4 | 3 | 2 | 0 (**faltan 1**) | 5 | 4 | 1 |
 
-En total faltan 30 y sobran 8 en niveles ya cubiertos: la diferencia es 22. Antes del primer lote eran 45, 8 y 37, tu estimación. **No hacen falta todos para lanzar:** las cuatro barajas ya funcionan; lo que falta es variedad.
+En total faltan 29 y sobran 8 en niveles ya cubiertos: la diferencia es 21. Antes del primer lote eran 45, 8 y 37, tu estimación. **No hacen falta todos para lanzar:** las cuatro barajas ya funcionan; lo que falta es variedad.
 
 ## 7. Primer lote: 23 cartas, creadas
 
@@ -208,7 +208,7 @@ Al lanzar las 43 magias una por una desde cada lado, 27 no hacían nada en manos
 
 ## 10. Ilustraciones
 
-42 de 223 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 121 cartas que usan las barajas iniciales faltan 106. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (55), sus magias y trampas (51), resto del lanzamiento (29) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
+42 de 224 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 121 cartas que usan las barajas iniciales faltan 106. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (55), sus magias y trampas (51), resto del lanzamiento (30) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
 
 ## 11. Rarezas y sobres
 
@@ -220,9 +220,9 @@ Cinco rarezas, aplicadas en `juego/rarezas.js` por lo que hace cada carta y no p
 | Poco común | 60 | 27 % | 26 % |
 | Rara | 31 | 14 % | 14 % |
 | Épica | 18 | 8 % | 8 % |
-| Legendaria | 5 | 2 % | 2 % |
+| Legendaria | 6 | 3 % | 2 % |
 
-**Legendarias:** Dragón Ancestral, Fénix Eterno, Rey Lich, Tormenta Absoluta, Kraken Primordial. Ninguna está en las barajas iniciales, y Bosque todavía no tiene legendaria propia.
+**Legendarias:** Dragón Ancestral, Fénix Eterno, Rey Lich, Tormenta Absoluta, Kraken Primordial, Dragón Esmeralda. Ninguna está en las barajas iniciales. Dragón Esmeralda (224) se creó para que Bosque tuviera la suya: con tres copias en el mazo, Bosque sube a 62 puntos; con tres Dragones Ancestrales, Fuego sube a 69 (160 duelos cada prueba).
 
 **Épicas:** Señor del Vacío, Resurrección Mayor, Trampa Divina, Contragolpe, Hidra Abismal, Arcángel Caído, Espectro del Caos, Leviatán Eterno, Titán Solar, Dragón de Obsidiana, Apocalipsis, Libro de la Vida, Intercambio Divino, Portal Dimensional, Juicio Final, Trampa Maestra, Pacto con el Diablo, Guardián de la Fosa.
 
@@ -235,7 +235,7 @@ Cinco rarezas, aplicadas en `juego/rarezas.js` por lo que hace cada carta y no p
 | Sobre Premium | Legendaria 20 % · Épica 80 % | Épica 7 % · Rara 38 % · Poco común 55 % |
 | Sobre Legendario | Legendaria 100 % | Épica 40 % · Rara 60 % |
 
-Son las que usa el juego y las que muestra la tienda. El Sobre Premium ya no garantiza una legendaria: ahora solo hay cinco en todo el catálogo. El Sobre Legendario solo sale en el Pase de Batalla. Ganar un duelo da tres cartas (75 % común, 25 % poco común cada una) y, un 15 % de las veces, una rara más.
+Son las que usa el juego y las que muestra la tienda. El Sobre Premium ya no garantiza una legendaria: ahora solo hay seis en todo el catálogo. El Sobre Legendario solo sale en el Pase de Batalla. Ganar un duelo da tres cartas (75 % común, 25 % poco común cada una) y, un 15 % de las veces, una rara más.
 
 ## 12. Pendiente de esta etapa
 
