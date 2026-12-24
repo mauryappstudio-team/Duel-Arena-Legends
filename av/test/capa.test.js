@@ -32,7 +32,7 @@ test('ilustraciones realistas v0.2: archivo local existente, ficha y texto escap
   const ids = Object.keys(ARTE.REAL).map(Number);
   assert.ok(ids.length >= 28, 'al menos 28 ilustraciones realistas');
   for (const id of ids) {
-    const c = CARDS.find((x) => x.id === id);
+    const c = CARDS.concat(require('../../scripts/ilustraciones/cartas_nuevas.json')).find((x) => x.id === id);
     assert.ok(c, `carta ${id} existe en el catálogo`);
     assert.ok(['monster', 'spell', 'trap'].includes(c.type), 'desde 2026-12-23 también hay arte de magias y trampas');
     const src = ARTE.realSrc(c);

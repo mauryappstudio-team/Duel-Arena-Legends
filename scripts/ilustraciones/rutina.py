@@ -39,8 +39,8 @@ def guardar(r):
 def catalogo():
     js = r"""const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const i=h.indexOf('const CARDS = [');
 let d=0;const j=h.indexOf('[',i);for(let k=j;k<h.length;k++){if(h[k]==='[')d++;else if(h[k]===']'&&--d===0){
-const C=Function('return '+h.slice(j,k+1))();const R=require('./av/arte.js').REAL;
-console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.monType||'',rareza:c.rarity,nivel:c.lv||0,terreno:c.habitat||'',efecto:c.effect||'',arte:R[c.id]||''}))));break}}"""
+const C=Function('return '+h.slice(j,k+1))();require('./scripts/ilustraciones/cartas_nuevas.json').forEach(n=>{if(!C.some(c=>c.id===n.id))C.push(n)});const R=require('./av/arte.js').REAL;
+console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.monType||'',rareza:c.rarity,nivel:c.lv||0,terreno:c.habitat||c.clan||'',efecto:c.effect||'',arte:R[c.id]||''}))));break}}"""
     s = subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, check=True).stdout
     return json.loads(s.decode("utf-8"))
 def usados(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada")
