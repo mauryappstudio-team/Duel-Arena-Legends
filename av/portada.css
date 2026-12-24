@@ -196,3 +196,7 @@ html.av-on .av-carta:has(.db-copias em) .av-c-pie{bottom:50px}
 html.av-on #dbGrid .av-c-meta,html.av-on #dbGrid .av-c-cnt{display:none}
 html.av-on #dbGrid .av-c-dim{opacity:1}html.av-on #dbGrid .av-c-dim .av-c-arte{filter:brightness(.5)}
 html.av-on #scr-title.pt-activa::before,html.av-on #scr-title.pt-activa::after{display:none !important}
+
+/* Área táctil de 44 px para los botones pequeños de la cabecera (orden 915) */
+#ptPortada .pt-ico::after,#ptPortada .pt-mon::after{content:'';position:absolute;inset:-5px -2px}
+#ptPortada .pt-mon{position:relative}
