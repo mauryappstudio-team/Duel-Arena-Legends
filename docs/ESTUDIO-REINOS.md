@@ -210,9 +210,35 @@ Al lanzar las 43 magias una por una desde cada lado, 27 no hacían nada en manos
 
 42 de 223 cartas tienen ilustración realista; 9 de ellas son de reinos reservados y se conservan. De las 121 cartas que usan las barajas iniciales faltan 106. La cola nueva (`cola-ilustraciones.json`) sigue este orden: monstruos de las barajas (55), sus magias y trampas (51), resto del lanzamiento (29) y avanzadas (5). Las reservadas no entran. A 12 por día, las barajas estarían completas en unos 9 días.
 
-## 11. Pendiente de esta etapa
+## 11. Rarezas y sobres
 
-- **Rareza en cinco categorías:** el inventario trae una propuesta (alrededor de 50 / 26 / 14 / 8 / 2 %), calculada por el efecto y no por el nivel. El juego usa todavía las cuatro de siempre, porque cambiarla modifica los sobres.
+Cinco rarezas, aplicadas en `juego/rarezas.js` por lo que hace cada carta y no por su nivel. La propuesta automática del inventario se descartó: desempataba por número de carta y no dejaba ningún monstruo legendario.
+
+| Rareza | Cartas | % del catálogo | Referencia |
+|---|---|---|---|
+| Común | 109 | 49 % | 50 % |
+| Poco común | 60 | 27 % | 26 % |
+| Rara | 31 | 14 % | 14 % |
+| Épica | 18 | 8 % | 8 % |
+| Legendaria | 5 | 2 % | 2 % |
+
+**Legendarias:** Dragón Ancestral, Fénix Eterno, Rey Lich, Tormenta Absoluta, Kraken Primordial. Ninguna está en las barajas iniciales, y Bosque todavía no tiene legendaria propia.
+
+**Épicas:** Señor del Vacío, Resurrección Mayor, Trampa Divina, Contragolpe, Hidra Abismal, Arcángel Caído, Espectro del Caos, Leviatán Eterno, Titán Solar, Dragón de Obsidiana, Apocalipsis, Libro de la Vida, Intercambio Divino, Portal Dimensional, Juicio Final, Trampa Maestra, Pacto con el Diablo, Guardián de la Fosa.
+
+### Probabilidades
+
+| Sobre | Primera carta | Cada una de las demás |
+|---|---|---|
+| Sobre Común | Rara 10 % · Poco común 90 % | Rara 2 % · Poco común 20 % · Común 78 % |
+| Sobre Élite | Épica 10 % · Rara 90 % | Rara 10 % · Poco común 45 % · Común 45 % |
+| Sobre Premium | Legendaria 20 % · Épica 80 % | Épica 7 % · Rara 38 % · Poco común 55 % |
+| Sobre Legendario | Legendaria 100 % | Épica 40 % · Rara 60 % |
+
+Son las que usa el juego y las que muestra la tienda. El Sobre Premium ya no garantiza una legendaria: ahora solo hay cinco en todo el catálogo. El Sobre Legendario solo sale en el Pase de Batalla. Ganar un duelo da tres cartas (75 % común, 25 % poco común cada una) y, un 15 % de las veces, una rara más.
+
+## 12. Pendiente de esta etapa
+
 - Revisar las demás cartas de la sección 5.
 - Mapa del mundo, sobres por reino, fragmentos, ligas Maestro y Legendario, historia, tráiler y sonidos nuevos.
 - Los mundos 8 y 10 de la campaña usan Oscuridad, un reino reservado: se dejaron como estaban.

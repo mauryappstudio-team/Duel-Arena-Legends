@@ -13,12 +13,7 @@ const LOS52 = require('./auditoria52.json');
 const mon = C.filter((c) => c.type === 'monster');
 const basica = (c) => c.type === 'monster' && /^(unidad de combate básica)|sin efecto especial/i.test(c.effect || 'sin efecto especial');
 
-// Rareza propuesta: ordena por fuerza del efecto y rareza actual, sin mirar el
-// nivel, y corta en 50/26/14/8/2 %. Es una propuesta: el juego usa la actual.
-const base = { common: 0, rare: 10, epic: 20, legendary: 30 };
-const orden = [...C].sort((a, b) => { const p = (c) => base[c.rarity] + (R.AVANZADAS.includes(c.id) ? 12 : 0) - (basica(c) ? 3 : 0); return p(b) - p(a) || a.id - b.id; });
-const cortes = [['Legendaria', 0.02], ['Épica', 0.08], ['Rara', 0.14], ['Poco común', 0.26], ['Común', 1]].map(([n, k]) => [n, Math.round(k * C.length)]); const rareza = {};
-{ let i = 0; cortes.forEach(([n, k]) => { for (let q = 0; q < k && i < orden.length; q++) rareza[orden[i++].id] = n; }); }
+const Z = require('../rarezas.js'); const rareza = {}; C.forEach((c) => { rareza[c.id] = Z.nombre(c.rarity); });
 
 // Problemas que se ven comparando el catálogo consigo mismo o leyendo el efecto
 const NOTA = {
@@ -39,7 +34,7 @@ const CLASE = { universal: 'Universal', combinacion: 'De combinación', especial
 const filas = C.map((c) => {
   const d = F(c); const r = R.reinoDe(c); const di = R.disponibilidad(c);
   const barajas = R.REINOS.filter((x) => x.mazo[c.id] || x.reserva[c.id]).map((x) => x.nombre);
-  return { Id: c.id, Nombre: c.name, Tipo: d.tipo, Nivel: c.lv || '', ATK: c.atk || '', DEF: c.def || '', 'Hábitat': c.type === 'monster' ? d.habitat : '', 'Reino o afinidad': r ? r.nombre : '', 'Barajas iniciales': barajas.join(' / '), 'Rareza actual': d.rareza, 'Rareza propuesta': rareza[c.id],
+  return { Id: c.id, Nombre: c.name, Tipo: d.tipo, Nivel: c.lv || '', ATK: c.atk || '', DEF: c.def || '', 'Hábitat': c.type === 'monster' ? d.habitat : '', 'Reino o afinidad': r ? r.nombre : '', 'Barajas iniciales': barajas.join(' / '), 'Rareza': d.rareza, 'Rareza anterior': Z.nombre(c.rarityBase),
     Sacrificios: c.type === 'monster' ? REG.sacrificios(c, 'nueva') : '', Efecto: c.effect || '', 'Se activa': d.cuando || '', 'Duración': d.dura || '', Clase: CLASE[R.clase(c)], 'Código del efecto': basica(c) ? 'No necesita' : c.type !== 'monster' || LOS52.includes(c.id) || c.id > 200 ? 'Implementado, con prueba propia' : 'Implementado',
     'Ilustración': arte.has(c.id) ? 'Realista' : 'Boceto', Disponibilidad: DISP[di], 'Temporada o desbloqueo': di === 'reserva' ? `Al abrir ${d.habitat}` : di === 'progresion' ? 'Oro I o sobre premium' : 'Temporada 1', 'Posibles problemas': problemas(c), _c: c };
 });
@@ -52,9 +47,9 @@ if (require.main === module) {
   const o = ['# Inventario maestro de cartas', '', 'Generado con `node juego/test/inventario.js`. La versión con todas las columnas (efecto, activación y duración) está en `inventario-cartas.csv`, que se abre en Excel.', ''];
   const n = (f) => filas.filter(f).length;
   o.push(T(['', 'Monstruos', 'Magias', 'Trampas', 'Total'], ['Lanzamiento', 'Progresión', 'Reservada'].map((d) => [d, ...['Monstruo', 'Magia', 'Trampa'].map((t) => n((f) => f.Disponibilidad === d && f.Tipo === t)), n((f) => f.Disponibilidad === d)])));
-  const cols = ['Id', 'Nombre', 'Nivel', 'ATK', 'DEF', 'Sacrificios', 'Rareza actual', 'Rareza propuesta', 'Ilustración', 'Disponibilidad'];
+  const cols = ['Id', 'Nombre', 'Nivel', 'ATK', 'DEF', 'Sacrificios', 'Rareza', 'Rareza anterior', 'Ilustración', 'Disponibilidad'];
   Object.entries(R.HABITATS).forEach(([h, x]) => { const l = filas.filter((f) => f._c.habitat === h && f.Tipo === 'Monstruo').sort((a, b) => a.Nivel - b.Nivel || a.Id - b.Id); o.push(`## ${x.nombre}${x.activo ? '' : ' (reservado)'}: ${l.length} monstruos`, '', T(cols, l.map((f) => cols.map((k) => f[k])))); });
-  const c2 = ['Id', 'Nombre', 'Clase', 'Reino o afinidad', 'Rareza actual', 'Rareza propuesta', 'Ilustración', 'Disponibilidad', 'Efecto'];
+  const c2 = ['Id', 'Nombre', 'Clase', 'Reino o afinidad', 'Rareza', 'Rareza anterior', 'Ilustración', 'Disponibilidad', 'Efecto'];
   for (const t of ['Magia', 'Trampa']) o.push(`## ${t}s`, '', T(c2, filas.filter((f) => f.Tipo === t).map((f) => c2.map((k) => f[k] || '—'))));
   fs.writeFileSync(path.join(raiz, 'docs', 'INVENTARIO-MAESTRO.md'), o.join('\n'));
   // Datos para el estudio

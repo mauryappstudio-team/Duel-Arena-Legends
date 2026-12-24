@@ -86,7 +86,7 @@
     $id('albumCounter').textContent = `${mias} / ${hoy}`;
     $id('albumBar').style.width = pct + '%';
     $id('albumBarTxt').textContent = `${pct} % de la temporada · ${copias} copias · ${n.reserva} cartas de reinos futuros`;
-    const tipo = ALBUM_FILTER; const ro = { mia: 0, falta: 1, progresion: 2, reserva: 3 }; const rr = { legendary: 0, epic: 1, rare: 2, common: 3 };
+    const tipo = ALBUM_FILTER; const ro = { mia: 0, falta: 1, progresion: 2, reserva: 3 }; const rr = { legendary: 0, epic: 1, rare: 2, uncommon: 3, common: 4 };
     const l = CARDS.map((c) => ({ c, e: estado(c) })).filter(({ c, e }) => (tipo === 'all' || (tipo === 'unlocked' ? e === 'mia' : c.type === tipo)) && (!fEstado || e === fEstado) && (!fHabitat || R.afinidad(c) === fHabitat))
       .sort((a, b) => ro[a.e] - ro[b.e] || rr[a.c.rarity] - rr[b.c.rarity] || a.c.id - b.c.id);
     g.classList.add('av-vitrina');
@@ -98,7 +98,7 @@
   };
 
   // ── Constructor: varios mazos y estadísticas ────────────────────────
-  const RAR = { common: 'Comunes', rare: 'Raras', epic: 'Épicas', legendary: 'Legendarias' };
+  const RAR = { common: 'Comunes', uncommon: 'Poco comunes', rare: 'Raras', epic: 'Épicas', legendary: 'Legendarias' };
   let borrar = false;
   function barra() {
     let b = $id('rnBarra');

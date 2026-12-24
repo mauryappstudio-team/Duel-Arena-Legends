@@ -10,7 +10,7 @@
 
   const R = root.DAL_REGLAS || require('./reglas.js');
   const TIPO = { monster: 'Monstruo', spell: 'Magia', trap: 'Trampa' };
-  const RAREZA = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' };
+  const RAREZA = { legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', uncommon: 'Poco común', common: 'Común' };
   const CLASE = { dragon: 'Dragón', beast: 'Bestia', warrior: 'Guerrero', spellcaster: 'Hechicero', zombie: 'No-muerto', fiend: 'Demonio', winged: 'Alado', rock: 'Roca', aqua: 'Acuático', machine: 'Máquina' };
   const TERRENO = { prairie: 'Pradera', forest: 'Bosque', mountain: 'Montaña', ocean: 'Océano', dark: 'Oscuridad', volcano: 'Volcán', earth: 'Tierra', ice: 'Hielo' };
 

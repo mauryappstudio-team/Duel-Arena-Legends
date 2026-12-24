@@ -637,3 +637,10 @@ html.av-on #bpBuyBar{
 @media (prefers-reduced-motion: reduce){
   .avp-btn,.avp-map-pin,.avp-level{transition: none !important;}
 }
+/* Probabilidades de los sobres */
+.avp-odds{font:500 12px/1.35 'Rajdhani',sans-serif;color:var(--avp-muted);}
+.avp-odds summary{cursor:pointer;color:var(--avp-gold-hi);padding:6px 0;min-height:32px;box-sizing:border-box;}
+.avp-odds p{margin:0 0 6px;}
+.avp-odds b{color:#e8e4f4;}
+.avp-odds-pase{font:600 13px/1.4 'Rajdhani',sans-serif;color:var(--avp-muted);margin:12px 0;padding:10px 12px;border:1px solid rgba(242,202,80,.25);border-radius:10px;}
+.avp-odds-pase>b{color:var(--avp-gold-hi);}

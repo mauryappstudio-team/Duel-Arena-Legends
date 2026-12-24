@@ -1942,6 +1942,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 
 <script src="juego/reglas.js"></script>
 <script src="juego/cartas.js"></script>
+<script src="juego/rarezas.js"></script>
 <script src="juego/reinos.js"></script>
 <script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
@@ -2452,6 +2453,7 @@ const DECKS = [
   },
 ];
 DAL_CARTAS.sumar(CARDS); // cartas nuevas (juego/cartas.js)
+DAL_RAREZAS.aplicar(CARDS); // cinco rarezas (juego/rarezas.js)
 DAL_REINOS.preparar(DECKS); // barajas de los cuatro reinos (juego/reinos.js)
 
 // ─── GENERADOR DE TABLERO ALEATORIO ──────────────
@@ -2679,7 +2681,7 @@ function showRevealMonsterModal(piece, r, c) {
   const card = piece.card;
   const existing = document.getElementById('revealModal');
   if(existing) existing.remove();
-  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#555';
+  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#555';
   const ov = document.createElement('div');
   ov.id = 'revealModal';
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding-bottom:20px;';
@@ -2689,7 +2691,7 @@ function showRevealMonsterModal(piece, r, c) {
         <div style="font-size:28px">${card.ico}</div>
         <div>
           <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#fff">${card.name}</div>
-          <div style="font-family:'Cinzel',serif;font-size:9px;color:${border}">⚔ MONSTRUO · Lv${card.lv} · ${card.rarity.toUpperCase()}</div>
+          <div style="font-family:'Cinzel',serif;font-size:9px;color:${border}">⚔ MONSTRUO · Lv${card.lv} · ${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</div>
           <div style="font-size:9px;color:rgba(255,255,255,.5);margin-top:2px">ATK ${card.atk} · DEF ${card.def}</div>
         </div>
       </div>
@@ -2754,10 +2756,10 @@ function buildBPLevels() {
       premium = {type:'pack', packType:'legendary',cards:5,label:'👑 Sobre Legendario',desc:'5 cartas · 1 Legendaria garantizada'};
     } else if(i===25){
       free    = {type:'gems', amount:200, label:'💎 200 Gemas'};
-      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · Épica posible'};
+      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · 1 Épica o Legendaria'};
     } else if(i%10===0){
       free    = {type:'pack', packType:'common',  cards:3, label:'📦 Sobre Común',    desc:'3 cartas'};
-      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · Épica posible'};
+      premium = {type:'pack', packType:'premium', cards:5, label:'👑 Sobre Premium',   desc:'5 cartas · 1 Épica o Legendaria'};
     } else if(i%5===0){
       free    = {type:'gems', amount:75, label:'💎 75 Gemas'};
       premium = {type:'pack', packType:'elite',   cards:5, label:'⚔️ Sobre Élite',    desc:'5 cartas'};
@@ -2858,52 +2860,16 @@ function claimBPReward(levelIdx, type, auto=false) {
 }
 
 function generatePackCards(packType, count) {
-  const drawn = [];
-  const prem = packType==='legendary' || packType==='premium';
-  if(packType==='legendary'){
-    // 1 legendaria garantizada + resto épicas/raras
-    const legs  = pozo('legendary', prem);
-    const epics = pozo('epic', prem);
-    const rares = pozo('rare', prem);
-    if(legs.length)  drawn.push(legs[Math.floor(Math.random()*legs.length)]);
-    for(let i=drawn.length;i<count;i++){
-      const pool = Math.random()<0.5 ? epics : rares;
-      if(pool.length) drawn.push(pool[Math.floor(Math.random()*pool.length)]);
-    }
-  } else if(packType==='premium'){
-    // Épica posible 30% + raras
-    const epics  = pozo('epic', prem);
-    const rares  = pozo('rare', prem);
-    const commons= pozo('common', prem);
-    if(Math.random()<0.30 && epics.length) drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    while(drawn.length<count){
-      if(drawn.length<count-1 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-      else if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-    }
-  } else if(packType==='elite'){
-    // 1 rara garantizada + comunes
-    const rares  = pozo('rare', prem);
-    const commons= pozo('common', prem);
-    if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<count && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-  } else {
-    // Común: todo comunes + posible rara 20%
-    const rares  = pozo('rare', prem);
-    const commons= pozo('common', prem);
-    if(Math.random()<0.20 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<count && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-  }
-  return drawn;
+  return DAL_RAREZAS.abrir(packType, count, pozo);
 }
 
 function showPackOpenAnimation(reward, cards) {
-  const RAR_BORDER={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG={
     legendary:'linear-gradient(170deg,#1c1000,#3d2000)',
     epic:'linear-gradient(170deg,#120a06,#2a1000)',
     rare:'linear-gradient(170deg,#08081a,#0c1832)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:'linear-gradient(170deg,#0d0d18,#141428)',
   };
   const packColors={
@@ -2976,7 +2942,7 @@ function showPackOpenAnimation(reward, cards) {
         cardEl.innerHTML=`
           <div style="font-size:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))">${card.ico}</div>
           <div style="font-family:'Cinzel',serif;font-size:6px;font-weight:700;color:#fff;text-align:center;padding:0 4px;line-height:1.2">${card.name}</div>
-          <div style="font-family:'Cinzel',serif;font-size:5px;color:${border}">${card.rarity.toUpperCase()}</div>
+          <div style="font-family:'Cinzel',serif;font-size:5px;color:${border}">${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</div>
           ${card.type==='monster'?`<div style="font-size:5px;color:rgba(255,255,255,.5)">${card.atk}⚔ ${card.def}🛡</div>`:''}`;
         grid.appendChild(cardEl);
         sfx('summon');
@@ -3090,7 +3056,7 @@ function renderBPLevels() {
     const claimed = BP_STATE.claimed[key];
     const canClaim = unlocked && !claimed && (BP_TAB==='free' || isPrem);
 
-    const rarColors = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'};
+    const rarColors = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'};
     const rewardColor = reward.type==='gems'?'#ffd700':(rarColors[reward.rarity]||'#888');
 
     const isSpecial = lv.level===25||lv.level===50||lv.level%10===0;
@@ -3298,7 +3264,7 @@ function renderCampaign() {
           </div>
           <div style="text-align:right;flex-shrink:0">
             <div style="font-family:'Cinzel',serif;font-size:8px;color:#ffd700">💎 ${lv.reward.gems} ${lv.reward.coins?'· 🪙 '+lv.reward.coins:''}</div>
-            <div style="font-size:6px;color:rgba(255,255,255,.35);margin-top:1px">+${lv.reward.cards} carta ${lv.reward.rarity}</div>
+            <div style="font-size:6px;color:rgba(255,255,255,.35);margin-top:1px">+${lv.reward.cards} carta ${DAL_RAREZAS.nombre(lv.reward.rarity)}</div>
           </div>
         </div>`;
       }).join(''):''}
@@ -3343,7 +3309,7 @@ function completeCampaignLevel() {
     const parts=[];
     if(reward.gems)  parts.push(`💎 +${reward.gems} Gemas`);
     if(reward.coins) parts.push(`🪙 +${reward.coins} Monedas`);
-    if(reward.cards) parts.push(`🎴 +${reward.cards} carta ${reward.rarity}`);
+    if(reward.cards) parts.push(`🎴 +${reward.cards} carta ${DAL_RAREZAS.nombre(reward.rarity)}`);
     showToast(parts.join(' · '),'#ffd700');
   }
   G._campaignLevel=undefined; G._campaignReward=undefined;
@@ -3468,7 +3434,7 @@ function renderDailyMissions(){
           </div>
           <div style="text-align:right;flex-shrink:0">
             <div style="font-family:'Cinzel',serif;font-size:10px;color:#ffd700">💎 ${def.reward.gems}</div>
-            ${def.reward.cards?`<div style="font-size:7px;color:rgba(255,255,255,.35)">+${def.reward.cards} ${def.reward.rarity}</div>`:''}
+            ${def.reward.cards?`<div style="font-size:7px;color:rgba(255,255,255,.35)">+${def.reward.cards} ${DAL_RAREZAS.nombre(def.reward.rarity)}</div>`:''}
           </div>
         </div>
         <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px;">
@@ -4302,7 +4268,7 @@ function showMoveOrModeModal(piece, r, c) {
   if(!card || card.type==='trap' || card.type==='spell'){
     const esMagia = card?.type==='spell';
     // Mostrar detalle de la carta propia
-    const border = card?({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888'):'#888';
+    const border = card?({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#888'):'#888';
     const typeColor = card?.type==='trap'?'#ff8800':'#b060ff';
     const typeLabel = card?.type==='trap'?'🪤 TRAMPA':'✨ MAGIA';
 
@@ -4317,7 +4283,7 @@ function showMoveOrModeModal(piece, r, c) {
             <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#fff">${card?.name||'Carta'}</div>
             <div style="display:flex;gap:6px;margin-top:3px;align-items:center">
               <span style="font-family:'Cinzel',serif;font-size:8px;color:${typeColor};border:1px solid ${typeColor}44;border-radius:4px;padding:1px 5px">${typeLabel}</span>
-              <span style="font-family:'Cinzel',serif;font-size:8px;color:${border}">${card?.rarity?.toUpperCase()||''}</span>
+              <span style="font-family:'Cinzel',serif;font-size:8px;color:${border}">${card?DAL_RAREZAS.nombre(card.rarity).toUpperCase():''}</span>
             </div>
           </div>
         </div>
@@ -4345,7 +4311,7 @@ function showMoveOrModeModal(piece, r, c) {
 
   // Monstruos → mostrar opciones Mover / Cambiar Modo
   const isAtk = piece.mode === 'atk';
-  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#888';
+  const border = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#888';
   const modeColor = isAtk ? '#8888ff' : '#ff6644';
   const modeLabel = isAtk ? '➡ Modo Defensa' : '⬆ Modo Ataque';
   const modeDesc  = isAtk ? (piece.revelada ? 'Sigue visible, usa DEF' : 'Boca abajo, usa DEF') : 'Queda visible para ambos';
@@ -4393,7 +4359,7 @@ function showChangeModeModal(piece, r, c) {
   const newMode = isAtk ? 'def' : 'atk';
   const modeLabel = isAtk ? '➡ DEFENSA' : '⬆ ATAQUE';
   const modeColor = isAtk ? '#8888ff' : '#ff6644';
-  const border = card ? ({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'}[card.rarity]||'#555') : '#555';
+  const border = card ? ({legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'}[card.rarity]||'#555') : '#555';
 
   const ov = document.createElement('div');
   ov.id = 'changeModeModal';
@@ -5124,9 +5090,9 @@ function renderHand() {
     'bg-trap-art':    'radial-gradient(ellipse at 50% 65%,#880022,#200008 50%,#070000)',
   };
 
-  const RAR_STAR_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
-  const RAR_LABEL = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'};
-  const RAR_LABEL_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#666'};
+  const RAR_STAR_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
+  const RAR_LABEL = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'};
+  const RAR_LABEL_COLOR = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#666'};
 
   area.innerHTML = G.p1Hand.map((card,i) => {
     const isMonster = card.type==='monster';
@@ -5196,10 +5162,10 @@ function showCip(piece, r, c) {
   const onHab = terrain ? inHabitat(card, terrain) : false;
   const habBonus = onHab ? Math.floor(card.atk*0.2) : 0;
 
-  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'}[card.rarity]||'#888';
+  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'}[card.rarity]||'#888';
   const typeLabel = {monster:'✖ MONSTRUO',spell:'✨ MAGIA',trap:'🪤 TRAMPA'}[card.type]||card.type;
   const typeCls   = {monster:'cip-type-mon',spell:'cip-type-spl',trap:'cip-type-trp'}[card.type]||'cip-type-mon';
-  const rarLabel  = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+  const rarLabel  = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
   const modeLabel = piece.mode==='atk' ? '⬆ ATAQUE' : '➡ DEFENSA';
 
   $('cipIco').textContent = card.ico;
@@ -5233,10 +5199,10 @@ function showCipCard(card) {
   if(!panel) return;
   panel.style.display='block';
 
-  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'}[card.rarity]||'#888';
+  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'}[card.rarity]||'#888';
   const typeLabel = {monster:'✖ MONSTRUO',spell:'✨ MAGIA',trap:'🪤 TRAMPA'}[card.type]||card.type;
   const typeCls   = {monster:'cip-type-mon',spell:'cip-type-spl',trap:'cip-type-trp'}[card.type]||'cip-type-mon';
-  const rarLabel  = {legendary:'LEGENDARY',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+  const rarLabel  = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
 
   $('cipIco').textContent = card.ico;
   $('cipName').textContent = card.name;
@@ -5788,11 +5754,12 @@ function aiSummon(d){
 // ── Lanzar magia (IA) ─────────────────────────────
 // ── Modal: Rival activa carta — muestra qué está haciendo ──
 function showRivalCardActivation(card, msg, callback) {
-  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG = {
     legendary:'linear-gradient(170deg,#1c1000,#3d2000)',
     epic:     'linear-gradient(170deg,#120a06,#2a1000)',
     rare:     'linear-gradient(170deg,#08081a,#0c1832)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141428)',
   };
   const border = RAR_BORDER[card.rarity]||'#888';
@@ -5826,7 +5793,7 @@ function showRivalCardActivation(card, msg, callback) {
         <div style="display:flex;gap:4px;align-items:center;margin-top:2px;">
           <span style="font-family:'Cinzel',serif;font-size:7px;color:${typeColor};
             border:1px solid ${typeColor}55;border-radius:3px;padding:1px 4px">${typeLabel}</span>
-          <span style="font-family:'Cinzel',serif;font-size:7px;color:${border}">${card.rarity.toUpperCase()}</span>
+          <span style="font-family:'Cinzel',serif;font-size:7px;color:${border}">${DAL_RAREZAS.nombre(card.rarity).toUpperCase()}</span>
         </div>
       </div>
 
@@ -6600,22 +6567,16 @@ function pozo(rarity, premium=false) {
 }
 
 function unlockAlbumSlots(rarity, count=1) {
-  const pool = pozo(rarity);
-  if(!pool.length) return;
   for(let i=0;i<count;i++){
-    const card = pool[Math.floor(Math.random()*pool.length)];
-    CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1;
+    const card = DAL_RAREZAS.carta(rarity, pozo, Math.random);
+    if(card) CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1;
   }
 }
 
-// Recompensa al ganar batalla — solo comunes y raras bajas
+// Recompensa al ganar batalla: comunes y poco comunes, y a veces una rara.
 // Legendarias y épicas NUNCA se obtienen por batalla
 function unlockBattleRewards() {
-  // 3 comunes garantizadas
-  unlockAlbumSlots('common', 3);
-  // 15% de probabilidad de 1 rara
-  if(Math.random() < 0.15) unlockAlbumSlots('rare', 1);
-  // Épicas y legendarias: NUNCA por batalla
+  DAL_RAREZAS.premioDuelo(pozo).forEach(card=>{ CARD_COPIES[card.id] = (CARD_COPIES[card.id]||0) + 1; });
   saveGame();
 }
 
@@ -6688,7 +6649,7 @@ function renderAlbum() {
   else if(ALBUM_FILTER==='unlocked') cards = cards.filter(c=>copiesOwned(c.id)>0);
 
   // Ordenar: primero las que tienes, luego bloqueadas; dentro de cada grupo por rareza
-  const rarOrder = {legendary:0,epic:1,rare:2,common:3};
+  const rarOrder = {legendary:0,epic:1,rare:2,uncommon:3,common:4};
   cards = [...cards].sort((a,b)=>{
     const aOwned = copiesOwned(a.id)>0;
     const bOwned = copiesOwned(b.id)>0;
@@ -6696,14 +6657,15 @@ function renderAlbum() {
     return rarOrder[a.rarity]-rarOrder[b.rarity];
   });
 
-  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG = {
     legendary:'linear-gradient(170deg,#1c1000,#2e1a00 50%,#1a0e00)',
     epic:     'linear-gradient(170deg,#120a06,#200e00 50%,#120800)',
     rare:     'linear-gradient(170deg,#08081a,#0c1032 50%,#080818)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141422 50%,#0d0d18)',
   };
-  const RAR_GLOW = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',common:'transparent'};
+  const RAR_GLOW = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',uncommon:'rgba(63,191,111,.35)',common:'transparent'};
   const ART_BG_MAP = {
     'bg-fire':'radial-gradient(ellipse at 50% 80%,#ff6600,#cc2200 50%,#2a0000)',
     'bg-ice':'radial-gradient(ellipse at 50% 65%,#88ddff,#0066cc 50%,#000820)',
@@ -6726,7 +6688,7 @@ function renderAlbum() {
     const border  = RAR_BORDER[card.rarity]||'#555';
     const bg      = RAR_BG[card.rarity]||RAR_BG.common;
     const glow    = RAR_GLOW[card.rarity]||'transparent';
-    const rarLabel = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',common:'COMÚN'}[card.rarity]||'';
+    const rarLabel = {legendary:'LEGENDARIA',epic:'ÉPICA',rare:'RARA',uncommon:'POCO COMÚN',common:'COMÚN'}[card.rarity]||'';
 
     if(owned){
       const artBg = ART_BG_MAP[card.bg]||'radial-gradient(ellipse at center,#1a0a2a,#060310)';
@@ -6757,7 +6719,7 @@ function renderAlbum() {
         ${copies>1?`<div style="position:absolute;top:2px;right:2px;background:${border};border-radius:4px;padding:1px 4px;font-family:'Cinzel',serif;font-size:7px;font-weight:900;color:#000">×${copies}</div>`:''}
       </div>`;
     } else {
-      const lockBorder = {legendary:'rgba(255,215,0,.12)',epic:'rgba(255,153,0,.1)',rare:'rgba(68,136,255,.1)',common:'rgba(255,255,255,.06)'}[card.rarity]||'rgba(255,255,255,.06)';
+      const lockBorder = {legendary:'rgba(255,215,0,.12)',epic:'rgba(255,153,0,.1)',rare:'rgba(68,136,255,.1)',uncommon:'rgba(63,191,111,.1)',common:'rgba(255,255,255,.06)'}[card.rarity]||'rgba(255,255,255,.06)';
       return `<div style="width:100%;height:100%;border-radius:9px;overflow:hidden;
         border:2px solid ${lockBorder};
         background:linear-gradient(170deg,#0a0814,#100e1e 50%,#0a0814);
@@ -6769,14 +6731,15 @@ function renderAlbum() {
   }).join('');
 }
 
-  const RAR_BORDER_DETAIL = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#555'};
+  const RAR_BORDER_DETAIL = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#555'};
   const RAR_BG_DETAIL = {
     legendary:'linear-gradient(170deg,#1c1000,#2e1a00 50%,#1a0e00)',
     epic:     'linear-gradient(170deg,#120a06,#200e00 50%,#120800)',
     rare:     'linear-gradient(170deg,#08081a,#0c1032 50%,#080818)',
+    uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
     common:   'linear-gradient(170deg,#0d0d18,#141422 50%,#0d0d18)',
   };
-  const RAR_GLOW_DETAIL = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',common:'transparent'};
+  const RAR_GLOW_DETAIL = {legendary:'rgba(255,215,0,.45)',epic:'rgba(255,153,0,.35)',rare:'rgba(68,136,255,.35)',uncommon:'rgba(63,191,111,.35)',common:'transparent'};
   const ART_BG_MAP_DETAIL = {
     'bg-fire':'radial-gradient(ellipse at 50% 80%,#ff6600,#cc2200 50%,#2a0000)',
     'bg-ice':'radial-gradient(ellipse at 50% 65%,#88ddff,#0066cc 50%,#000820)',
@@ -6868,17 +6831,18 @@ function updateDbCounts() {
   const bc = $('dbCount');     if(bc) bc.textContent = `${CUSTOM_DECK.length} / 40`;
 }
 
-const RAR_BORDER_DB = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#444'};
+const RAR_BORDER_DB = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#444'};
 const RAR_BG_DB = {
   legendary:'linear-gradient(170deg,#1c1000,#2e1a00)',
   epic:'linear-gradient(170deg,#120a06,#1e1000)',
   rare:'linear-gradient(170deg,#08081a,#0c1032)',
+  uncommon:'linear-gradient(170deg,#07140d,#0c2a1a)',
   common:'linear-gradient(170deg,#0d0d16,#141420)',
 };
 
 function cardBorder(card){ return card.type==='spell'?'#7b2fff':card.type==='trap'?'#cc2200':(RAR_BORDER_DB[card.rarity]||'#444'); }
 function cardBg(card){ return card.type==='spell'?'linear-gradient(170deg,#08001a,#120030)':card.type==='trap'?'linear-gradient(170deg,#180200,#300500)':(RAR_BG_DB[card.rarity]||RAR_BG_DB.common); }
-function rarShort(r){ return {legendary:'LEG',epic:'ÉPI',rare:'RAR',common:'COM'}[r]||''; }
+function rarShort(r){ return {legendary:'LEG',epic:'ÉPI',rare:'RAR',uncommon:'P.C.',common:'COM'}[r]||''; }
 
 function cardHtml(card, count, onclick, extraBadge='', dimmed=false) {
   const b = cardBorder(card);
@@ -7019,15 +6983,15 @@ function renderShop() {
       name:'Sobre Común', ico:'📦', cost:200, packType:'common',
       currency:'gems',
       border:'#666', bg:'linear-gradient(135deg,#111,#222)',
-      desc:'5 cartas · 1 Rara garantizada',
-      detail:'Solo Comunes y Raras · Sin épicas',
+      desc:'5 cartas · 1 Poco común o mejor',
+      detail:'Sin Épicas ni Legendarias',
       tag:''
     },
     {
       name:'Sobre Común', ico:'📦', cost:500, packType:'common',
       currency:'coins',
       border:'#cd7f32', bg:'linear-gradient(135deg,#120a00,#281500)',
-      desc:'5 cartas · 1 Rara garantizada',
+      desc:'5 cartas · 1 Poco común o mejor',
       detail:'🪙 Se paga con Monedas de Campaña',
       tag:'MONEDAS'
     },
@@ -7035,16 +6999,16 @@ function renderShop() {
       name:'Sobre Élite', ico:'⚔️', cost:400, packType:'rare',
       currency:'gems',
       border:'#4488ff', bg:'linear-gradient(135deg,#050a1a,#0a1535)',
-      desc:'5 cartas · Raras · 10% Épica',
-      detail:'Sin Legendarias · Épica muy rara',
+      desc:'5 cartas · 1 Rara o Épica',
+      detail:'Sin Legendarias',
       tag:''
     },
     {
       name:'Sobre Premium', ico:'👑', cost:900, packType:'premium',
       currency:'gems',
       border:'#ffd700', bg:'linear-gradient(135deg,#1a1200,#3d2d00)',
-      desc:'5 cartas · 1 Legendaria GARANTIZADA',
-      detail:'⭐ ÚNICA forma de obtener Legendarias',
+      desc:'5 cartas · 1 Épica o Legendaria',
+      detail:'Legendaria: 20 % en la primera carta',
       tag:'EXCLUSIVO'
     },
   ];
@@ -7125,47 +7089,8 @@ function buyPack(packType, cost, currency='gems') {
   if(shopGemsEl) shopGemsEl.textContent = PLAYER.gems.toLocaleString();
   saveGame();
 
-  let drawn = [];
-
-  if(packType==='common'){
-    // Sobre Común: 4 comunes + 1 rara
-    // SIN épicas NI legendarias — nunca
-    const rares   = pozo('rare', packType==='premium');
-    const commons  = pozo('common', packType==='premium');
-    if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    while(drawn.length<5 && commons.length)
-      drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-
-  } else if(packType==='rare'){
-    // Sobre Élite: 3 raras + 1 épica (10% prob) + 1 común
-    // SIN legendarias — nunca
-    const epics   = pozo('epic', packType==='premium');
-    const rares   = pozo('rare', packType==='premium');
-    const commons  = pozo('common', packType==='premium');
-    // 10% chance de épica, 90% rara extra
-    if(Math.random()<0.10 && epics.length)
-      drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    else if(rares.length)
-      drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    // 2 raras garantizadas
-    for(let i=0;i<2;i++) if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    // 1 rara o común para completar
-    if(Math.random()<0.5 && rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-    else if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-    // 1 común siempre
-    if(commons.length) drawn.push(commons[Math.floor(Math.random()*commons.length)]);
-
-  } else if(packType==='premium'){
-    // Sobre Premium: ÚNICA forma de obtener legendarias
-    // 1 legendaria GARANTIZADA + 2 épicas + 2 raras
-    const legs    = pozo('legendary', packType==='premium');
-    const epics   = pozo('epic', packType==='premium');
-    const rares   = pozo('rare', packType==='premium');
-    if(legs.length) drawn.push(legs[Math.floor(Math.random()*legs.length)]);
-    for(let i=0;i<2;i++) if(epics.length) drawn.push(epics[Math.floor(Math.random()*epics.length)]);
-    for(let i=0;i<2;i++) if(rares.length) drawn.push(rares[Math.floor(Math.random()*rares.length)]);
-  }
-
+  // Probabilidades en juego/rarezas.js, las mismas que muestra la tienda
+  const drawn = generatePackCards(packType==='rare' ? 'elite' : packType, 5);
   showPackResult(drawn);
 }
 
@@ -7188,7 +7113,7 @@ function showPackResult(cards) {
 
   const overlay = document.createElement('div');
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
-  const rarColors={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'};
+  const rarColors={legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'};
 
   overlay.innerHTML=`
     <div style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--gold2);letter-spacing:3px">¡CARTAS OBTENIDAS!</div>
@@ -7204,7 +7129,7 @@ function showPackResult(cards) {
           ${isSpecial?`<div style="font-size:8px;font-family:'Cinzel',serif;color:${border};letter-spacing:1px">${c.rarity==='legendary'?'👑':'💎'}</div>`:''}
           <div style="font-size:${isSpecial?'28':'24'}px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))">${c.ico}</div>
           <div style="font-family:'Cinzel',serif;font-size:5px;color:#fff;text-align:center;padding:0 4px;line-height:1.2">${c.name}</div>
-          <div style="font-size:5px;color:${border};font-family:'Cinzel',serif;font-weight:700">${c.rarity.toUpperCase()}</div>
+          <div style="font-size:5px;color:${border};font-family:'Cinzel',serif;font-weight:700">${DAL_RAREZAS.nombre(c.rarity).toUpperCase()}</div>
           ${(CARD_COPIES[c.id]||1)>1?`<div style="font-size:8px;font-family:'Cinzel',serif;color:${border};font-weight:900">×${CARD_COPIES[c.id]}</div>`:''}
         </div>`;
       }).join('')}

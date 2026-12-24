@@ -506,7 +506,7 @@
       if (id === 161 && t === 'prairie') { const n = curar(j, 100); if (n) avisa('☀️ GUERRERO SOLAR', `${nombre(p)}: +${n} LP.`, 'bb-ok'); }
       if (id === 177 && t === 'mountain' && robar(j)) avisa('🎶 CANTOR', `${nombre(p)}: 1 carta adicional.`, 'bb-ok');
       if (id === 165 && t === 'forest') { // Druida: trampa común que se activa por cercanía
-        const l = CARDS.filter((k) => k.type === 'trap' && k.rarity === 'common' && (T().T[T().clave(k)] || {}).en === 'cerca'); const x = hueco();
+        const l = CARDS.filter((k) => k.type === 'trap' && (k.rarityBase || k.rarity) === 'common' && (T().T[T().clave(k)] || {}).en === 'cerca'); const x = hueco();
         if (x && l.length && ponerOculto(j, l[Math.floor(Math.random() * l.length)], x[0], x[1])) avisa('🌳 DRUIDA', `${nombre(p)} coloca una trampa boca abajo.`, 'bb-trap');
       }
       if (id === 167) { // Señor de los Lobos: cada tercer turno propio
