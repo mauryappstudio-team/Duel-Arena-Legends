@@ -42,7 +42,7 @@
     estandartes: [2, 1], criaturas: [2, 1], 'iconos-1': [2, 2], 'iconos-2': [2, 2], 'iconos-3': [3, 3], 'boton-y-barra': [1, 2],
   };
   // Para activar una pieza aprobada: agregar aquí su id y su archivo a sw.js.
-  const PIEZAS_LISTAS = [];
+  const PIEZAS_LISTAS = Object.keys(PIEZAS);
 
   // Los ocho accesos, en el orden de la referencia. icono: [hoja, celda]
   const ACCESOS = [

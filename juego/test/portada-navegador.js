@@ -1,13 +1,13 @@
 // Portada en Chromium: orden de los bloques, destinos de los accesos, duelo
 // rápido y lugares de las piezas ilustradas. Uso igual que navegador.js:
-//   node juego/test/portada-navegador.js docs/capturas/908
+//   node juego/test/portada-navegador.js docs/capturas/915
 // Las piezas de la prueba son rectángulos de color generados al vuelo solo para
 // medir los lugares: no se guardan ni forman parte del juego.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 const P = require('../../av/portada.js');
-const out = process.argv[2] || 'docs/capturas/908';
+const out = process.argv[2] || 'docs/capturas/915';
 const url = process.env.DAL_URL || 'http://127.0.0.1:8790/index.html';
 const guardado = { starterDeckId: 'dragons', cardCopies: { 1: 2, 67: 1, 9: 1 }, coins: 32500, gems: 1240, wins: 14, losses: 6, rankPts: 720, tutorialDone: true };
 const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], logotipo: [1000, 500], 'marco-temporada': [1200, 300], estandartes: [600, 500], criaturas: [1000, 500], 'boton-y-barra': [1200, 500] };
@@ -36,7 +36,7 @@ const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], 
         const caja = document.getElementById('ptPortada');
         return { orden: ['.pt-cab', '.pt-logo', '.pt-escena', '.pt-franja', '.pt-rapido', '.pt-atajos', '#ptNav'].map((s) => y(s).top),
           ancho: document.documentElement.scrollWidth, casillas: document.querySelectorAll('.pt-plano i').length, accesos: document.querySelectorAll('.pt-atajos button').length,
-          boton: document.getElementById('ptRapido').textContent, cortados: [...document.querySelectorAll('.pt-quien b,.pt-quien small,.pt-mon span,.pt-temp b,.pt-rapido>span,.pt-atajos button>span,#ptNav button>span')].filter((e) => { const r = e.getBoundingClientRect(); const c = e.closest('button').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.left < c.left || r.right > c.right + 1; }).map((e) => e.textContent.trim()),
+          boton: document.getElementById('ptRapido').textContent, cortados: [...document.querySelectorAll('.pt-quien b,.pt-quien small,.pt-mon span,.pt-temp b,.pt-rapido>span,.pt-atajos button>span,#ptNav button>span')].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width) return false; const c = e.closest('button').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.left < c.left || r.right > c.right + 1; }).map((e) => e.textContent.trim()),
           sobra: caja.scrollHeight - caja.clientHeight };
       });
       ok(m.orden.every((v, i) => !i || v > m.orden[i - 1]) , `orden de bloques ${w}×${h}`);
@@ -78,7 +78,7 @@ const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], 
       return [id, cv.toDataURL('image/png').split(',')[1]];
     })), { piezas: P.PIEZAS, tam: TAM });
     await s.route('**/av/portada-img/*.webp', (r) => { const id = path.basename(new URL(r.request().url()).pathname, '.webp'); return r.fulfill({ contentType: 'image/png', body: Buffer.from(hojas[id], 'base64') }); });
-    await s.evaluate((ids) => { DAL_PORTADA.PIEZAS_LISTAS.push(...ids); goTo('title'); }, Object.keys(P.PIEZAS));
+    await s.evaluate((ids) => { DAL_PORTADA.PIEZAS_LISTAS.splice(0, 99, ...ids); goTo('title'); }, Object.keys(P.PIEZAS));
     await s.waitForTimeout(700);
     const falta = await s.evaluate(() => [...document.querySelectorAll('[data-pieza]')].filter((e) => { const r = e.getBoundingClientRect(); return !e.classList.contains('lista') || r.width < 8 || r.height < 8; }).map((e) => e.dataset.pieza + ':' + e.dataset.celda));
     ok(!falta.length, 'todos los lugares reciben su pieza ' + falta);
