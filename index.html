@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="av/capa-audiovisual.css">
 <link rel="stylesheet" href="av/pantallas.css">
 <link rel="stylesheet" href="av/portada.css">
+<link rel="stylesheet" href="juego/ficha.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1692,7 +1693,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   </div>
 
   <!-- PANEL INFO CARTA — ultra compacto, solo cuando hay algo seleccionado -->
-  <div class="cip" id="cipPanel" style="padding:3px 8px;">
+  <div class="cip" id="cipPanel" onclick="verFichaPieza()" title="Ver ficha completa" style="padding:3px 8px;">
     <div style="display:flex;align-items:center;gap:6px;">
       <div style="font-size:20px;flex-shrink:0;" id="cipIco">🎴</div>
       <div style="flex:1;min-width:0;">
@@ -1810,11 +1811,12 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
   </div>
 </div>
 <div class="modal-overlay" id="modalCard">
-  <div class="modal-box">
-    <div class="modal-title">¿CÓMO JUGAR ESTA CARTA?</div>
-    <div class="modal-card-name" id="modalCardName"></div>
-    <div class="modal-sacrifice-info" id="modalSacInfo"></div>
-    <div class="modal-opts" id="modalOpts"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalCardName">
+    <div class="fc-cuerpo" id="modalCuerpo"></div>
+    <div class="fc-pie">
+      <div class="modal-sacrifice-info" id="modalSacInfo"></div>
+      <div class="modal-opts" id="modalOpts"></div>
+    </div>
   </div>
 </div>
 
@@ -1937,6 +1939,8 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <!-- FX -->
 <div id="fxLayer"></div>
 
+<script src="juego/reglas.js"></script>
+<script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
 <script src="juego/trampas.js"></script>
 <script>
@@ -2468,6 +2472,7 @@ function saveGame() {
     bpState: BP_STATE,
     customDeck: CUSTOM_DECK,
     dificultad: PLAYER.dificultad,
+    reglaSacrificios: PLAYER.reglaSacrificios,
     nombre: PLAYER.nombre,
   };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch(e) {}
@@ -2479,6 +2484,7 @@ function loadGame() {
     if(!raw) return false;
     const data = JSON.parse(raw);
     if(data.starterDeckId)  PLAYER.starterDeckId  = data.starterDeckId;
+    if(DAL_REGLAS.SACRIFICIOS[data.reglaSacrificios]) PLAYER.reglaSacrificios = data.reglaSacrificios;
     if(data.cardCopies)     CARD_COPIES            = data.cardCopies;
     if(data.unlockedSlots && !data.cardCopies){
       data.unlockedSlots.forEach(num => {
@@ -2524,6 +2530,7 @@ const PLAYER = {
   currentArena: 'mixed',
   tutorialDone: false,
   dificultad: 'easy',
+  reglaSacrificios: 'actual', // o 'propuesta': tabla SACRIFICIOS de juego/reglas.js
   nombre: 'Mauri',
 };
 let G = {};
@@ -2600,6 +2607,7 @@ function initGame(deckId, arenaId, opciones = {}) {
     teleportMon: null,
     p1Poison: 0,
     p2Poison: 0,
+    regla: PLAYER.reglaSacrificios, // sacrificios: igual para los dos y fija durante el duelo
     difficulty: opciones.dificultad || PLAYER.dificultad || 'easy',
     // Menor dificultad usada en el duelo: con ella se calculan los puntos de liga
     difMin: opciones.dificultad || PLAYER.dificultad || 'easy',
@@ -3681,13 +3689,8 @@ function cardRarClass(card) {
   return 'c-'+card.rarity;
 }
 
-function sacRequired(card) {
-  if(card.type!=='monster') return 0;
-  if(card.lv<=3) return 0;
-  if(card.lv<=5) return 1;
-  if(card.lv<=7) return 2;
-  return 3;
-}
+// Mismo cálculo para el jugador y la IA (juego/reglas.js)
+function sacRequired(card) { return DAL_REGLAS.sacrificios(card, G.regla || PLAYER.reglaSacrificios); }
 
 function inHabitat(card, terrain) {
   if(!card || !terrain) return false;
@@ -4068,13 +4071,12 @@ function setPhase(phase) {
     G.monstersMoved = [];
 
     // Resetear TODOS los monstruos del jugador
-    const justSummonedIdx = G.summoned ? G.p1Mons.length - 1 : -1;
-    G.p1Mons.forEach((m, idx) => {
-      if(idx !== justSummonedIdx){
-        m.acted = false;
-        const piece = G.board[m.r]?.[m.c]?.piece;
-        if(piece) piece.acted = false;
-      }
+    // (los invocados sin sacrificio este turno esperan hasta el próximo)
+    G.p1Mons.forEach(m => {
+      const espera = m.invocadoEn===G.turnNum;
+      m.acted = espera;
+      const piece = G.board[m.r]?.[m.c]?.piece;
+      if(piece){ piece.acted = espera; piece.movio = false; piece.ataco = false; }
     });
 
     // Congelados, encadenados o sin fase de movimiento por una trampa
@@ -4221,6 +4223,8 @@ function endTurn() {
 
   // ── Resetear boost temporal (Doble Fuerza — dura solo 1 turno) ──
   G.p1Mons.forEach(m => {
+    const pz = G.board[m.r]?.[m.c]?.piece;
+    if(pz) pz.justSummoned = false; // Dragón Tormenta: solo el turno en que es invocado
     if(m.boosted){
       m.boosted = 0;
       const piece = G.board[m.r]?.[m.c]?.piece;
@@ -4230,11 +4234,14 @@ function endTurn() {
     if(m.card.id===16 && !m._lunarBoosted){
       m._lunarBoosted=true; m.card.def+=300;
       const piece = G.board[m.r]?.[m.c]?.piece;
-      if(piece && piece.card) piece.card.def+=300;
+      if(piece && piece.card && piece.card!==m.card) piece.card.def+=300;
     }
   });
 
   renderBoard();
+
+  // Las magias de movimiento e invocación duran solo este turno
+  G.p1TailWind=false; G.p1ExtraMove=false; G.massSummonActive=0; G.ruta=null;
 
   // Start AI turn
   DAL_TRAMPAS.finTurno('p1');
@@ -4544,6 +4551,17 @@ function renderPiece(piece, r, c) {
     wrap.innerHTML = vista ? `<div class="mon-ico">${piece.card.ico}</div><div class="mon-nm">${piece.card.name.split(' ')[0]}</div>` : `🂠`;
   }
 
+  // Efectos vigentes con su duración
+  const est = DAL_TRAMPAS.estados(piece);
+  if(est.length){
+    if(est.some(e=>e.tipo==='inmovil')) wrap.className += ' dal-inmovil';
+    const ico = {inmovil:'<svg viewBox="0 0 20 20"><path d="M10 2v16M3 6l14 8M17 6L3 14"/></svg>', lento:'<svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg>', debil:''};
+    const l = document.createElement('div');
+    l.className = 'dal-estados';
+    l.innerHTML = est.map(e=>`<span class="e-${e.tipo}" title="${e.largo}">${ico[e.tipo]}${e.txt}</span>`).join('');
+    wrap.appendChild(l);
+  }
+
   return wrap;
 }
 
@@ -4594,7 +4612,7 @@ function onCellClick(r, c) {
       // (la misma pieza: conserva si sigue oculta, su refuerzo y sus efectos)
       const savedPiece = G.board[mon.r][mon.c].piece;
       G.board[mon.r][mon.c].piece = null;
-      savedPiece.acted = false;
+      savedPiece.acted = false; savedPiece.movio = false; savedPiece.ataco = false;
       G.board[r][c].piece = savedPiece;
       mon.r = r; mon.c = c;
       mon.acted = false; // puede moverse/atacar después del teleport
@@ -4611,6 +4629,9 @@ function onCellClick(r, c) {
       setBlog('🌀 TELETRANSPORTE',`${savedPiece.card.name} teletransportado! Puede actuar este turno.`,'bb-magic');
       setCtx('Magia activada. Puedes seguir jugando');
       showBtn('btnSkipPhase', G.phase!=='move');
+      // Aparecer junto a una trampa también es entrar en su zona
+      checkAdjacentTraps(r, c, 'p1');
+      if(!G.gameOver){ renderBoard(); updateHUD(); }
       return;
     }
   }
@@ -4647,7 +4668,15 @@ function onCellClick(r, c) {
       return;
     }
 
+    if(hl && hl.ruta){
+      const {fr, fc, hl:destino} = G.ruta;
+      G.ruta = null;
+      G.highlights = [destino];
+      movePiece(fr, fc, destino.r, destino.c, destino.caminos.find(k=>k.length>1 && k[0].r===r && k[0].c===c));
+      return;
+    }
     if(hl && hl.type==='hl-move'){
+      if(pedirRuta(G.selected.r, G.selected.c, hl)) return;
       movePiece(G.selected.r, G.selected.c, r, c);
       return;
     }
@@ -4750,93 +4779,90 @@ function selectPiece(r, c) {
     const card = piece.card;
     const terrain = G.board[r][c].terrain;
     const onHab = inHabitat(card, terrain);
-    setCtx(`${card.name} · ${onHab?'🏡 Hábitat (2 casillas)':'1 casilla'} · Verde=mover · Rojo=atacar`);
+    const n = DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), card, r, c) + pasosExtra(piece);
+    setCtx(`${card.name} · ${onHab?'En su hábitat: ':''}${n===1?'1 paso':'hasta '+n+' pasos'} · Verde = mover · Rojo = atacar`);
     setBlog('⚔ MONSTRUO',`${card.name} ${piece.facedown?'(boca abajo)':piece.mode==='atk'?'· Modo Ataque':'· Modo Defensa'}`,'bb-info');
   }
 }
 
-function calcHighlights(r, c, piece) {
-  G.highlights = [];
-  const moves = getMoves(r, c, piece);
-  // Trampa de Lodo: puede atacar, pero no moverse
-  moves.forEach(m => { if(!(piece.slowed>0 && m.type==='hl-move')) G.highlights.push(m); });
+function calcHighlights(r, c, piece) { G.highlights = getMoves(r, c, piece); }
+
+// Pasos añadidos por Viento Favorable e Impulso
+function pasosExtra(piece) {
+  if(piece.player!=='p1' || piece.type!=='monster') return 0;
+  return (G.p1TailWind?1:0) + (G.p1ExtraMove?1:0);
 }
 
+// Casillas a las que puede moverse o atacar una pieza propia. Las reglas
+// (pasos ortogonales, alcance y excepciones de carta) están en juego/reglas.js
 function getMoves(r, c, piece) {
-  const moves = [];
-  const isAvatar = piece.type==='avatar';
-  const card = piece.card;
-  const facedown = piece.facedown;
-
-  // Rango de movimiento
-  let range = 1;
-  const terrain = G.board[r][c].terrain;
-  if(!isAvatar && card){
-    if(inHabitat(card, terrain)) range = 2;
-  }
-
-  // ── REGLA FUNDAMENTAL: no se puede saltar piezas ──
-  if(range===1){
-    [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr,dc])=>{
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-      const tp=G.board[nr][nc].piece;
-      if(!tp)                    moves.push({r:nr,c:nc,type:'hl-move',reveal:false});
-      else if(tp.player==='p2') moves.push({r:nr,c:nc,type:'hl-atk',reveal:facedown});
-    });
-  } else {
-    // Rango 2 en hábitat:
-    // 2 casillas en recto → si boca abajo SE REVELA al llegar
-    [[0,2],[0,-2],[2,0],[-2,0]].forEach(([dr,dc])=>{
-      const mr=r+dr/2, mc=c+dc/2;
-      const nr=r+dr,   nc=c+dc;
-      if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-      const mid=G.board[mr][mc].piece;
-      if(mid){
-        if(mid.player==='p2') moves.push({r:mr,c:mc,type:'hl-atk',reveal:facedown});
-        return;
-      }
-      const tp=G.board[nr][nc].piece;
-      if(!tp)                    moves.push({r:nr,c:nc,type:'hl-move',reveal:facedown,twoStep:true});
-      else if(tp.player==='p2') moves.push({r:nr,c:nc,type:'hl-atk',reveal:facedown});
-    });
-
-    // 1 casilla cardinal → boca abajo SIGUE OCULTA
-    [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr,dc])=>{
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-      const tp=G.board[nr][nc].piece;
-      const already=moves.find(m=>m.r===nr&&m.c===nc);
-      if(!already){
-        if(!tp)                    moves.push({r:nr,c:nc,type:'hl-move',reveal:false});
-        else if(tp.player==='p2') moves.push({r:nr,c:nc,type:'hl-atk',reveal:facedown});
-      }
-    });
-
-    // 1 diagonal → sigue oculta
-    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([dr,dc])=>{
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=BOARD_SIZE||nc<0||nc>=BOARD_SIZE) return;
-      const tp=G.board[nr][nc].piece;
-      if(!tp)                    moves.push({r:nr,c:nc,type:'hl-move',reveal:false});
-      else if(tp.player==='p2') moves.push({r:nr,c:nc,type:'hl-atk',reveal:facedown});
-    });
-  }
-
-  return moves;
+  const t = DAL_REGLAS.tablero(G, piece.player);
+  const card = piece.type==='monster' ? piece.card : null;
+  const mov = DAL_REGLAS.movimientos(t, r, c, card, 'yo', {quieto: piece.slowed>0 || piece.movio, extra: pasosExtra(piece)})
+    .map(m=>({r:m.r, c:m.c, type:'hl-move', reveal:!!piece.facedown && m.revela, caminos:m.caminos}));
+  if(piece.type==='facedown' || piece.ataco) return mov;
+  return mov.concat(DAL_REGLAS.ataques(t, r, c, card, 'yo').map(a=>({r:a.r, c:a.c, type:'hl-atk', reveal:!!piece.facedown})));
 }
 
 // ══════════════════════════════════════════════════
 //  MOVIMIENTO DE PIEZAS
 // ══════════════════════════════════════════════════
-function movePiece(fr, fc, tr, tc) {
+// Cartas boca abajo del rival que tocan un camino: para avisar al jugador
+function ocultasJunto(player, camino) {
+  const rival = player==='p1' ? 'p2' : 'p1';
+  const vistas = new Set();
+  camino.forEach(p=>DAL_REGLAS.ORTO.forEach(([a,b])=>{
+    const x = G.board[p.r+a]?.[p.c+b]?.piece;
+    if(x && x.player===rival && (x.type==='facedown' || x.facedown)) vistas.add((p.r+a)+','+(p.c+b));
+  }));
+  return vistas.size;
+}
+
+// Recorre el camino casilla por casilla. En cada una se comprueban las trampas
+// rivales; si una detiene al monstruo, pierde los pasos que le quedaban.
+// Devuelve los pasos que dio.
+function recorrerCamino(player, mon, piece, camino, revela) {
+  let dados = 0;
+  for(const p of camino){
+    // Casilla que la carta sobrevuela o atraviesa: no se detiene en ella
+    if(G.board[p.r][p.c].piece) continue;
+    G.board[mon.r][mon.c].piece = null;
+    G.board[p.r][p.c].piece = piece;
+    mon.r = p.r; mon.c = p.c;
+    dados++;
+    if(revela && dados>1 && piece.facedown){
+      revelarPieza(piece);
+      setBlog('🎴 REVELADO',`¡${piece.card.name} se revela al avanzar más de una casilla!`,'bb-info');
+    }
+    if(checkAdjacentTraps(p.r, p.c, player) || G.gameOver) break;
+  }
+  return dados;
+}
+
+// Un camino con dos rutas junto a cartas ocultas: el jugador elige por dónde pasar
+function pedirRuta(fr, fc, hl) {
+  const utiles = hl.caminos.filter(k=>k.length>1);
+  if(utiles.length<2) return false;
+  if(!utiles.some(k=>ocultasJunto('p1', k.slice(0,-1)))) return false;
+  G.ruta = {fr, fc, hl};
+  const medias = new Map(utiles.map(k=>[k[0].r+','+k[0].c, k[0]]));
+  if(medias.size<2){ G.ruta=null; return false; }
+  G.highlights = [...medias.values()].map(m=>({r:m.r, c:m.c, type:'hl-move', ruta:true}));
+  renderBoard();
+  setBlog('🧭 RUTA','Hay cartas ocultas cerca. ¿Por qué casilla quieres pasar?','bb-info');
+  setCtx('Toca la primera casilla del camino');
+  return true;
+}
+
+function movePiece(fr, fc, tr, tc, camino) {
   const piece = G.board[fr][fc].piece;
   if(!piece) return;
-
-  G.board[tr][tc].piece = piece;
-  G.board[fr][fc].piece = null;
+  const hl = G.highlights.find(h=>h.r===tr&&h.c===tc&&h.type==='hl-move');
+  camino = camino || (hl && hl.caminos && hl.caminos[0]) || [{r:tr,c:tc}];
 
   if(piece.type==='avatar'){
+    G.board[tr][tc].piece = piece;
+    G.board[fr][fc].piece = null;
     sfx('avatar');
     G.p1Pos = {r:tr,c:tc};
     G.avatarMoved = true;
@@ -4845,62 +4871,41 @@ function movePiece(fr, fc, tr, tc) {
     showBtn('btnCancel',false);
     setBlog('👣 AVATAR','Avatar movido.','bb-info');
     renderBoard(); updateHUD();
-    checkAdjacentTraps(tr,tc,'p1');
-    if(G.gameOver) return;
-    renderBoard(); updateHUD();
     setPhase('summon');
-
-  } else if(piece.type==='monster' || piece.type==='facedown'){
-    sfx('move');
-
-    const hl = G.highlights.find(h=>h.r===tr&&h.c===tc);
-    if(hl && hl.reveal && piece.facedown && piece.card?.type==='monster'){
-      revelarPieza(piece);
-      setBlog('🎴 REVELADO',`¡${piece.card?.name||'Carta'} se revela al avanzar 2 casillas!`,'bb-info');
-    }
-
-    // Si es trampa/magia moviéndose
-    const isTrapSpell = piece.card && (piece.card.type==='trap'||piece.card.type==='spell');
-
-    if(isTrapSpell){
-      // Mover carta de campo
-      const field = G.p1Field.find(f=>f.r===fr&&f.c===fc);
-      G.board[tr][tc].piece = piece;
-      G.board[fr][fc].piece = null;
-      piece.acted = true;
-      if(field){ field.r=tr; field.c=tc; field.acted=true; }
-      setBlog('🪤 MOVIMIENTO',`Carta movida boca abajo. ¡El rival no sabe qué es!`,'bb-trap');
-
-    } else {
-      // Monstruo normal
-      if(piece.type==='facedown' && !piece.facedown){
-        piece.type = 'monster';
-        G.p1Field = G.p1Field.filter(f=>!(f.r===fr&&f.c===fc));
-        if(!G.p1Mons.find(m=>m.r===fr&&m.c===fc)){
-          G.p1Mons.push({card:piece.card, r:tr, c:tc, mode:piece.mode||'atk', acted:true});
-        }
-      }
-      const mon = G.p1Mons.find(m=>m.r===fr&&m.c===fc);
-      if(mon){ mon.r=tr; mon.c=tc; mon.acted=true; }
-      const field = G.p1Field.find(f=>f.r===fr&&f.c===fc);
-      if(field){ field.r=tr; field.c=tc; field.acted=true; }
-      piece.acted=true;
-      G.board[tr][tc].piece = piece;
-      G.board[fr][fc].piece = null;
-    }
-
-    clearHighlights(); G.selected=null; showBtn('btnCancel',false);
-    checkAdjacentTraps(tr,tc,'p1');
-    if(G.gameOver) return;
-    renderBoard(); updateHUD();
-    setCtx('Toca otra pieza para moverla, o presiona Fin de Turno');
-
+    return;
   }
+
+  sfx('move');
+  clearHighlights(); G.selected=null; showBtn('btnCancel',false);
+
+  if(piece.type==='facedown'){
+    // Carta de campo boca abajo
+    const field = G.p1Field.find(f=>f.r===fr&&f.c===fc);
+    G.board[tr][tc].piece = piece;
+    G.board[fr][fc].piece = null;
+    piece.acted = true;
+    if(field){ field.r=tr; field.c=tc; field.acted=true; }
+    setBlog('🪤 MOVIMIENTO','Carta movida boca abajo. ¡El rival no sabe qué es!','bb-trap');
+  } else {
+    const mon = G.p1Mons.find(m=>m.r===fr&&m.c===fc);
+    if(!mon) return;
+    // Impulso sirve a un solo monstruo y se gasta cuando aprovecha el paso extra
+    if(G.p1ExtraMove && camino.length > DAL_REGLAS.pasos(DAL_REGLAS.tablero(G,'p1'), piece.card, fr, fc) + (G.p1TailWind?1:0)) G.p1ExtraMove = false;
+    piece.movio = true;
+    const sigue = !piece.ataco && DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[fr][fc].terrain));
+    mon.acted = piece.acted = !sigue;
+    recorrerCamino('p1', mon, piece, camino, !!piece.facedown && (!hl || hl.reveal));
+    if(G.gameOver) return;
+    if(sigue && !piece.acted) setBlog('⚔ SIGUE ACTIVO',`${piece.card.name} todavía puede atacar este turno.`,'bb-ok');
+  }
+  renderBoard(); updateHUD();
+  setCtx('Toca otra pieza para moverla, o presiona Fin de Turno');
 }
 
 // Trampas del rival contiguas a (r,c), donde `player` acaba de llegar.
 // Los efectos y condiciones de cada trampa están en juego/trampas.js
-function checkAdjacentTraps(r, c, player) { DAL_TRAMPAS.alAcercarse(player, r, c); }
+// Devuelve true si la pieza no puede seguir moviéndose.
+function checkAdjacentTraps(r, c, player) { return DAL_TRAMPAS.alAcercarse(player, r, c); }
 
 // ══════════════════════════════════════════════════
 //  COMBATE
@@ -4958,6 +4963,9 @@ function combat(fr, fc, tr, tc, desviado) {
   // Quien ataca y quien es atacado quedan a la vista, sobrevivan o no
   revelarPieza(attacker);
   revelarPieza(defender);
+  // Un ataque a distancia o desviado por Señuelo no mueve al atacante
+  const quieto = desviado || Math.abs(fr-tr)+Math.abs(fc-tc)>1;
+  if(attacker.type==='monster') attacker.ataco = true;
 
   const atkTerrain = G.board[fr][fc].terrain;
   const defTerrain = G.board[tr][tc].terrain;
@@ -5099,8 +5107,7 @@ function combat(fr, fc, tr, tc, desviado) {
         setBlog('⚔ VICTORIA',`${attacker.type==='avatar'?'Avatar':attacker.card.name} destruyó a ${defender.card.name}!`,'bb-atk');
         trackMission('kills');
 
-        // Un ataque desviado por Señuelo no mueve al atacante
-        const [ar,ac] = desviado ? [fr,fc] : [tr,tc];
+        const [ar,ac] = quieto ? [fr,fc] : [tr,tc];
         G.board[fr][fc].piece=null;
         G.board[ar][ac].piece=attacker;
         if(attacker.type==='monster'){
@@ -5117,7 +5124,7 @@ function combat(fr, fc, tr, tc, desviado) {
           // id:10 Guerrero de Hielo → congela monstruo destruido (ya muerto, congela al siguiente)
           if(attacker.card.id===10) setBlog('❄️ HIELO','¡El monstruo destruido queda congelado!','bb-info');
           // id:79 Valkiria Dorada → puede atacar de nuevo
-          if(attacker.card.id===79){ attacker.acted=false; const m=G.p1Mons.find(m=>m.r===ar&&m.c===ac); if(m) m.acted=false; setBlog('⚔️ VALKIRIA','¡Valkiria puede atacar nuevamente!','bb-ok'); }
+          if(attacker.card.id===79){ attacker.acted=false; attacker.ataco=false; attacker.movio=true; const m=G.p1Mons.find(m=>m.r===ar&&m.c===ac); if(m) m.acted=false; setBlog('⚔️ VALKIRIA','¡Valkiria puede atacar nuevamente!','bb-ok'); }
           // id:17 Mago del Hielo → reduce -400 ATK rival
           if(attacker.card.id===17){
             const tMon=G.p2Mons.find(m=>m.r===tr&&m.c===tc);
@@ -5141,7 +5148,7 @@ function combat(fr, fc, tr, tc, desviado) {
         if(G.p2LP<=0){endGame('p1');return;}
         if(G.p1LP<=0){endGame('p2');return;}
         // Al avanzar puede quedar junto a otra trampa, igual que la IA
-        if(!desviado) checkAdjacentTraps(tr,tc,'p1');
+        if(!quieto && !cruzaSinTrampas(attacker.card, atkTerrain)) checkAdjacentTraps(tr,tc,'p1');
         if(G.gameOver) return;
       }
 
@@ -5175,6 +5182,10 @@ function combat(fr, fc, tr, tc, desviado) {
     }
   }
 
+  // Duende Veloz y Bestia Salvaje: después de atacar todavía pueden moverse
+  const propio = G.p1Mons.find(m=>G.board[m.r][m.c].piece===attacker);
+  if(propio && !attacker.movio && !(attacker.frozen>0) && DAL_REGLAS.actuaDosVeces(attacker.card, inHabitat(attacker.card, atkTerrain))) propio.acted = attacker.acted = false;
+
   clearHighlights();
   G.selected=null;
   showBtn('btnCancel',false);
@@ -5182,6 +5193,9 @@ function combat(fr, fc, tr, tc, desviado) {
   setCtx('Toca otro monstruo para moverlo, o presiona Fin de Turno');
   terminarAvatar(attacker);
 }
+
+// Guerrero del Océano (id 90): en océano ataca sin activar trampas contiguas
+function cruzaSinTrampas(card, terrain) { return !!card && card.id===90 && terrain.id==='ocean'; }
 
 // El Avatar tiene una acción por turno: moverse, quedarse o atacar
 function terminarAvatar(p) {
@@ -5339,6 +5353,7 @@ function renderHand() {
 }
 
 function showCip(piece, r, c) {
+  G.cipVista = piece && piece.card && !(piece.facedown && piece.player==='p2') && piece.type!=='facedown' ? {piece, r, c} : null;
   const panel = $('cipPanel');
   if(!panel) return;
 
@@ -5398,6 +5413,7 @@ function showCip(piece, r, c) {
 
 // Muestra info de una carta de la MANO en el panel CIP
 function showCipCard(card) {
+  G.cipVista = {card};
   const panel = $('cipPanel');
   if(!panel) return;
   panel.style.display='block';
@@ -5443,83 +5459,70 @@ function onHandClick(idx) {
   showCipCard(card);
   tutEvent('card-selected'); // tutorial step
 
-  if(G.phase !== 'summon' && G.phase !== 'move'){
-    setBlog('ℹ INFO',`${card.name} · ${card.type==='monster'?'ATK '+card.atk+' DEF '+card.def:card.type==='spell'?'Magia':'Trampa'}`,'bb-info');
-    return;
-  }
-
-  // En fase move: solo trampas y magias (no monstruos)
-  if(G.phase === 'move' && card.type === 'monster'){
-    setBlog('⚠️ FASE','Ya estás en fase de movimiento. Solo puedes colocar trampas o magias.','bb-atk');
-    return;
-  }
-
-  // Monstruos: solo 1 por turno
-  if(card.type==='monster' && G.summoned){
-    setBlog('⚠️ LÍMITE','Solo puedes invocar 1 monstruo por turno.','bb-atk');
-    return;
-  }
-
-  // Magias y trampas: verificar límite de campo (5 max)
-  if((card.type==='spell' || card.type==='trap')){
-    if(G.p1Field.length >= MAX_MONSTERS){
-      setBlog('⚠️ CAMPO LLENO',`Ya tienes ${MAX_MONSTERS} cartas en tu campo.`,'bb-atk');
-      return;
-    }
-  }
-
-  clearHighlights(); G.selected=null;
+  clearHighlights(); G.selected=null; G.ruta=null;
   G.selectedHandIdx = idx;
   G.pendingCard = {card, handIdx:idx};
   renderHand();
-
-  // Mostrar modal de opciones según tipo de carta
+  // La ficha se abre siempre; si ahora no se puede jugar, explica por qué
   openCardModal(card, idx);
 }
 
-function openCardModal(card, idx) {
-  $('modalCardName').textContent = card.name + ' ' + card.ico;
+// ¿Puede invocar otro monstruo este turno? Sin carta: ¿queda alguna en la mano?
+function puedeInvocar(card) { return !G.p1SinInvocar && (!G.summoned || (G.massSummonActive>0 && card.lv<=3)); }
+function quedaInvocar() { return G.massSummonActive>0 && G.p1Hand.some(c=>c.type==='monster' && c.lv<=3); }
 
-  const sac = sacRequired(card);
-  const monCount = G.p1Mons.length;
-
+// Por qué no se puede jugar ahora esta carta de la mano ('' = sí se puede)
+function motivoNoJugar(card) {
+  if(G.phase!=='summon' && G.phase!=='move') return 'Primero mueve tu avatar o pasa esa fase. Después podrás jugarla.';
   if(card.type==='monster'){
-    // Check if can summon
-    let sacInfo = '';
-    let canSummon = true;
-
-    if(sac===0 && monCount>=MAX_MONSTERS){
-      sacInfo = `Campo lleno (${MAX_MONSTERS}/${MAX_MONSTERS}). Debes sacrificar un monstruo.`;
-    } else if(sac>0){
-      if(monCount < sac){
-        sacInfo = `Necesitas ${sac} sacrificio(s). Solo tienes ${monCount} monstruo(s).`;
-        canSummon = false;
-      } else {
-        sacInfo = `Requiere ${sac} sacrificio(s). (Tienes ${monCount})`;
-      }
-    }
-
-    $('modalSacInfo').textContent = sacInfo;
-    $('modalOpts').innerHTML = `
-      ${canSummon?`<button class="modal-btn modal-atk" onclick="startSummon(${idx},'atk')">⬆ Modo Ataque (visible)</button>`:''}
-      ${canSummon?`<button class="modal-btn modal-def" onclick="startSummon(${idx},'def')">➡ Modo Defensa (boca abajo)</button>`:''}
-      <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
-
-  } else if(card.type==='spell'){
-    $('modalSacInfo').textContent = 'Magia: activa inmediatamente o coloca boca abajo en campo.';
-    $('modalOpts').innerHTML = `
-      <button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">Activar desde la mano</button>
-      <button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">Colocar boca abajo en el tablero</button>
-      <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
-
-  } else if(card.type==='trap'){
-    $('modalSacInfo').textContent = card.effect;
-    $('modalOpts').innerHTML = `
-      <button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">🪤 Colocar en campo</button>
-      <button class="modal-btn modal-cancel" onclick="closeModal('modalCard');deselectHand()">Cancelar</button>`;
+    if(G.phase==='move') return 'Ya estás en la fase de movimiento: los monstruos se invocan antes.';
+    if(G.p1SinInvocar) return 'Una carta del rival te impide invocar este turno.';
+    if(!puedeInvocar(card)) return 'Ya invocaste un monstruo este turno.';
+    const sac = sacRequired(card), hay = G.p1Mons.length;
+    if(hay<sac) return `Necesita ${sac} ${sac===1?'sacrificio':'sacrificios'} y tienes ${hay} ${hay===1?'monstruo':'monstruos'} en el tablero.`;
+    return '';
   }
+  return G.p1Field.length>=MAX_MONSTERS ? `Ya tienes ${MAX_MONSTERS} cartas boca abajo en el tablero.` : '';
+}
 
+// Ficha de carta: datos completos arriba y acciones al pie
+function pintarFicha(card, op, info, botones) {
+  $('modalCuerpo').innerHTML = DAL_FICHA.html(card, {regla:(!G.gameOver && G.regla) || PLAYER.reglaSacrificios, ...op});
+  $('modalCuerpo').scrollTop = 0;
+  $('modalSacInfo').textContent = info;
+  $('modalOpts').innerHTML = botones + `<button class="modal-btn modal-cancel" onclick="closeModal('modalCard')">${botones?'Volver':'Cerrar'}</button>`;
   $('modalCard').classList.add('show');
+}
+
+function openCardModal(card, idx) {
+  let info = motivoNoJugar(card), botones = '';
+  if(!info){
+    if(card.type==='monster'){
+      const sac = sacRequired(card), hay = G.p1Mons.length;
+      if(sac) info = `Elegirás ${sac} de tus ${hay} monstruos para sacrificar.`;
+      else if(hay>=MAX_MONSTERS) info = `Campo lleno (${MAX_MONSTERS}): tendrás que sacrificar un monstruo.`;
+      botones = `<button class="modal-btn modal-atk" onclick="startSummon(${idx},'atk')">Invocar en ataque, visible</button>
+      <button class="modal-btn modal-def" onclick="startSummon(${idx},'def')">Invocar en defensa, boca abajo</button>`;
+    } else {
+      if(card.type==='spell') botones = `<button class="modal-btn modal-hand" onclick="castSpellFromHand(${idx})">Activar ahora</button>`;
+      botones += `<button class="modal-btn modal-field" onclick="placeCardOnField(${idx})">Colocar boca abajo</button>`;
+    }
+  }
+  pintarFicha(card, {}, info, botones);
+}
+
+// Ficha de una pieza del tablero: valores actuales y efectos vigentes
+function verFichaPieza() {
+  const v = G.cipVista;
+  if(!v) return;
+  if(!v.piece){ pintarFicha(v.card, {}, '', ''); return; }
+  const {piece, r, c} = v, celda = G.board?.[r]?.[c];
+  const hab = celda && piece.type==='monster' && inHabitat(piece.card, celda.terrain);
+  const op = piece.type==='monster' ? {
+    atk: piece.card.atk + (hab?Math.floor(piece.card.atk*0.2):0) + (piece.boosted||0),
+    def: piece.card.def + (hab?Math.floor(piece.card.def*0.2):0),
+    estados: DAL_TRAMPAS.estados(piece) } : {};
+  pintarFicha(piece.card, op, hab ? 'Está en su hábitat: valores con +20 %.' : '', '');
 }
 
 function startSummon(handIdx, mode) {
@@ -5674,9 +5677,10 @@ function tryPlaceCard(r, c) {
     piece.justSummoned = bySacrifice; // para efectos como Dragón Tormenta
 
     G.board[r][c].piece = piece;
-    G.p1Mons.push({card, r, c, mode, acted: piece.acted, frozen:false});
+    G.p1Mons.push({card, r, c, mode, acted: piece.acted, frozen:false, invocadoEn: bySacrifice?0:G.turnNum});
     G.p1Hand.splice(handIdx,1);
-    G.summoned = true;
+    // Invocación Masiva y Golpe de Suerte: no gastan la invocación del turno
+    if(G.massSummonActive>0 && card.lv<=3) G.massSummonActive--; else G.summoned = true;
     G.sacNeeded = 0;
 
     // Animación de invocación según rareza
@@ -5718,7 +5722,7 @@ function tryPlaceCard(r, c) {
   renderHand();
 
   // Solo avanzar de fase si era monstruo (las magias/trampas dejan al jugador en fase summon)
-  if(card.type==='monster'){
+  if(card.type==='monster' && !quedaInvocar()){
     setPhase('move');
   } else {
     // Quedarse en fase summon para poder seguir colocando
@@ -5840,10 +5844,8 @@ function castSpellFromHand(handIdx) {
     if(G.p2Mons.length===0){ msg='No hay monstruos rivales.'; }
     else {
       const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      t.card.atk=Math.max(0,t.card.atk-500);
-      const piece=G.board[t.r][t.c].piece;
-      if(piece&&piece.card) piece.card.atk=Math.max(0,piece.card.atk-500);
-      msg=`${card.name}: ${t.card.name} pierde 500 ATK.`;
+      DAL_TRAMPAS.cambiar(G.board[t.r][t.c].piece, t, 'atk', -500, {j:'p1', n:1});
+      msg=`${card.name}: ${t.card.name} pierde 500 ATK este turno.`;
       sfx('spell');
     }
 
@@ -6006,10 +6008,8 @@ function castSpellFromHand(handIdx) {
   } else if(card.special==='paralyze'){
     if(G.p2Mons.length){
       const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
-      t.frozen=(t.frozen||0)+1;
-      t.acted=true;
-      const p=G.board[t.r][t.c].piece; if(p){ p.frozen=1; p.acted=true; }
-      msg=`${card.name}: ¡${t.card.name} paralizado 1 turno!`;
+      const p=G.board[t.r][t.c].piece; if(p) p.slowed=Math.max(p.slowed||0,1);
+      msg=`${card.name}: ¡${t.card.name} no podrá moverse en su próximo turno!`;
     } else msg='Sin monstruos rivales.';
     sfx('spell');
 
@@ -6124,7 +6124,7 @@ function applyTurnEffects() {
     if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; G.p1LP=Math.min(4000,G.p1LP+50); setBlog('🌿 DRÍADA',`+50 LP (${m._driadaTurns}/6 turnos).`,'bb-ok'); } }
     // id:75 Espíritu del Mar → +200 LP en océano
     // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos (300 total)
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p1LP=Math.min(4000,G.p1LP+50); setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); } }
+    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p1LP=Math.min(4000,G.p1LP+50); setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); } }
     // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
     if(m.card.id===82){ 
       if((m._trollTurns||0)<3){
@@ -6150,7 +6150,7 @@ function applyTurnEffects() {
     // id:91 Dríada del Bosque → +50 LP en hábitat, máx 6 turnos
     if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; G.p2LP=Math.min(4000,G.p2LP+50); } }
     // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p2LP=Math.min(4000,G.p2LP+50); } }
+    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p2LP=Math.min(4000,G.p2LP+50); } }
     // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
     if(m.card.id===82){
       if((m._trollTurns||0)<3){
@@ -6163,7 +6163,7 @@ function applyTurnEffects() {
   });
 
   // Restaurar Caballero Lunar
-  G.p1Mons.forEach(m=>{ if(m.card.id===16&&m._lunarBoosted){ m._lunarBoosted=false; m.card.def-=300; const p=G.board[m.r]?.[m.c]?.piece; if(p&&p.card) p.card.def-=300; } });
+  G.p1Mons.forEach(m=>{ if(m.card.id===16&&m._lunarBoosted){ m._lunarBoosted=false; m.card.def-=300; const p=G.board[m.r]?.[m.c]?.piece; if(p&&p.card&&p.card!==m.card) p.card.def-=300; } });
 
   // Descongelar monstruos
   [...G.p1Mons,...G.p2Mons].forEach(m=>{
@@ -6220,8 +6220,8 @@ function doAITurn() {
       else {
         const s = siguiente();
         if(!s){ endAITurn(); return; }
-        usados.add(s.mon);
         hizo = aiMoveMon(s.mon, s.d);
+        if(hizo!=='sigue') usados.add(s.mon);
       }
     } catch(e) { console.error('AI action error:', e); }
     if(G.gameOver) return;
@@ -6239,7 +6239,6 @@ function aiMoveAvatar(d){
     G.board[d.r][d.c].piece = G.board[pos.r][pos.c].piece;
     G.board[pos.r][pos.c].piece = null;
     G.p2Pos = {r:d.r, c:d.c};
-    checkAdjacentTraps(d.r, d.c, 'p2');
   };
   if(d.tipo==='mover'){ avanzar(); return; }
 
@@ -6270,6 +6269,9 @@ function aiMoveAvatar(d){
 function aiSummon(d){
   if(!d || !G.p2Hand.includes(d.card)) return false;
   const {card, sac, modo, r, c} = d;
+  // Mismos requisitos que el jugador: sacrificios exactos, propios y casilla libre
+  if(sac.length!==sacRequired(card) || sac.some(s=>!G.p2Mons.some(m=>m.r===s.r&&m.c===s.c))) return false;
+  if(G.p2Mons.length-sac.length>=MAX_MONSTERS || (G.board[r][c].piece && !sac.some(s=>s.r===r&&s.c===c))) return false;
   sac.forEach(s=>{
     const mon=G.p2Mons.find(m=>m.r===s.r&&m.c===s.c);
     G.board[s.r][s.c].piece=null;
@@ -6510,15 +6512,11 @@ function aiMoveMon(mon, d){
   }
   if(d.tipo!=='mover') return false;
 
-  G.board[mon.r][mon.c].piece=null;
-  G.board[d.r][d.c].piece=piece;
-  mon.r=d.r; mon.c=d.c;
-  // Si avanzó 2 casillas → se revela (igual que el jugador)
-  if(d.dos && piece.facedown){
-    revelarPieza(piece);
-    setBlog('🎴 RIVAL REVELA',`¡${mon.card.name} se revela al avanzar 2 casillas!`,'bb-info');
-  }
-  checkAdjacentTraps(d.r,d.c,'p2');
+  piece.movio=true;
+  const sigue=DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[mon.r][mon.c].terrain));
+  mon.acted=!sigue;
+  recorrerCamino('p2', mon, piece, d.camino||[{r:d.r,c:d.c}], d.dos);
+  if(sigue && !mon.acted && !G.gameOver) return 'sigue';
   return true;
 }
 
@@ -6559,6 +6557,7 @@ function aiCombat(fr,fc,tr,tc,desviado){
 
   // El defensor atacado queda a la vista, sobreviva o no
   revelarPieza(defender);
+  const quieto = desviado || Math.abs(fr-tr)+Math.abs(fc-tc)>1; // a distancia no avanza
 
   const atkTerrain=G.board[fr][fc].terrain;
   const defTerrain=G.board[tr][tc].terrain;
@@ -6590,7 +6589,7 @@ function aiCombat(fr,fc,tr,tc,desviado){
       DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:tr,c:tc});
     }
     sfx('destroy');
-    const [ar,ac] = desviado ? [fr,fc] : [tr,tc]; // Señuelo no mueve al atacante
+    const [ar,ac] = quieto ? [fr,fc] : [tr,tc];
     G.board[fr][fc].piece=null;
     G.board[ar][ac].piece=attacker;
     const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
@@ -6600,7 +6599,7 @@ function aiCombat(fr,fc,tr,tc,desviado){
     if(G.p1LP<=0){endGame('p2'); return;}
     if(G.p2LP<=0){endGame('p1'); return;}
     // Al avanzar, revisar trampas adyacentes
-    if(!desviado) checkAdjacentTraps(tr,tc,'p2');
+    if(!quieto && !cruzaSinTrampas(attacker.card, atkTerrain)) checkAdjacentTraps(tr,tc,'p2');
     if(G.gameOver) return;
   } else if(atkVal<defVal){
     destroyPiece('p2',fr,fc);
@@ -6630,6 +6629,7 @@ function endAITurn(){
   if(G.gameOver || G.turn!=='p2') return;
   G.p2Mons.forEach(m=>{
     m.acted=false;
+    const pz=G.board[m.r]?.[m.c]?.piece; if(pz){ pz.acted=false; pz.movio=false; pz.ataco=false; }
     // Reset boost temporal de la IA al fin de su turno
     if(m.boosted){ m.boosted=0; const p=G.board[m.r]?.[m.c]?.piece; if(p) p.boosted=0; }
   });
@@ -6647,6 +6647,8 @@ function endAITurn(){
   G.avatarMoved=false;
   G.aiThinking=false;
   G.p1Shield=false;
+  // Oscuridad Total del rival: dura este turno del jugador
+  G.p1SinInvocar=!!G.p1NoSummonNext; G.p1NoSummonNext=false;
 
   // Reset monstruos y cartas de campo del jugador
   G.p1Mons.forEach(m=>{
@@ -7413,27 +7415,8 @@ function renderAlbum() {
 function showCardDetail(cardId) {
   const card = CARDS.find(c=>c.id===cardId);
   if(!card) return;
-  const rarColor = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',common:'#888'}[card.rarity]||'#888';
-  const typeLabel = {monster:'⚔ MONSTRUO',spell:'✨ MAGIA',trap:'🪤 TRAMPA'}[card.type]||card.type;
-
-  const overlay = document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:180;display:flex;align-items:center;justify-content:center;padding:20px;';
-  overlay.innerHTML=`
-    <div style="background:linear-gradient(170deg,#0d0a18,#1a1030);border:2px solid ${rarColor};border-radius:16px;padding:20px;max-width:300px;width:100%;text-align:center;box-shadow:0 0 40px ${rarColor}44;">
-      <div style="font-size:52px;margin-bottom:8px">${card.ico}</div>
-      <div style="font-family:'Cinzel',serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:4px">${card.name}</div>
-      <div style="font-family:'Cinzel',serif;font-size:9px;color:${rarColor};letter-spacing:2px;margin-bottom:8px">${card.rarity.toUpperCase()} · ${typeLabel}</div>
-      ${card.type==='monster'?`
-      <div style="display:flex;justify-content:center;gap:20px;margin-bottom:10px;">
-        <div><div style="font-size:8px;color:var(--dim)">ATK</div><div style="font-family:'Cinzel',serif;font-size:18px;color:#55ccff">${card.atk}</div></div>
-        <div><div style="font-size:8px;color:var(--dim)">DEF</div><div style="font-family:'Cinzel',serif;font-size:18px;color:#8888ff">${card.def}</div></div>
-        <div><div style="font-size:8px;color:var(--dim)">NIV</div><div style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold2)">${card.lv}</div></div>
-      </div>`:''}
-      <div style="font-size:11px;color:rgba(210,175,255,.8);font-style:italic;line-height:1.4;margin-bottom:14px;padding:8px;background:rgba(255,255,255,.04);border-radius:8px;">${card.effect}</div>
-      <button onclick="this.parentElement.parentElement.remove()" style="font-family:'Cinzel',serif;font-size:11px;padding:10px 28px;border-radius:8px;border:1px solid var(--gold);background:rgba(212,160,23,.12);color:var(--gold2);cursor:pointer;letter-spacing:1px;">CERRAR</button>
-    </div>`;
-  document.body.appendChild(overlay);
-  overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+  const e = estadoCopias(cardId);
+  pintarFicha(card, {}, `Tus copias: ${e.total} · en el mazo ${e.usadas} de ${MAX_COPIES_DECK} · disponibles ${e.disponibles}`, '');
 }
 
 // ══════════════════════════════════════════════════

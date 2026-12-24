@@ -103,7 +103,7 @@ test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos
 
 test('v0.5: la vitrina conserva las funciones del motor y marca los bocetos', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'capa-audiovisual.js'), 'utf8');
-  for (const f of ["wrap('renderAlbum'", "wrap('renderDeckSelect'", "wrap('showCardDetail'", 'window.cardHtml._avOrig']) {
+  for (const f of ["wrap('renderAlbum'", "wrap('renderDeckSelect'", 'window.cardHtml._avOrig']) {
     assert.ok(src.includes(f), 'falta ' + f);
   }
   assert.ok(src.includes('av-c-boceto'), 'las cartas sin ilustración realista deben marcarse como boceto');

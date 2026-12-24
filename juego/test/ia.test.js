@@ -47,13 +47,6 @@ test('coloca trampas y usa una magia sin uso como señuelo, en casillas legales 
   assert.equal(j.ej('DAL_IA.decidirMagia(DAL_IA.vista(G,inHabitat)).desde'), 'campo');
 });
 
-test('no salta piezas al avanzar dos casillas', () => {
-  const { alcance } = require('../ia.js');
-  const oc = { [3 * 7 + 4]: 'yo' };
-  assert.ok(!alcance(oc, 3, 3, 2).some((x) => x.r === 3 && x.c === 5));
-  assert.ok(alcance({}, 3, 3, 2).some((x) => x.r === 3 && x.c === 5));
-});
-
 // Duelos completos: la IA contra un jugador automático sencillo que juega por la interfaz real
 function duelo(dif, semilla) {
   const j = crear(null, semilla);

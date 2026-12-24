@@ -99,6 +99,40 @@ html.av-on #scr-title.pt-activa>.home-content,html.av-on #scr-title.pt-activa>.h
 @media(max-height:700px){:root{--pt-nav:72px}#ptPortada{gap:4px}.pt-marca.lista{width:min(56%,calc(88px*var(--prop)))}.pt-logo p{margin-top:3px;font-size:12px}.pt-escena{min-height:104px}
   .pt-rapido.lista{min-height:50px}.pt-atajos{gap:6px}.pt-atajos button{min-height:63px;gap:3px;padding:4px 2px;font-size:12px}.pt-atajos .pt-i.lista{height:32px !important}}
 
+/* Portada ampliada tras la prueba de Mauricio (24/12/2026): duelistas, tablero,
+   logotipo y eslogan más grandes. La lista termina donde empieza la barra
+   inferior, así ningún botón queda debajo de ella. */
+#ptPortada{padding-bottom:10px;margin-bottom:calc(var(--pt-nav) + env(safe-area-inset-bottom));gap:8px}
+.pt-marca.lista{width:min(92%,calc(min(17vh,210px)*var(--prop)))}
+.pt-logo{position:relative;z-index:3}
+.pt-logo p{margin-top:2px;font:700 clamp(17px,5vw,24px)/1.1 'Cinzel',serif;letter-spacing:.03em}
+.pt-escena{max-height:none}
+.pt-tablero{width:min(112cqw,150cqh)}
+.pt-plano{transform:rotateX(46deg) scale(.9)}
+.pt-duelista.lista{width:min(50cqw,calc(112cqh*var(--prop)))}
+.pt-izq.lista{left:-30px}.pt-der.lista{right:-30px}
+.pt-criatura.lista{bottom:24%;width:min(19cqw,calc(46cqh*var(--prop)))}
+.pt-atajos button{min-height:68px;gap:3px}.pt-atajos .pt-i.lista{height:36px !important}
+.pt-temp.lista{max-width:290px}.pt-temp.lista small{white-space:nowrap;font-size:clamp(13px,3.7vw,16px)}
+.pt-dif.pt-dos{grid-template-columns:1fr 1fr}
+.pt-dos button{min-height:64px;padding:6px}.pt-dos span{font-size:13px;line-height:1.2}
+#ajustesCuerpo .pt-dos+p{margin-top:9px}
+@media(max-height:700px){#ptPortada{gap:4px;padding-bottom:6px}.pt-marca.lista{width:min(74%,calc(98px*var(--prop)))}.pt-logo p{margin-top:0;font-size:16px}
+  .pt-atajos button{min-height:54px}.pt-atajos .pt-i.lista{height:27px !important}.pt-temp.lista{max-width:240px;padding:0 14%}.pt-temp.lista small{font-size:12px}.pt-temp.lista b{font-size:11.5px}}
+/* Computador y teléfono acostado: la escena usa todo el ancho y los duelistas flanquean el logotipo */
+@media(min-width:760px) and (min-aspect-ratio:1/1){
+  #ptPortada{max-width:1320px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(150px,1fr) auto auto;column-gap:18px;padding-left:24px;padding-right:24px}
+  .pt-cab,.pt-atajos{grid-column:1/-1}.pt-cab{position:relative;z-index:4}
+  .pt-perfil{flex:1}
+  .pt-logo{grid-column:1/-1;grid-row:2}.pt-escena{grid-column:1/-1;grid-row:2/4;min-height:0}
+  .pt-marca.lista{width:min(44%,calc(min(25vh,270px)*var(--prop)))}.pt-logo p{font-size:clamp(18px,3.4vh,30px)}
+  .pt-tablero{width:min(62cqw,86cqh)}.pt-plano{transform:rotateX(50deg)}
+  .pt-duelista.lista{width:min(33cqw,calc(100cqh*var(--prop)))}.pt-izq.lista{left:0}.pt-der.lista{right:0}
+  .pt-criatura.lista{bottom:14%;width:min(13cqw,calc(34cqh*var(--prop)))}
+  .pt-franja{grid-row:4}#ptPortada .pt-temp.lista{max-width:320px;padding:0 15%}.pt-temp.lista small{font-size:15px}.pt-temp.lista b{font-size:14px}.pt-rapido{grid-row:4;align-self:center}.pt-rapido.lista{font-size:clamp(17px,2vw,25px)}
+  .pt-atajos{grid-template-columns:repeat(8,1fr)}
+}
+
 /* Barra inferior */
 #ptNav{position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(var(--pt-nav) + env(safe-area-inset-bottom));padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;justify-content:center;background-color:#10123a;border-top:2.5px solid var(--pt-oro);box-shadow:0 -6px 18px rgba(0,0,0,.4)}
 #ptNav button{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:1.5px solid transparent;border-radius:11px;color:var(--pt-sua);font-size:13px;font-weight:700;text-transform:uppercase;padding:0}

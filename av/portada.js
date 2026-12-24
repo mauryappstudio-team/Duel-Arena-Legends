@@ -300,7 +300,11 @@
       <section class="pt-panel"><label for="ptNombre">Nombre del duelista</label>
         <div class="pt-linea"><input id="ptNombre" maxlength="14" value="${esc(PLAYER.nombre)}" autocomplete="off"><button type="button" class="pt-sec" id="ptGuardar">Guardar</button></div></section>
       <section class="pt-panel pt-linea"><span>Sonido y música</span><button type="button" class="pt-sec" id="ptSonido" aria-pressed="${!MUTED}">${MUTED ? 'Desactivado' : 'Activado'}</button></section>
-      <section class="pt-panel pt-linea"><span>Tutorial en el próximo duelo</span><button type="button" class="pt-sec" id="ptTutorial" aria-pressed="${!PLAYER.tutorialDone}">${PLAYER.tutorialDone ? 'No mostrar' : 'Mostrar'}</button></section>`;
+      <section class="pt-panel pt-linea"><span>Tutorial en el próximo duelo</span><button type="button" class="pt-sec" id="ptTutorial" aria-pressed="${!PLAYER.tutorialDone}">${PLAYER.tutorialDone ? 'No mostrar' : 'Mostrar'}</button></section>
+      <section class="pt-panel"><label>Sacrificios para invocar</label>
+        <div class="pt-dif pt-dos" role="radiogroup" aria-label="Regla de sacrificios">${[['actual', 'Actual', 'Niv. 4-5: 1 · 6-7: 2 · 8-9: 3'], ['propuesta', 'De prueba', 'Niv. 5-6: 1 · 7-8: 2 · 9: 3']].map(([k, t, d]) => `<button type="button" role="radio" aria-checked="${PLAYER.reglaSacrificios === k}" data-regla="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+        <p>Vale igual para ti y para el rival. Se aplica desde el próximo duelo.</p></section>`;
+    $id('ajustesCuerpo').querySelectorAll('[data-regla]').forEach((b) => { b.onclick = () => { PLAYER.reglaSacrificios = b.dataset.regla; saveGame(); pintarAjustes(); }; });
     $id('ptGuardar').onclick = () => {
       const n = $id('ptNombre').value.trim().slice(0, 14);
       if (!n) { showToast('Escribe un nombre', '#ff9800'); return; }
@@ -334,16 +338,6 @@
       t.innerHTML = `<span>Total <b>${e.total}</b></span><span>Usadas <b>${e.usadas}</b></span><span>Libres <b>${e.disponibles}</b></span>`;
       el.appendChild(t);
     });
-  });
-  envolver('showCardDetail', (id) => {
-    const e = estadoCopias(id);
-    const ov = [...document.body.querySelectorAll('.av-detalle')].pop();
-    const btn = ov && ov.querySelector('button');
-    if (!btn) return;
-    const d = document.createElement('div');
-    d.className = 'pt-det-copias';
-    d.innerHTML = `<span><b>${e.total}</b>en total</span><span><b>${e.usadas}</b>en el mazo (máx. ${MAX_COPIES_DECK})</span><span><b>${e.disponibles}</b>${e.agotada ? 'agotada' : 'disponibles'}</span>`;
-    btn.before(d);
   });
   ['album', 'deckbuilder', 'deckselect'].forEach((id) => {
     const h = $id('scr-' + id).querySelector('.ds-hdr');

@@ -1,0 +1,173 @@
+/* ══════════════════════════════════════════════════════════════════
+ *  Duel Arena Legends — Reglas del tablero (juego/reglas.js)
+ *
+ *  Una sola definición de movimiento, ataque y sacrificios para el jugador
+ *  y para la IA. Funciones puras: no tocan el estado ni el DOM.
+ *
+ *  MOVIMIENTO  1 paso; hasta 2 si el monstruo EMPIEZA en su hábitat. Cada
+ *              paso es ortogonal y toda casilla intermedia debe estar libre.
+ *  ATAQUE      solo las 4 casillas ortogonales contiguas. El hábitat no
+ *              aumenta el alcance.
+ *  EXCEPCIONES solo las que escribe la carta (ver ESPECIAL).
+ *
+ *  Tablero t = { ocup, ids, terreno }, con clave = fila*7 + columna:
+ *    ocup[k]    'yo' | 'rival' (relativo a quien mira)
+ *    ids[k]     id del monstruo visible, 'avatar', 'trampa' o 'campo' propios.
+ *               Una carta rival boca abajo no aparece: no se puede consultar.
+ *    terreno[k] objeto terreno
+ * ══════════════════════════════════════════════════════════════════ */
+(function (root) {
+  'use strict';
+
+  const N = 7;
+  const ORTO = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  const DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const clave = (r, c) => r * N + c;
+  const dentro = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+
+  // Cartas cuyo texto concede una excepción
+  const ESPECIAL = {
+    actuaDosVecesEnHabitat: 8, // Bestia Salvaje: mueve y ataca el mismo turno
+    tiroAvatar: [13, 94],      // Elfo Arquero, Cóndor: al avatar, en línea recta y despejada
+    dosPasosSiempre: 18,       // Grifo Dorado
+    actuaDosVeces: 26,         // Duende Veloz
+    atraviesaRivales: 28,      // Fantasma Menor
+    tresEnLinea: 72,           // Elemental de Viento
+    muro: 76,                  // Centinela de Hierro: nadie pasa por sus casillas contiguas
+    diagonal: 87,              // Espectro Nocturno
+    diagonalEnHabitat: 115,    // Monje Errante
+    cruzaTrampas: 116,         // Cuervos Oscuros
+    golpeADos: 119,            // Pez Espada
+    saltaAliado: 164,          // Pegaso Negro
+    guardaespaldas: 175,       // Escudero Fiel
+  };
+
+  // Sacrificios por nivel: el índice es el nivel
+  const SACRIFICIOS = {
+    actual: [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3],
+    propuesta: [0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3],
+  };
+  function sacrificios(card, regla) {
+    if (!card || card.type !== 'monster') return 0;
+    return (SACRIFICIOS[regla] || SACRIFICIOS.actual)[Math.min(10, Math.max(1, card.lv || 1))];
+  }
+
+  /** Lo que `j` puede saber del tablero. */
+  function tablero(G, j) {
+    const t = { ocup: {}, ids: {}, terreno: [] };
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const k = clave(r, c); const p = G.board[r][c].piece;
+        t.terreno[k] = G.board[r][c].terrain;
+        if (!p) continue;
+        const mio = p.player === j;
+        t.ocup[k] = mio ? 'yo' : 'rival';
+        if (p.type === 'avatar') t.ids[k] = 'avatar';
+        else if (p.type === 'monster') { if (mio || !p.facedown) t.ids[k] = p.card.id; } else if (mio) t.ids[k] = p.card.type === 'trap' ? 'trampa' : 'campo';
+      }
+    }
+    return t;
+  }
+
+  const enHabitat = (card, terr) => !!(card && card.type === 'monster' && terr && card.habitat === terr.id);
+
+  /** Pasos de la pieza que está en (r,c). Avatares y cartas de campo: 1. */
+  function pasos(t, card, r, c) {
+    if (!card || card.type !== 'monster') return 1;
+    return card.id === ESPECIAL.dosPasosSiempre || enHabitat(card, t.terreno[clave(r, c)]) ? 2 : 1;
+  }
+
+  /**
+   * Destinos de la pieza de `dueno` ('yo' | 'rival') en (r,c).
+   * op: { extra: pasos añadidos por una magia, quieto: no puede moverse }
+   * Devuelve [{ r, c, caminos: [[{r,c}…]…], revela }]; todos los caminos de un
+   * destino tienen el mismo largo y terminan en él.
+   */
+  function movimientos(t, r, c, card, dueno, op = {}) {
+    if (op.quieto) return [];
+    const esMon = !!card && card.type === 'monster';
+    const id = esMon ? card.id : 0;
+    const total = pasos(t, card, r, c) + (esMon ? op.extra || 0 : 0);
+    const enemigo = dueno === 'yo' ? 'rival' : 'yo';
+    const libre = (a, b) => dentro(a, b) && !t.ocup[clave(a, b)];
+    const junto = (a, b) => ORTO.some(([x, y]) => dentro(a + x, b + y) && t.ocup[clave(a + x, b + y)] === enemigo && t.ids[clave(a + x, b + y)] === ESPECIAL.muro);
+    const pasable = (a, b) => {
+      if (!dentro(a, b) || junto(a, b)) return false;
+      const k = clave(a, b);
+      if (!t.ocup[k]) return true;
+      if (id === ESPECIAL.atraviesaRivales) return t.ocup[k] === enemigo && typeof t.ids[k] === 'number';
+      if (id === ESPECIAL.cruzaTrampas) return t.ocup[k] === dueno && t.ids[k] === 'trampa';
+      return false;
+    };
+    const out = new Map();
+    const anota = (camino, revela) => {
+      const f = camino[camino.length - 1]; const k = clave(f.r, f.c); const v = out.get(k);
+      if (!v || camino.length < v.caminos[0].length) out.set(k, { r: f.r, c: f.c, caminos: [camino], revela });
+      else if (camino.length === v.caminos[0].length) { v.caminos.push(camino); v.revela = v.revela && revela; }
+    };
+    const andar = (camino, a, b) => {
+      for (const [x, y] of ORTO) {
+        const nr = a + x; const nc = b + y;
+        if (!dentro(nr, nc) || (nr === r && nc === c) || camino.some((p) => p.r === nr && p.c === nc)) continue;
+        const sig = camino.concat({ r: nr, c: nc });
+        if (libre(nr, nc)) anota(sig, sig.length > 1);
+        if (sig.length < total && pasable(nr, nc)) andar(sig, nr, nc);
+      }
+    };
+    andar([], r, c);
+
+    const recta = (dirs, largo, revela) => dirs.forEach(([x, y]) => {
+      const camino = [];
+      for (let i = 1; i <= largo; i++) {
+        const nr = r + x * i; const nc = c + y * i;
+        if (!libre(nr, nc)) return;
+        camino.push({ r: nr, c: nc });
+        anota(camino.slice(), revela && i > 1);
+        if (!pasable(nr, nc)) return;
+      }
+    });
+    if (id === ESPECIAL.tresEnLinea) recta(ORTO, 3, true);
+    if (id === ESPECIAL.diagonal) recta(DIAG, 2, false);
+    if (id === ESPECIAL.diagonalEnHabitat && enHabitat(card, t.terreno[clave(r, c)])) recta(DIAG, 2, false);
+    if (id === ESPECIAL.saltaAliado) {
+      ORTO.forEach(([x, y]) => {
+        if (dentro(r + x, c + y) && t.ocup[clave(r + x, c + y)] === dueno && libre(r + 2 * x, c + 2 * y)) anota([{ r: r + x, c: c + y }, { r: r + 2 * x, c: c + 2 * y }], true);
+      });
+    }
+    return [...out.values()];
+  }
+
+  /** Casillas con un rival al que la pieza puede atacar: [{ r, c, lejos }] */
+  function ataques(t, r, c, card, dueno) {
+    const enemigo = dueno === 'yo' ? 'rival' : 'yo';
+    const id = card && card.type === 'monster' ? card.id : 0;
+    const es = (a, b) => dentro(a, b) && t.ocup[clave(a, b)] === enemigo;
+    // Escudero Fiel visible junto a su avatar: no se le puede atacar
+    const protegido = (a, b) => t.ids[clave(a, b)] === 'avatar'
+      && ORTO.some(([x, y]) => es(a + x, b + y) && t.ids[clave(a + x, b + y)] === ESPECIAL.guardaespaldas);
+    const out = [];
+    ORTO.forEach(([x, y]) => {
+      if (es(r + x, c + y)) { if (!protegido(r + x, c + y)) out.push({ r: r + x, c: c + y, lejos: false }); return; }
+      const alcance = id === ESPECIAL.golpeADos ? 2 : ESPECIAL.tiroAvatar.includes(id) ? N : 1;
+      for (let i = 1; i <= alcance; i++) {
+        const a = r + x * i; const b = c + y * i;
+        if (!dentro(a, b)) return;
+        if (!t.ocup[clave(a, b)]) continue;
+        const que = t.ids[clave(a, b)];
+        const vale = id === ESPECIAL.golpeADos ? typeof que === 'number' : que === 'avatar' && !protegido(a, b);
+        if (es(a, b) && vale) out.push({ r: a, c: b, lejos: true });
+        return;
+      }
+    });
+    return out;
+  }
+
+  /** ¿La carta permite mover y atacar en el mismo turno? */
+  function actuaDosVeces(card, habitat) {
+    return !!card && (card.id === ESPECIAL.actuaDosVeces || (card.id === ESPECIAL.actuaDosVecesEnHabitat && !!habitat));
+  }
+
+  const API = { N, ORTO, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, pasos, movimientos, ataques, actuaDosVeces };
+  root.DAL_REGLAS = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);

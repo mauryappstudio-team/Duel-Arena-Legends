@@ -5,12 +5,14 @@
  *  Usa el estado y las funciones del motor (index.html). Convenciones:
  *    o = dueño de la trampa · v = quien la activa (su rival)
  *  CUÁNDO se activa cada una (campo `en`):
- *    cerca    un rival entra a una casilla contigua, ataca algo contiguo o la ataca
+ *    cerca    un MONSTRUO rival entra o pasa por una de las 4 casillas contiguas
+ *             (arriba, abajo, izquierda, derecha; nunca en diagonal), o la ataca
  *    ataque   un monstruo rival ataca, desde cualquier lugar del tablero
  *    directo  un monstruo rival ataca al avatar del dueño
  *    magia    el rival activa una magia (`tambienTrampa`: o una trampa)
  *    dano     el avatar del dueño recibe daño en combate
  *    muerte   un ataque rival destruye un monstruo del dueño
+ *             `para: 1` = además interrumpe los pasos que le quedaban
  *    nunca    solo tiene efecto al ser destruida (Bomba Mágica)
  *  Daño a un monstruo: igual que Lluvia de Flechas; su dueño pierde esos LP y
  *  el monstruo se destruye si el daño supera el valor con el que resiste.
@@ -97,7 +99,7 @@
     });
   }
   // turnos = próximos turnos propios que pierde, además de lo que queda del actual
-  function inmovilizar(p, m, turnos) { p.acted = true; if (m) m.acted = true; if (turnos) p.frozen = Math.max(p.frozen || 0, turnos + 1); }
+  function inmovilizar(p, m, turnos) { p.acted = true; if (m) m.acted = true; if (turnos) { p.frozen = Math.max(p.frozen || 0, turnos + 1); p.frozenEn = G.turnNum; } }
   function ponerCopia(o, card, r, c) {
     if (campo(o).length >= MAX_MONSTERS) return false;
     const k = { ...card };
@@ -112,12 +114,12 @@
   // `monstruo`: solo la activa un monstruo. `hacer` devuelve el mensaje.
   // `frena`: el ataque o la acción en curso no continúa.
   const T = {
-    negate: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => (destruir(x.pr, x.pc, x.card) ? '¡monstruo destruido!' : 'el monstruo resiste, pero su acción se detiene') },
+    negate: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => (destruir(x.pr, x.pc, x.card) ? '¡monstruo destruido!' : 'el monstruo resiste, pero su acción se detiene') },
     noAtk: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 0); return '¡no puede atacar este turno!'; } },
-    freeze: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 2); return '¡congelado 2 turnos!'; } },
-    web: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 2); return '¡atrapado 2 turnos!'; } },
-    abyss: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 3); return '¡encadenado 3 turnos!'; } },
-    slow: { en: 'cerca', monstruo: 1, hacer: (x) => { x.p.slowed = 2; return '¡no podrá moverse en su próximo turno!'; } },
+    freeze: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const n = x.card.restaAtk || 0; if (n) cambiar(x.p, x.m, 'atk', -n); inmovilizar(x.p, x.m, 2); return `¡${n ? `pierde ${n} ATK y queda ` : ''}congelado 2 turnos!`; } },
+    web: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 2); return '¡atrapado 2 turnos!'; } },
+    abyss: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 3); return '¡encadenado 3 turnos!'; } },
+    slow: { en: 'cerca', monstruo: 1, hacer: (x) => { x.p.slowed = 2; x.p.slowedEn = G.turnNum; return '¡no podrá moverse en su próximo turno!'; } },
     weaken800: { en: 'cerca', monstruo: 1, hacer: (x) => { cambiar(x.p, x.m, 'atk', -800); return `¡${x.p.card.name} pierde 800 ATK!`; } },
     gravityTrap: { en: 'cerca', monstruo: 1, hacer: (x) => { cambiar(x.p, x.m, 'atk', -500); cambiar(x.p, x.m, 'def', -500); return `¡${x.p.card.name} pierde 500 ATK y 500 DEF!`; } },
     id51: { en: 'cerca', monstruo: 1, hacer: (x) => `¡${danoTrampa(x.v, 500)} LP perdidos!` },
@@ -131,19 +133,19 @@
     judgment: { en: 'cerca', si: (x) => mons(x.v).length >= 3, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; danoTrampa(x.v, 400 * n); return `¡${n} monstruos destruidos y ${400 * n} de daño!`; } },
     mineField: { en: 'cerca', hacer: (x) => { const b = CARDS.find((k) => k.id === 55); const n = libres(x.r, x.c).slice(0, 2).filter(([r, c]) => ponerCopia(x.o, b, r, c)).length; return `¡${n} Bombas Mágicas colocadas!`; } },
     multiTrap: { en: 'cerca', hacer: (x) => { const l = libres(x.r, x.c)[0]; return l && ponerCopia(x.o, x.card, l[0], l[1]) ? '¡aparece una copia en una casilla contigua!' : 'sin espacio para la copia'; } },
-    darkVortex: { en: 'cerca', si: (x) => afectables(x.v, x.card).length > 0, frena: 1, hacer: (x) => { afectables(x.v, x.card).forEach((m) => { const p = pieza(m.r, m.c); ponerEnDefensa(p); m.mode = 'def'; inmovilizar(p, m, 0); }); return '¡monstruos rivales en Defensa y sin acción este turno!'; } },
+    darkVortex: { en: 'cerca', para: 1, si: (x) => afectables(x.v, x.card).length > 0, frena: 1, hacer: (x) => { afectables(x.v, x.card).forEach((m) => { const p = pieza(m.r, m.c); ponerEnDefensa(p); m.mode = 'def'; inmovilizar(p, m, 0); }); return '¡monstruos rivales en Defensa y sin acción este turno!'; } },
     iceStorm: { en: 'cerca', si: (x) => contiguosDe(x).length > 0, hacer: (x) => { const l = contiguosDe(x); l.forEach(([r, c]) => { const p = pieza(r, c); inmovilizar(p, monDe(p, r, c), 1); }); return `¡${l.length} congelados 1 turno!`; } },
-    pushBack: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
-    slip: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
+    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
+    slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
     pit: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
     fieldCollapse: { en: 'cerca', hacer: (x) => { let n = 0; vecinas(x.r, x.c).forEach(([r, c]) => { if (destruir(r, c, x.card)) n++; }); return `¡${n} cartas contiguas destruidas!`; } },
     warCry: { en: 'cerca', si: (x) => mons(x.o).length > 0, hacer: (x) => { mons(x.o).forEach((m) => cambiar(pieza(m.r, m.c), m, 'atk', 200, { j: G.turn, n: 1 })); return '¡+200 ATK a los monstruos del dueño este turno!'; } },
-    fakeTrap: { en: 'cerca', frena: 1, hacer: (x) => { est().sinMover[x.v] = 'ahora'; mons(x.v).forEach((m) => inmovilizar(pieza(m.r, m.c), m, 0)); return '¡era falsa! Pero el rival pierde su movimiento de este turno'; } },
+    fakeTrap: { en: 'cerca', para: 1, frena: 1, hacer: (x) => { est().sinMover[x.v] = 'ahora'; mons(x.v).forEach((m) => inmovilizar(pieza(m.r, m.c), m, 0)); return '¡era falsa! Pero el rival pierde su movimiento de este turno'; } },
     interrupt: { en: 'cerca', hacer: (x) => { est().sinMover[x.v] = est().sinMover[x.v] || 'proximo'; return '¡el rival no moverá monstruos en su próximo turno!'; } },
     masterTrap: { en: 'cerca', hacer: (x) => { est().anulado[x.v] = G.turn === x.v ? 2 : 1; return '¡magias y trampas rivales anuladas hasta el fin de su próximo turno!'; } },
     dmgMirror: { en: 'cerca', hacer: (x) => { est().espejo[x.o] = true; return '¡el próximo daño se devolverá!'; } },
     fog: { en: 'cerca', hacer: (x) => { campo(x.o).forEach((f) => { f.revealed = false; }); est().niebla[x.o] = G.turn === x.v ? 2 : 1; return '¡las cartas boca abajo no se pueden revelar!'; } },
-    echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; return `repite ${k.name}: ${msg}`; } },
+    echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
     devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
 
     bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && x.p.card.id !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
@@ -212,37 +214,33 @@
     terminado();
     const fuera = x.p && pieza(x.pr, x.pc) !== x.p;
     return { frena: G.gameOver || fuera || !!(x.p && x.p.frozen > 0)
-      || (!!(x.m || d.en !== 'cerca') && (f.card.special === 'echo' ? x.frenaEco : !!d.frena)), redir: x.redir };
+      || (!!(x.m || d.en !== 'cerca') && (f.card.special === 'echo' ? x.frenaEco : !!d.frena)), redir: x.redir,
+      para: f.card.special === 'echo' ? !!x.paraEco : !!d.para };
   }
 
-  // Una pieza de v terminó de moverse en (r,c)
+  // Un monstruo de v acaba de entrar en (r,c), al terminar o a mitad de camino.
+  // Devuelve true si ya no puede seguir moviéndose. Los avatares no activan
+  // trampas al moverse, y nadie activa las suyas.
   function alAcercarse(v, r, c) {
     const p = pieza(r, c);
-    if (!p || p.player !== v || (p.type !== 'monster' && p.type !== 'avatar')) return;
-    if (p.type === 'monster' && p.card.id === 28) return; // Fantasma Menor
+    if (!p || p.player !== v || p.type !== 'monster') return false;
+    if (p.card.id === 28) return false; // Fantasma Menor
+    let para = false;
     for (const [a, b] of vecinas(r, c)) {
-      if (G.gameOver || pieza(r, c) !== p) return;
+      if (G.gameOver || pieza(r, c) !== p) return true;
       const f = campo(otro(v)).find((k) => k.r === a && k.c === b && k.card.type === 'trap');
       if (!f || !puede(otro(v)) || (T[clave(f.card)] || {}).en !== 'cerca') continue;
       const x = contexto(f, v, r, c);
-      if (sirve(x)) activar(f, x);
+      if (!sirve(x)) continue;
+      para = !!activar(f, x).para || para;
     }
+    return para || G.gameOver || pieza(r, c) !== p || p.frozen > 0;
   }
 
   // Antes de resolver un ataque de v. Devuelve null (sigue), {fin} o {redir}
   function antesDeAtaque(v, fr, fc, tr, tc) {
     const p = pieza(fr, fc); const o = otro(v); const blanco = pieza(tr, tc);
     if (!puede(o)) return null;
-    const oceano = p.type === 'monster' && p.card.id === 90 && en(fr, fc).terrain.id === 'ocean'; // Guerrero del Océano
-    if (!oceano) {
-      for (const [a, b] of vecinas(tr, tc)) {
-        const f = campo(o).find((k) => k.r === a && k.c === b && (T[clave(k.card)] || {}).en === 'cerca');
-        if (!f) continue;
-        const x = contexto(f, v, fr, fc, { r: tr, c: tc });
-        if (sirve(x) && activar(f, x).frena) return { fin: true };
-        if (pieza(tr, tc) !== blanco) return { fin: true }; // la trampa destruyó al atacado
-      }
-    }
     const directo = blanco.type === 'avatar';
     if (directo && G[o + 'Shield']) return null; // el escudo ya lo detiene
     for (const k of ['swapStats', 'blockDirect', 'mirrorDmg', 'lightBarrier', 'bottomless', 'redirect']) {
@@ -312,6 +310,25 @@
     if (card.type === 'trap' && mons(j).some((m) => m.card.id === 83)) { quitarLP(otro(j), 200); setBlog('🕷️ ARAÑA', '¡200 LP perdidos al colocar una trampa!', 'bb-trap'); terminado(); }
   }
 
+  // Efectos vigentes de una pieza, para mostrarlos sobre el tablero:
+  // [{ tipo, txt, largo }]. `turnos` = turnos propios que todavía pierde.
+  function estados(p) {
+    if (!p || p.type !== 'monster') return [];
+    const l = []; const t = (n) => `${n} ${n === 1 ? 'turno' : 'turnos'}`;
+    const quedan = (n, desde) => Math.max(1, n - (desde === G.turnNum ? 1 : 0));
+    if (p.frozen > 0) { const n = quedan(p.frozen, p.frozenEn); l.push({ tipo: 'inmovil', txt: String(n), largo: `Inmovilizado: no se mueve ni ataca durante ${t(n)}` }); }
+    if (p.slowed > 0) { const n = quedan(p.slowed, p.slowedEn); l.push({ tipo: 'lento', txt: String(n), largo: `No puede moverse durante ${t(n)}, pero sí atacar` }); }
+    if (p.facedown && p.player === 'p2') return l;
+    const base = CARDS.find((k) => k.id === p.card.id);
+    ['atk', 'def'].forEach((dato) => {
+      const d = base ? p.card[dato] - base[dato] : 0;
+      if (d >= 0) return;
+      const tmp = est().temporales.find((k) => k.card === p.card && k.dato === dato && k.delta < 0);
+      l.push({ tipo: 'debil', txt: `${d} ${dato.toUpperCase()}`, largo: `${d} de ${dato.toUpperCase()}, ${tmp ? 'hasta que termine el turno' : 'permanente'}` });
+    });
+    return l;
+  }
+
   function revelarCampo(j) {
     if (est().niebla[j] > 0) return false;
     campo(j).forEach((f) => { f.revealed = true; });
@@ -342,6 +359,6 @@
     });
   }
 
-  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, revelarCampo, sinMover, finTurno };
+  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, sinMover, finTurno };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DAL_TRAMPAS;
 })(typeof window !== 'undefined' ? window : globalThis);
