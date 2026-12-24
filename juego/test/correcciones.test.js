@@ -241,7 +241,7 @@ test('efectos corregidos: Debilitar vence, Espíritu del Mar cura y Caballero Lu
   const k = mesa(); k.ej("G.p1LP=2000;poner('p1',75,5,5,'atk');G.board[5][5].terrain=TERRAINS.find(t=>t.id==='ocean');applyTurnEffects()");
   assert.equal(k.ej('G.p1LP'), 2050);
   const m = mesa(); m.ej("globalThis.M=poner('p1',16,5,5,'def');endTurn()");
-  assert.equal(m.ej('M.card.def-carta(16).def'), 300);
+  assert.equal(m.ej('DAL_EFECTOS.valorDef(G,M,5,5)-carta(16).def'), 300); assert.equal(m.ej('M.card.def'), m.ej('carta(16).def'));
 });
 
 test('Invocación Masiva permite invocar varios monstruos de nivel bajo', () => {

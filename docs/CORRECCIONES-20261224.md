@@ -42,14 +42,43 @@ La propuesta da duelos más cortos y con menos turnos bloqueados, pero la IA gan
 
 ## Pruebas
 
-- `node --test av/test/*.test.js juego/test/*.test.js`: 189 de 189. Las 32 nuevas están en `juego/test/correcciones.test.js`.
+- `node --test av/test/*.test.js juego/test/*.test.js`: 310 de 310. Las de esta entrega están en `juego/test/correcciones.test.js` y `juego/test/efectos.test.js`.
 - Se retiró una prueba anterior que fijaba el salto en diagonal; la sustituyen las nuevas.
 - Portada medida en 360×640, 390×844, 412×915, 1024×768, 1366×650 y 1920×950: nada queda bajo la barra ni cortado.
 - No se ejecutaron `navegador.js` ni `portada-navegador.js`: necesitan Playwright, que no está instalado en este PC. La revisión se hizo en el navegador integrado.
 
 ## Pendiente
 
-- 52 monstruos tienen un texto de efecto sin código propio (lista en la auditoría).
-- Zombie Guerrero (14): el Fantasma Menor que deja al morir desaparece enseguida. Golem de Barro (86): su casilla no queda bloqueada.
-- Varios efectos de monstruo funcionan cuando ataca el jugador, pero no cuando ataca la IA.
 - En un teléfono acostado hay que desplazarse para llegar al botón de duelo.
+
+## Efectos de los monstruos
+
+Los 52 monstruos cuyo texto no tenía código ya funcionan, para el jugador y para la IA. El combate de ambos lados es ahora uno solo (`juego/efectos.js`); antes había dos y varios efectos solo servían al jugador. Hay una prueba por carta y por lado.
+
+Lo opcional («puedes…») abre una ventana para elegir; si no se responde en 20 segundos, no se usa. Los valores que se ven en el tablero ya incluyen estos efectos.
+
+### Cómo se interpretaron los textos que dejaban dudas
+
+| Carta | Interpretación |
+|---|---|
+| Guerrero de Hielo (10) | Un monstruo destruido no puede quedar congelado: se congela quien lo destruye a él, un turno |
+| Espectro del Caos (64) | Copia el efecto del último rival destruido en combate; si es de invocación, se aplica al copiarlo |
+| Quimera Infernal (80) | El segundo golpe va a un rival contiguo al atacado |
+| Mago de Trueno (89) y Aprendiz de Fuego (112) | El daño extra se suma una vez por magia, no por monstruo |
+| Jinete Espectral (93) | «El mismo turno» es el turno propio en que cayó el aliado |
+| Rata de Mazmorra (101) | Eliges una magia o trampa; queda en la casilla libre más cercana a donde cayó |
+| Bárbaro del Norte (157) | «Ataca primero» significa que gana los empates |
+| Druida del Bosque (165) | «Trampa Básica» es una trampa común de las que se activan por cercanía |
+| Kobold Explorador (171) | El terreno siempre está a la vista: revela hasta 2 cartas boca abajo a 2 casillas o menos del avatar rival |
+| «Adyacente» | Siempre las cuatro casillas ortogonales |
+
+### Errores corregidos de paso
+
+- Tormenta Absoluta lanzada por el jugador solo hacía 500 de daño y no destruía monstruos.
+- Zombie Guerrero perdía enseguida el Fantasma Menor que deja al morir, y la casilla de Golem de Barro no quedaba bloqueada.
+- Oso Berserker podía sumar dos veces su refuerzo y conservarlo sin límite.
+- Golem de Cristal devolvía daño al ser destruido, no al resistir como dice su texto.
+
+### Equilibrio con los efectos activos
+
+100 duelos por dificultad, con la regla de sacrificios nueva y contra el mismo jugador automático: la IA gana el 75 % en Fácil, el 81 % en Normal y el 82 % en Difícil (antes 73, 81 y 82). Turnos: 15,4, 13,1 y 12,3. Sin errores ni duelos trabados.

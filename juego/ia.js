@@ -34,6 +34,7 @@
   const dist = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
 
   function vista(G, enHabitat) {
+    const E = root.DAL_EFECTOS; // valores vigentes: hábitat, refuerzos y efectos de cartas a la vista
     // El tablero que la IA puede ver: sin identidad de las cartas ocultas rivales
     const { ocup, ids, terreno } = R.tablero(G, 'p2');
     const v = {
@@ -54,21 +55,22 @@
           if (!m) continue;
           v.yo.mons.push({
             r, c, card: p.card, mode: p.mode, oculto: !!p.facedown,
-            puede: !m.acted && !p.acted && !(p.frozen > 0), lento: p.slowed > 0, movio: !!p.movio,
-            atk: p.card.atk + (enHabitat(p.card, celda.terrain) ? Math.floor(p.card.atk * 0.2) : 0) + (p.boosted || 0),
+            puede: !m.acted && !p.acted && !(p.frozen > 0), lento: p.slowed > 0, movio: !!p.movio, sinAtaque: !!p.ataco || p.sinAtacar > 0,
+            atk: E.valorAtk(G, p, r, c, { ataca: true, turno: 'p2' }),
           });
         } else {
-          if (p.type === 'monster' && !p.facedown) {
-            const hab = enHabitat(p.card, celda.terrain);
-            const atk = p.card.atk + (hab ? Math.floor(p.card.atk * 0.2) : 0) + (p.boosted || 0);
+          if (p.type === 'monster' && (!p.facedown || p.asomada)) {
+            const atk = E.valorAtk(G, p, r, c, { ataca: true, turno: 'p1', soloVistos: true });
             v.rival.visibles.push({
               r, c, card: { ...p.card }, mode: p.mode, atk, lento: p.slowed > 0,
-              // valor con el que resiste un ataque (misma fórmula que aiCombat)
-              resiste: p.mode === 'atk' ? p.card.atk : p.card.def + (hab ? Math.floor(p.card.def * 0.2) : 0),
-              congelado: p.frozen > 0,
+              // valor con el que resiste un ataque ahora, en el turno de la IA
+              resiste: E.resiste(G, p, r, c, { turno: 'p2', soloVistos: true }),
+              congelado: p.frozen > 0 || p.sinAtacar > 1,
             });
           } else {
-            v.rival.ocultas.push({ r, c });
+            // `sabe`: tipo de una carta que un efecto le reveló este turno
+            const f = G.p1Field.find((x) => x.r === r && x.c === c && x.revealed);
+            v.rival.ocultas.push(f ? { r, c, sabe: f.card.type } : { r, c });
           }
         }
       }
@@ -204,7 +206,7 @@
     const celda = mejor(casillasColocar(w), (x) => {
       const oc = { ...w.ocup, [clave(x.r, x.c)]: 'yo' };
       const hab = v.enHabitat(card, v.terreno[clave(x.r, x.c)]) ? 220 : 0;
-      const riesgo = amenaza(w, x, oc, card.id).max > (defiende ? card.def : card.atk) ? 350 : 0;
+      const riesgo = amenaza(w, x, oc, R.ef(card)).max > (defiende ? card.def : card.atk) ? 350 : 0;
       return hab + valorGuardia(v, x) * 90 - riesgo - costoAmenaza(w, v.yo.pos, oc) * 0.5;
     });
     return celda ? { card, sac: sac.map((m) => ({ r: m.r, c: m.c })), modo: defiende ? 'def' : 'atk', r: celda.r, c: celda.c } : null;
@@ -230,12 +232,20 @@
   }
 
   // ── Monstruos ─────────────────────────────────────────────────────
+  // Fuerza de m y resistencia de e entre sí (Cazador de Dragones dobla ante dragones)
+  function duelo(m, e) {
+    const caza = (a, b) => R.ef(a) === 169 && b.monType === 'dragon';
+    if (caza(m.card, e.card)) return [e.card.lv <= 6 ? 1e5 : m.atk * 2, e.resiste];
+    if (caza(e.card, m.card)) return [m.atk, m.card.lv <= 6 ? 1e5 : e.resiste * 2];
+    return [m.atk, e.resiste];
+  }
   function objetivos(v, m) {
+    if (m.sinAtaque) return [];
     return R.ataques(con(v), m.r, m.c, m.card, 'yo')
       .map((x) => {
         if (v.rival.pos.r === x.r && v.rival.pos.c === x.c) return { ...x, tipo: 'avatar' };
         const e = v.rival.visibles.find((y) => y.r === x.r && y.c === x.c);
-        return e ? { ...x, tipo: 'visible', e } : { ...x, tipo: 'oculta' };
+        return e ? { ...x, tipo: 'visible', e } : { ...x, tipo: 'oculta', sabe: (v.rival.ocultas.find((y) => y.r === x.r && y.c === x.c) || {}).sabe };
       });
   }
 
@@ -250,14 +260,15 @@
       if (o.tipo === 'avatar') p = m.atk >= v.rival.lp ? 1e7 : 900 + m.atk;
       else if (o.tipo === 'visible') {
         const amenazaAvatar = !o.e.congelado && alcanza(con(v), o.e, v.yo.pos);
-        if (m.atk > o.e.resiste) p = 500 + o.e.atk * 0.6 + (amenazaAvatar ? 2500 : 0);
-        else if (m.atk === o.e.resiste) p = o.e.atk - valor + (amenazaAvatar ? 2000 : 0);
-        else p = m.atk - o.e.resiste - valor;
-      } else p = (m.atk - DEF_OCULTA) * 0.5 + (dist(o, v.yo.pos) <= 1 ? 250 : 0);
+        const [mio, suyo] = duelo(m, o.e);
+        if (mio > suyo) p = 500 + o.e.atk * 0.6 + (amenazaAvatar ? 2500 : 0);
+        else if (mio === suyo) p = o.e.atk - valor + (amenazaAvatar ? 2000 : 0);
+        else p = m.atk - Math.min(suyo, 9999) - valor;
+      } else p = (m.atk - DEF_OCULTA) * 0.5 + (dist(o, v.yo.pos) <= 1 ? 250 : 0) + (o.sabe === 'spell' ? 300 : o.sabe === 'trap' ? -400 : 0);
       ops.push({ tipo: 'atacar', r: o.r, c: o.c, p });
     });
 
-    const vencibles = v.rival.visibles.filter((e) => m.atk > e.resiste);
+    const vencibles = v.rival.visibles.filter((e) => { const [x, y] = duelo(m, e); return x > y; });
     const cerca = vencibles.sort((a, b) => dist(a, m) - dist(b, m))[0];
     const meta = cerca && dist(cerca, m) < dist(v.rival.pos, m) ? cerca : v.rival.pos;
     // Con pocos LP se quedan de guardia los dos más cercanos al avatar; el
@@ -268,7 +279,7 @@
     // una carta oculta a 2; si no, también los guardianes avanzan.
     const acecho = v.rival.visibles.some((e) => !e.congelado && dist(e, v.yo.pos) <= 4) || v.rival.ocultas.some((o) => dist(o, v.yo.pos) <= 2);
     const defensor = acecho && (m.card.def > m.card.atk || (v.yo.lp <= 1200 && guardias.some((g) => g.r === m.r && g.c === m.c)));
-    const roces = (k) => k.reduce((s, p) => s + v.rival.ocultas.filter((o) => dist(o, p) === 1).length, 0);
+    const roces = (k) => k.reduce((s, p) => s + v.rival.ocultas.filter((o) => o.sabe !== 'spell' && dist(o, p) === 1).length, 0);
     const celdas = [{ r: m.r, c: m.c, quieto: true, roce: 0 }]
       .concat(R.movimientos(con(v), m.r, m.c, m.card, 'yo', { quieto: m.lento || m.movio }).map((x) => {
         // Entre rutas iguales, la que roza menos cartas ocultas
@@ -277,7 +288,7 @@
       }));
     celdas.forEach((x) => {
       const oc = { ...v.ocup }; delete oc[clave(m.r, m.c)]; oc[clave(x.r, x.c)] = 'yo';
-      const golpe = amenaza(v, x, oc, m.card.id).max;
+      const golpe = amenaza(v, x, oc, R.ef(m.card)).max;
       const aguante = Math.max(m.card.def, m.mode === 'atk' ? m.card.atk : 0);
       let p = (peligroAvatar - costoAmenaza(v, v.yo.pos, oc)) * 0.8; // cortar el paso hacia el avatar
       if (golpe > aguante) p -= 500 + valor * 0.2; // retirarse de quien lo destruiría

@@ -22,9 +22,7 @@ La regla nueva cambia los niveles 4, 6 y 8: 43 monstruos piden un sacrificio men
 
 ## Monstruos cuyo efecto no tiene código propio
 
-El motor no pregunta por estas 52 cartas, así que su texto promete algo que probablemente hoy no ocurre. Es una búsqueda automática en el código, no una prueba carta por carta. No se cambiaron.
-
-Gnomo Explorador (25), Pez Eléctrico (105), Goblin Ladrón (111), Pixie Traviesa (174), Ánima Flotante (118), Kobold Explorador (171), Rata de Mazmorra (101), Poltergeist (179), Eslime Venenoso (106), Sapo Venenoso (114), Hobgoblin (108), Lagarto de Fuego (178), Aprendiz de Fuego (112), Cantor del Viento (177), Enano Minero (104), Escarabajo Arcano (103), Sacerdote Novato (107), Oso Polar (180), Minero de Obsidiana (120), Cangrejo Blindado (173), Tortuga Arcana (27), Bárbaro del Norte (157), Fenrir Lobo Blanco (159), Mago de Trueno (89), Jinete Espectral (93), Murciélago Vampiro (99), Alquimista (160), Elemental de Tierra (98), Golem de Sal (163), Guerrera Amazona (100), Espadachín Lunar (97), Guerrero Solar (161), Dragón Marino (156), Medusa Glacial (158), Basilisco (162), Druida del Bosque (165), Sacerdotisa Lunar (95), Demonio Llameante (9), Caballero Oscuro (6), Cazador de Dragones (169), Ninja Sombrío (71), Señor de los Lobos (167), Oráculo Ancestral (81), Quimera Infernal (80), Coloso de Magma (166), Dragón de Hielo (78), Nigromante Supremo (170), Titán de Hielo (168), Gigante de Piedra (11), Espectro del Caos (64), Reina de las Sombras (68), Kraken Primordial (63).
+Ninguno. Los 52 que faltaban tienen código en `juego/efectos.js` y una prueba por carta en `juego/test/efectos.test.js`.
 
 ## Monstruos
 

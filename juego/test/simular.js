@@ -2,12 +2,13 @@
 // maneja la misma lógica de juego/ia.js mirando el tablero desde su lado, así
 // que mide a la IA contra un rival constante, no contra una persona.
 //   node juego/test/simular.js <duelos por mazo> <easy|medium|hard> [nivel del jugador simulado]
+// DESDE=<n> empieza en otra semilla, para repartir los duelos en procesos
 // REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
 const MAZOS = ['dragons', 'undead', 'nature', 'machines', 'ocean'];
 const BOT = `
-globalThis.espejo=()=>({difficulty:'${yo}',p2NoSummon:false,p2LP:G.p1LP,p1LP:G.p2LP,p2Pos:G.p1Pos,p1Pos:G.p2Pos,p2Hand:G.p1Hand,p1Hand:G.p2Hand,p2Field:G.p1Field,p2Mons:G.p1Mons,
+globalThis.espejo=()=>({difficulty:'${yo}',p2NoSummon:false,p2LP:G.p1LP,p1LP:G.p2LP,p2Pos:G.p1Pos,p1Pos:G.p2Pos,p2Hand:G.p1Hand,p1Hand:G.p2Hand,p2Field:G.p1Field,p1Field:G.p2Field,p2Mons:G.p1Mons,p1Mons:G.p2Mons,turnNum:G.turnNum,_bloqueo:G._bloqueo,caidos:G.caidos&&{p1:G.caidos.p2,p2:G.caidos.p1},
   board:G.board.map(f=>f.map(x=>({terrain:x.terrain,piece:x.piece&&{...x.piece,player:x.piece.player==='p1'?'p2':'p1'}})))});
 globalThis.colocar=(card,r,c,mode)=>{G.pendingCard={card,handIdx:G.p1Hand.indexOf(card),mode};G.highlights=[{r,c,type:'hl-place'}];tryPlaceCard(r,c);};
 globalThis.turnoBot=()=>{
@@ -26,7 +27,7 @@ globalThis.turnoBot=()=>{
   while(sigue()){
     const s=ver().yo.mons.map(m=>[m,G.p1Mons.find(x=>x.r===m.r&&x.c===m.c)]).filter(([m,x])=>m.puede&&!usados.has(x)).map(([m,x])=>({x,d:DAL_IA.decidirMonstruo(ver(),m,1)})).sort((a,b)=>b.d.p-a.d.p)[0];
     if(!s)break; usados.add(s.x); const pz=G.board[s.x.r][s.x.c].piece;
-    if(s.d.tipo==='atacar'){revelarPieza(pz);pz.mode='atk';s.x.mode='atk';combat(s.x.r,s.x.c,s.d.r,s.d.c);}
+    if(s.d.tipo==='atacar'){revelarPieza(pz);pz.mode='atk';s.x.mode='atk';combat(s.x.r,s.x.c,s.d.r,s.d.c);if(sigue()&&G.p1Mons.includes(s.x)&&!s.x.acted)usados.delete(s.x);}
     else{if(s.d.modo!==pz.mode){if(s.d.modo==='def')ponerEnDefensa(pz);else{pz.mode='atk';revelarPieza(pz);}s.x.mode=s.d.modo;}
       if(s.d.tipo==='mover'){G.highlights=[{r:s.d.r,c:s.d.c,type:'hl-move',reveal:s.d.dos,caminos:[s.d.camino]}];movePiece(s.x.r,s.x.c,s.d.r,s.d.c);}}
   }
@@ -36,7 +37,7 @@ const res = { ia: 0, jugador: 0, empate: 0, sinFin: 0, turnos: 0, porMazo: {} };
 MAZOS.forEach((mazo, k) => {
   res.porMazo[mazo] = 0;
   for (let i = 0; i < Number(n); i++) {
-    const j = crear(null, 1000 * k + i + 1); j.ej(BOT);
+    const j = crear(null, 1000 * k + i + 1 + Number(process.env.DESDE || 0)); j.ej(BOT);
     j.ej(`globalThis.fin=null;const _e=endGame;endGame=(w)=>{if(!G.gameOver)fin=w;_e(w);};globalThis.act=[];const _s=setBlog;setBlog=(t,m,c)=>{if(t==='🪤 TRAMPA'||t==='🔄 CONTRAGOLPE'||t==='🌹 ESPINAS')act.push(String(m).split(':')[0]);_s(t,m,c);};
       PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';startBattle('${mazo}');`);
     let t = 0;

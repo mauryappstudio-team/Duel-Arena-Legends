@@ -23,6 +23,7 @@
 
   const CARD4 = [[0, 1], [0, -1], [1, 0], [-1, 0]];
   const otro = (j) => (j === 'p1' ? 'p2' : 'p1');
+  const ef = (card) => card.ef || card.id; // efecto vigente (Espectro del Caos)
   const mons = (j) => G[j + 'Mons'];
   const campo = (j) => G[j + 'Field'];
   const en = (r, c) => (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE ? G.board[r][c] : null);
@@ -59,18 +60,18 @@
   // Centinela de Pradera junto al avatar: no recibe daño de trampas
   function danoTrampa(v, n) {
     const a = G[v + 'Pos'];
-    if (mons(v).some((m) => m.card.id === 113 && Math.abs(m.r - a.r) + Math.abs(m.c - a.c) === 1)) return 0;
+    if (mons(v).some((m) => ef(m.card) === 113 && Math.abs(m.r - a.r) + Math.abs(m.c - a.c) === 1)) return 0;
     return quitarLP(v, n);
   }
 
   // ── Inmunidades escritas en las cartas ──────────────────────────────
   function inmune(p, r, c, card) {
     if (!p || p.type !== 'monster') return false;
-    if (p.card.id === 5) return true; // Señor del Vacío
+    if (ef(p.card) === 5) return true; // Señor del Vacío
     if (p.mode === 'def' && G[p.player + 'DefBarrier'] > 0) return true; // Barrera de Energía
     if (card && card.dmg) {
-      if (p.card.id === 92 && card.dmg < 400) return true; // Autómata de Guerra
-      if (p.card.id === 110 && card.dmg < 300 && en(r, c).terrain.id === 'ocean') return true; // Tritón Joven
+      if (ef(p.card) === 92 && card.dmg < 400) return true; // Autómata de Guerra
+      if (ef(p.card) === 110 && card.dmg < 300 && en(r, c).terrain.id === 'ocean') return true; // Tritón Joven
     }
     return false;
   }
@@ -79,7 +80,7 @@
   function destruir(r, c, card) {
     const p = pieza(r, c);
     if (!p || p.type === 'avatar' || inmune(p, r, c, card)) return false;
-    if (p.type === 'monster' && p.card.id === 65) return false; // Leviatán Eterno
+    if (p.type === 'monster' && ef(p.card) === 65) return false; // Leviatán Eterno
     destroyPiece(p.player, r, c); sfx('destroy');
     return true;
   }
@@ -135,9 +136,9 @@
     multiTrap: { en: 'cerca', hacer: (x) => { const l = libres(x.r, x.c)[0]; return l && ponerCopia(x.o, x.card, l[0], l[1]) ? '¡aparece una copia en una casilla contigua!' : 'sin espacio para la copia'; } },
     darkVortex: { en: 'cerca', para: 1, si: (x) => afectables(x.v, x.card).length > 0, frena: 1, hacer: (x) => { afectables(x.v, x.card).forEach((m) => { const p = pieza(m.r, m.c); ponerEnDefensa(p); m.mode = 'def'; inmovilizar(p, m, 0); }); return '¡monstruos rivales en Defensa y sin acción este turno!'; } },
     iceStorm: { en: 'cerca', si: (x) => contiguosDe(x).length > 0, hacer: (x) => { const l = contiguosDe(x); l.forEach(([r, c]) => { const p = pieza(r, c); inmovilizar(p, monDe(p, r, c), 1); }); return `¡${l.length} congelados 1 turno!`; } },
-    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
-    slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
-    pit: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
+    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && ef(x.p.card) !== 173 && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
+    slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length && ef(x.p.card) !== 173) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
+    pit: { en: 'cerca', monstruo: 1, frena: 1, si: (x) => ef(x.p.card) !== 173, hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
     fieldCollapse: { en: 'cerca', hacer: (x) => { let n = 0; vecinas(x.r, x.c).forEach(([r, c]) => { if (destruir(r, c, x.card)) n++; }); return `¡${n} cartas contiguas destruidas!`; } },
     warCry: { en: 'cerca', si: (x) => mons(x.o).length > 0, hacer: (x) => { mons(x.o).forEach((m) => cambiar(pieza(m.r, m.c), m, 'atk', 200, { j: G.turn, n: 1 })); return '¡+200 ATK a los monstruos del dueño este turno!'; } },
     fakeTrap: { en: 'cerca', para: 1, frena: 1, hacer: (x) => { est().sinMover[x.v] = 'ahora'; mons(x.v).forEach((m) => inmovilizar(pieza(m.r, m.c), m, 0)); return '¡era falsa! Pero el rival pierde su movimiento de este turno'; } },
@@ -148,7 +149,7 @@
     echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
     devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
 
-    bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && x.p.card.id !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
+    bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && ef(x.p.card) !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
     lightBarrier: { en: 'ataque', frena: 1, hacer: () => '¡ataque negado!' },
     redirect: { en: 'ataque', monstruo: 1, si: (x) => !!desvio(x), hacer: (x) => { const m = desvio(x); x.redir = { r: m.r, c: m.c }; return '¡el ataque se desvía!'; } },
     swapStats: { en: 'ataque', monstruo: 1, si: (x) => x.p.card.def < x.p.card.atk, hacer: (x) => { const d = x.p.card.def - x.p.card.atk; const v = { j: G.turn, n: 1 }; cambiar(x.p, x.m, 'atk', d, v); cambiar(x.p, x.m, 'def', -d, v); return '¡ATK y DEF del atacante intercambiados!'; } },
@@ -208,7 +209,7 @@
     const msg = d.hacer(x);
     if (f.card.special !== 'echo' && d.en === 'cerca') est().ultima[x.o] = f.card;
     // Brujo del Pantano
-    if (x.m && pieza(x.m.r, x.m.c) === x.p && mons(x.o).some((m) => m.card.id === 77)) cambiar(x.p, x.m, 'atk', -600);
+    if (x.m && pieza(x.m.r, x.m.c) === x.p && mons(x.o).some((m) => ef(m.card) === 77)) cambiar(x.p, x.m, 'atk', -600);
     setBlog('🪤 TRAMPA', `${f.card.name}: ${msg}`, 'bb-trap');
     updateHUD();
     terminado();
@@ -224,7 +225,7 @@
   function alAcercarse(v, r, c) {
     const p = pieza(r, c);
     if (!p || p.player !== v || p.type !== 'monster') return false;
-    if (p.card.id === 28) return false; // Fantasma Menor
+    if (ef(p.card) === 28) return false; // Fantasma Menor
     let para = false;
     for (const [a, b] of vecinas(r, c)) {
       if (G.gameOver || pieza(r, c) !== p) return true;
@@ -307,7 +308,7 @@
 
   // Araña Tejedora
   function alColocar(j, card) {
-    if (card.type === 'trap' && mons(j).some((m) => m.card.id === 83)) { quitarLP(otro(j), 200); setBlog('🕷️ ARAÑA', '¡200 LP perdidos al colocar una trampa!', 'bb-trap'); terminado(); }
+    if (card.type === 'trap' && mons(j).some((m) => ef(m.card) === 83)) { quitarLP(otro(j), 200); setBlog('🕷️ ARAÑA', '¡200 LP perdidos al colocar una trampa!', 'bb-trap'); terminado(); }
   }
 
   // Efectos vigentes de una pieza, para mostrarlos sobre el tablero:
@@ -318,6 +319,7 @@
     const quedan = (n, desde) => Math.max(1, n - (desde === G.turnNum ? 1 : 0));
     if (p.frozen > 0) { const n = quedan(p.frozen, p.frozenEn); l.push({ tipo: 'inmovil', txt: String(n), largo: `Inmovilizado: no se mueve ni ataca durante ${t(n)}` }); }
     if (p.slowed > 0) { const n = quedan(p.slowed, p.slowedEn); l.push({ tipo: 'lento', txt: String(n), largo: `No puede moverse durante ${t(n)}, pero sí atacar` }); }
+    if (p.sinAtacar > 0) { const n = quedan(p.sinAtacar, p.sinAtacarEn); l.push({ tipo: 'manso', txt: String(n), largo: `No puede atacar durante ${t(n)}, pero sí moverse` }); }
     if (p.facedown && p.player === 'p2') return l;
     const base = CARDS.find((k) => k.id === p.card.id);
     ['atk', 'def'].forEach((dato) => {
@@ -331,13 +333,22 @@
 
   function revelarCampo(j) {
     if (est().niebla[j] > 0) return false;
-    campo(j).forEach((f) => { f.revealed = true; });
+    campo(j).forEach((f) => { f.revealed = true; pieza(f.r, f.c).conocida = true; });
+    return true;
+  }
+
+  // Revela una sola carta de campo de j durante el turno. false: hay niebla
+  function revelarUna(j, r, c) {
+    const f = campo(j).find((k) => k.r === r && k.c === c);
+    if (!f || est().niebla[j] > 0) return false;
+    f.revealed = true; pieza(r, c).conocida = true;
     return true;
   }
 
   const sinMover = (j) => est().sinMover[j] === 'ahora';
   // Terminó el turno de j: vencen los efectos temporales
   function finTurno(j) {
+    root.DAL_EFECTOS.finTurno(j);
     const e = est();
     e.temporales = e.temporales.filter((t) => {
       if (t.j !== j || --t.n > 0) return true;
@@ -359,6 +370,6 @@
     });
   }
 
-  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, sinMover, finTurno };
+  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, revelarUna, inmovilizar, sinMover, finTurno };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DAL_TRAMPAS;
 })(typeof window !== 'undefined' ? window : globalThis);

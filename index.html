@@ -1943,6 +1943,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
 <script src="juego/trampas.js"></script>
+<script src="juego/efectos.js"></script>
 <script>
 'use strict';
 // ══════════════════════════════════════════════════
@@ -3631,7 +3632,7 @@ function makeAvatarPiece(player) {
 }
 
 function makeMonsterPiece(player, card, mode) {
-  return {type:'monster', player, card, mode, facedown: mode==='def', acted:false, frozen:false};
+  return {type:'monster', player, card, mode, facedown: mode==='def', acted:false, frozen:false, desde: G ? G.turnNum : 0};
 }
 
 function makeFacedownPiece(player, card) {
@@ -4230,12 +4231,6 @@ function endTurn() {
       const piece = G.board[m.r]?.[m.c]?.piece;
       if(piece) piece.boosted = 0;
     }
-    // id:16 Caballero Lunar → +300 DEF durante el turno rival
-    if(m.card.id===16 && !m._lunarBoosted){
-      m._lunarBoosted=true; m.card.def+=300;
-      const piece = G.board[m.r]?.[m.c]?.piece;
-      if(piece && piece.card && piece.card!==m.card) piece.card.def+=300;
-    }
   });
 
   renderBoard();
@@ -4506,7 +4501,7 @@ function renderPiece(piece, r, c) {
       <div class="av-lp">${isP1?G.p1LP:G.p2LP}</div>`;
 
   } else if(piece.type==='monster'){
-    if(piece.facedown && piece.player==='p2'){
+    if(piece.facedown && piece.player==='p2' && !piece.asomada){
       // Enemy facedown — show only card back
       wrap.className = `piece facedown p2`;
       wrap.innerHTML = `🂠`;
@@ -4515,10 +4510,10 @@ function renderPiece(piece, r, c) {
       const isP1 = piece.player==='p1';
       const card = piece.card;
       const onHabitat = inHabitat(card, G.board[r][c].terrain);
-      const atkBonus = onHabitat ? Math.floor(card.atk*0.2) : 0;
-      const defBonus = onHabitat ? Math.floor(card.def*0.2) : 0;
-      const displayAtk = card.atk + atkBonus + (piece.boosted||0);
-      const displayDef = card.def + defBonus;
+      // Valores vigentes, con hábitat y efectos de las cartas a la vista
+      const verOp = {ataca:true, soloVistos:!isP1};
+      const displayAtk = DAL_EFECTOS.valorAtk(G, piece, r, c, verOp);
+      const displayDef = DAL_EFECTOS.valorDef(G, piece, r, c, verOp);
 
       wrap.className = `piece ${isAtk?'mon-atk':'mon-def'} ${isP1?'p1':'p2'}`;
       if(onHabitat){
@@ -4555,7 +4550,7 @@ function renderPiece(piece, r, c) {
   const est = DAL_TRAMPAS.estados(piece);
   if(est.length){
     if(est.some(e=>e.tipo==='inmovil')) wrap.className += ' dal-inmovil';
-    const ico = {inmovil:'<svg viewBox="0 0 20 20"><path d="M10 2v16M3 6l14 8M17 6L3 14"/></svg>', lento:'<svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg>', debil:''};
+    const ico = {inmovil:'<svg viewBox="0 0 20 20"><path d="M10 2v16M3 6l14 8M17 6L3 14"/></svg>', lento:'<svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg>', manso:'<svg viewBox="0 0 20 20"><path d="M4 16L16 4M12 4h4v4M4 4l12 12"/></svg>', debil:''};
     const l = document.createElement('div');
     l.className = 'dal-estados';
     l.innerHTML = est.map(e=>`<span class="e-${e.tipo}" title="${e.largo}">${ico[e.tipo]}${e.txt}</span>`).join('');
@@ -4692,8 +4687,10 @@ function onCellClick(r, c) {
         const attackingPiece = G.board[ar][ac].piece;
         if(attackingPiece!==atkPiece) return;
         if(attackingPiece && attackingPiece.facedown){
-          revelarPieza(attackingPiece);
-          setBlog('🎴 REVELADO',`¡${attackingPiece.card?.name||'Carta'} se revela al atacar!`,'bb-info');
+          if(DAL_REGLAS.ef(attackingPiece.card)!==71){
+            revelarPieza(attackingPiece);
+            setBlog('🎴 REVELADO',`¡${attackingPiece.card?.name||'Carta'} se revela al atacar!`,'bb-info');
+          }
         }
         combat(ar, ac, r, c);
       }, 220);
@@ -4759,7 +4756,7 @@ function onCellClick(r, c) {
     }
   }
   // Carta rival visible → se puede leer (nunca si está boca abajo)
-  else if(piece && piece.player==='p2' && !piece.facedown && piece.type!=='facedown'){
+  else if(piece && piece.player==='p2' && (!piece.facedown || piece.asomada) && piece.type!=='facedown'){
     showPieceInfo(piece, r, c);
   }
 }
@@ -4800,7 +4797,7 @@ function getMoves(r, c, piece) {
   const card = piece.type==='monster' ? piece.card : null;
   const mov = DAL_REGLAS.movimientos(t, r, c, card, 'yo', {quieto: piece.slowed>0 || piece.movio, extra: pasosExtra(piece)})
     .map(m=>({r:m.r, c:m.c, type:'hl-move', reveal:!!piece.facedown && m.revela, caminos:m.caminos}));
-  if(piece.type==='facedown' || piece.ataco) return mov;
+  if(piece.type==='facedown' || piece.ataco || piece.sinAtacar>0) return mov;
   return mov.concat(DAL_REGLAS.ataques(t, r, c, card, 'yo').map(a=>({r:a.r, c:a.c, type:'hl-atk', reveal:!!piece.facedown})));
 }
 
@@ -4823,19 +4820,31 @@ function ocultasJunto(player, camino) {
 // Devuelve los pasos que dio.
 function recorrerCamino(player, mon, piece, camino, revela) {
   let dados = 0;
+  const pasos = [];
+  // Pixie Traviesa cambia de sitio con un aliado contiguo
+  const fin = camino[0], vecino = G.board[fin.r][fin.c].piece;
+  if(camino.length===1 && vecino && vecino.player===player && vecino.type==='monster'){
+    const otra = G[player+'Mons'].find(m=>m.r===fin.r&&m.c===fin.c), {r, c} = mon;
+    G.board[r][c].piece = vecino; otra.r = r; otra.c = c;
+    G.board[fin.r][fin.c].piece = piece; mon.r = fin.r; mon.c = fin.c;
+    checkAdjacentTraps(mon.r, mon.c, player);
+    if(!G.gameOver && G.board[r][c].piece===vecino) checkAdjacentTraps(r, c, player);
+    return 1;
+  }
   for(const p of camino){
     // Casilla que la carta sobrevuela o atraviesa: no se detiene en ella
     if(G.board[p.r][p.c].piece) continue;
     G.board[mon.r][mon.c].piece = null;
     G.board[p.r][p.c].piece = piece;
     mon.r = p.r; mon.c = p.c;
-    dados++;
+    dados++; pasos.push(p);
     if(revela && dados>1 && piece.facedown){
       revelarPieza(piece);
       setBlog('🎴 REVELADO',`¡${piece.card.name} se revela al avanzar más de una casilla!`,'bb-info');
     }
     if(checkAdjacentTraps(p.r, p.c, player) || G.gameOver) break;
   }
+  if(pasos.length) DAL_EFECTOS.alMover(player, piece, mon.r, mon.c, pasos);
   return dados;
 }
 
@@ -4932,12 +4941,16 @@ function combat(fr, fc, tr, tc, desviado) {
         terminarAvatar(attacker);
         return;
       }
+      DAL_EFECTOS.rompioOculta('p1',attacker);
+      if(G.p2LP<=0){ endGame('p1'); return; }
       avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
       return;
     } else if(defender.card.type==='spell'){
       // Es magia colocada como señuelo → se destruye sin efecto
       setBlog('✨ SEÑUELO',`¡Era una carta de magia! ${defender.card.name} destruida.`,'bb-magic');
       destroyPiece('p2',tr,tc);
+      DAL_EFECTOS.rompioOculta('p1',attacker);
+      if(G.p2LP<=0){ endGame('p1'); return; }
       avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
       return;
     } else {
@@ -4960,231 +4973,8 @@ function combat(fr, fc, tr, tc, desviado) {
     return;
   }
 
-  // Quien ataca y quien es atacado quedan a la vista, sobrevivan o no
-  revelarPieza(attacker);
-  revelarPieza(defender);
-  // Un ataque a distancia o desviado por Señuelo no mueve al atacante
-  const quieto = desviado || Math.abs(fr-tr)+Math.abs(fc-tc)>1;
-  if(attacker.type==='monster') attacker.ataco = true;
-
-  const atkTerrain = G.board[fr][fc].terrain;
-  const defTerrain = G.board[tr][tc].terrain;
-
-  // ── Calcular ATK del atacante ──
-  let atkVal;
-  let defVal;
-  if(attacker.type==='avatar'){
-    atkVal = 500;
-  } else {
-    const habBonus   = inHabitat(attacker.card, atkTerrain) ? Math.floor(attacker.card.atk*0.2) : 0;
-    const arenaBonus = getArenaCombatBonus(attacker.card, 'atk');
-    atkVal = attacker.card.atk + habBonus + (attacker.boosted||0) + arenaBonus;
-
-    // ── Efectos de ATK al atacar ─────────────────────────────
-    // id:1  Dragón Ancestral → +300 daño extra
-    if(attacker.card.id===1) attacker._extraDmg = (attacker._extraDmg||0)+300;
-    // id:12 Dragón Tormenta → +500 ATK turno invocado
-    if(attacker.card.id===12 && attacker.justSummoned) atkVal += 500;
-    // id:15 Gólem de Fuego → +200 daño extra al atacar
-    if(attacker.card.id===15) attacker._extraDmg = (attacker._extraDmg||0)+200;
-    // id:69 Wyvern de Lava → +400 daño en hábitat
-    if(attacker.card.id===69 && inHabitat(attacker.card, atkTerrain)) attacker._extraDmg=(attacker._extraDmg||0)+400;
-    // id:67 Dragón de Obsidiana → ignora DEF, hace daño directo al rival
-    if(attacker.card.id===67) attacker._obsidian = true;
-    // id:74 Mantis Cazadora → +800 ATK si es turno 1 del jugador (primer movimiento)
-    if(attacker.card.id===74 && G.turnNum===1) atkVal += 800;
-    // id:84 Caballero del Alba → ATK doble en turno 1
-    if(attacker.card.id===84 && G.turnNum===1) atkVal *= 2;
-    // id:88 Oso Berserker → si recibió daño antes, +400 ATK
-    if(attacker.card.id===88 && attacker._berserkerBoost) atkVal += 400;
-    // id:20 Esqueleto Capitán → +200 ATK por cada no-muerto aliado
-    if(attacker.card.id===20){
-      const undeadCount = G.p1Mons.filter(m=>m.card.monType==='zombie'&&m.card.id!==20).length;
-      atkVal += undeadCount * 200;
-    }
-    // id:24 Lobo de Estepa → +100 ATK por cada otro Lobo
-    if(attacker.card.id===24){
-      const wolfCount = G.p1Mons.filter(m=>m.card.id===24).length - 1;
-      atkVal += wolfCount * 100;
-    }
-    // id:82 Troll de Montaña → el bonus permanente de +150 ATK/DEF por turno
-    // (máx 3 turnos / +450) ya se aplicó directamente sobre attacker.card en
-    // applyTurnEffects(), así que atkVal ya lo incluye — no sumar de nuevo aquí.
-    // id:62 Arcángel Caído → +300 ATK a todos aliados (ya sumado al calcular)
-    // Aplicar bonus global Arcángel
-    const arcangel = G.p1Mons.find(m=>m.card.id===62);
-    if(arcangel && attacker.card.id!==62) atkVal += 300;
-    // id:89 Mago de Trueno → magias de daño +200 (se aplica en castSpell)
-    // id:17 Mago del Hielo → reduce ATK rival -400 al atacar (se aplica después)
-    // id:96 Dragón Joven → +200 ATK por dragón aliado
-    if(attacker.card.id===96){
-      const dragons = G.p1Mons.filter(m=>m.card.monType==='dragon'&&m.card.id!==96).length;
-      atkVal += dragons * 200;
-    }
-  }
-
-  // ── Atacar Avatar rival ──────────────────────────────────────
-  if(defender.type==='avatar'){
-    if(G.p2Shield){
-      setBlog('🛡 BLOQUEADO','El escudo arcano del rival bloqueó el ataque.','bb-magic');
-      G.p2Shield=false;
-    } else {
-      let dmg = atkVal + (attacker._extraDmg||0);
-      attacker._extraDmg = 0;
-      attacker._obsidian = false;
-      // id:67 Dragón de Obsidiana → daño directo ignora todo
-      setBlog('⚔ ATAQUE DIRECTO',`¡${dmg} daño directo al rival!`,'bb-atk');
-      DAL_TRAMPAS.quitarLP('p2', dmg, {combate:true, r:tr, c:tc});
-      sfx('attack');
-      trackMission('damage', dmg);
-      if(G.p2LP<=0){ endGame('p1'); return; }
-      if(G.p1LP<=0){ endGame('p2'); return; }
-    }
-    if(attacker.type==='monster'){
-      attacker.acted=true;
-      const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
-      if(mon) mon.acted=true;
-    }
-
-  } else {
-    // ── Monstruo vs Monstruo ────────────────────────────────────
-    const defHabBonus   = inHabitat(defender.card, defTerrain) ? Math.floor(defender.card.def*0.2) : 0;
-    const arenaDefBonus = getArenaCombatBonus(defender.card, 'def');
-
-    defVal = defender.mode==='atk'
-      ? (defender.card.atk + getArenaCombatBonus(defender.card,'atk'))
-      : (defender.card.def + defHabBonus + arenaDefBonus + (defender.boosted||0));
-
-    // id:4 Golem Titán → 50% daño si atacante ATK < 2000
-    if(defender.card.id===4 && atkVal < 2000) atkVal = Math.floor(atkVal*0.5);
-    // id:65 Leviatán → no puede ser destruido por trampas (aquí es combate, OK)
-    // id:66 Titán Solar → efecto al inicio de turno, no en combate
-    // id:70 Golem de Cristal → rebote 300 al defensor en modo def
-    // id:76 Centinela de Hierro → bloquea paso adyacente (en getMoves)
-    // id:92 Autómata de Guerra → inmune a trampas daño < 400
-
-    const extraDmg = attacker._extraDmg||0;
-    attacker._extraDmg = 0;
-    attacker._obsidian = false;
-    sfx('attack');
-
-    // id:67 Dragón de Obsidiana: ignora DEF, daño va directo al rival
-    const obsidianAttack = attacker.card?.id===67;
-
-    if(atkVal > defVal || obsidianAttack){
-      const dmg = obsidianAttack ? atkVal + extraDmg : atkVal - defVal + extraDmg;
-
-      // id:23 Golem Pequeño → no destruido si su DEF > ATK atacante en modo def
-      if(defender.card.id===23 && defender.mode==='def' && defender.card.def > atkVal && !obsidianAttack){
-        setBlog('🪨 ESCUDO','¡Golem Pequeño resistió con su DEF!','bb-info');
-      } else {
-        // id:14 Zombie Guerrero → spawn Fantasma al morir
-        if(defender.card.id===14) spawnFantasmaOnDeath('p2',tr,tc);
-        // id:2 Fénix Eterno → revive una vez
-        if(defender.card.id===2 && !defender._phoenixUsed){
-          defender._phoenixUsed=true;
-          defender.card={...defender.card,atk:1500};
-          defender.facedown=false;
-          setBlog('🦅 FÉNIX','¡Fénix Eterno renace con 1500 ATK!','bb-ok');
-          sfx('summon'); renderBoard(); updateHUD();
-          clearHighlights(); G.selected=null; showBtn('btnCancel',false);
-          terminarAvatar(attacker);
-          return;
-        }
-        // id:86 Golem de Barro → bloquea casilla 1 turno al morir
-        if(defender.card.id===86){ G._blockedCell={r:tr,c:tc,turns:1}; }
-        // id:70 Golem de Cristal → rebote 300 al atacante
-        if(defender.card.id===70 && defender.mode==='def'){
-          G.p1LP=Math.max(0,G.p1LP-300);
-          spawnDmgFx(fr,fc,300,'p1');
-          setBlog('💎 REBOTE CRISTAL','¡Golem de Cristal devuelve 300 daño!','bb-info');
-        }
-
-        destroyPiece('p2',tr,tc); sfx('destroy');
-
-        // Obsidiana hace daño directo aunque el defensor esté en Defensa
-        if(obsidianAttack || defender.mode==='atk') DAL_TRAMPAS.quitarLP('p2',dmg,{combate:true,r:tr,c:tc});
-        setBlog('⚔ VICTORIA',`${attacker.type==='avatar'?'Avatar':attacker.card.name} destruyó a ${defender.card.name}!`,'bb-atk');
-        trackMission('kills');
-
-        const [ar,ac] = quieto ? [fr,fc] : [tr,tc];
-        G.board[fr][fc].piece=null;
-        G.board[ar][ac].piece=attacker;
-        if(attacker.type==='monster'){
-          const mon=G.p1Mons.find(m=>m.r===fr&&m.c===fc);
-          if(mon){mon.r=ar;mon.c=ac;mon.acted=true;}
-          attacker.acted=true;
-          // id:7 Hechicero Arcano → roba carta al destruir
-          if(attacker.card.id===7 && G.p1Deck.length){
-            G.p1Hand.push(G.p1Deck.shift()); sfx('draw');
-            setBlog('🧙 ARCANO','¡Hechicero Arcano roba 1 carta!','bb-magic');
-          }
-          // id:19 Serpiente Venenosa → envenena
-          if(attacker.card.id===19){ G.p2Poison=(G.p2Poison||0)+200; setBlog('🐍 VENENO','Monstruo envenenado: -200 LP/turno','bb-atk'); }
-          // id:10 Guerrero de Hielo → congela monstruo destruido (ya muerto, congela al siguiente)
-          if(attacker.card.id===10) setBlog('❄️ HIELO','¡El monstruo destruido queda congelado!','bb-info');
-          // id:79 Valkiria Dorada → puede atacar de nuevo
-          if(attacker.card.id===79){ attacker.acted=false; attacker.ataco=false; attacker.movio=true; const m=G.p1Mons.find(m=>m.r===ar&&m.c===ac); if(m) m.acted=false; setBlog('⚔️ VALKIRIA','¡Valkiria puede atacar nuevamente!','bb-ok'); }
-          // id:17 Mago del Hielo → reduce -400 ATK rival
-          if(attacker.card.id===17){
-            const tMon=G.p2Mons.find(m=>m.r===tr&&m.c===tc);
-            if(tMon){ tMon.card.atk=Math.max(0,tMon.card.atk-400); setBlog('🧊 HIELO','¡Mago del Hielo reduce 400 ATK!','bb-info'); }
-          }
-          // id:61 Hidra Abismal → revive con +500 ATK
-          if(attacker.card.id===61){ attacker.card={...attacker.card,atk:attacker.card.atk+500}; setBlog('🐲 HIDRA','¡Hidra revive con +500 ATK!','bb-ok'); }
-          // id:77 Brujo del Pantano → trampa activa quita 600 ATK permanente
-          // (se aplica en juego/trampas.js)
-          // id:85 Sirena Encantadora → el que la atacó queda aturdido
-          if(defender.card.id===85){
-            const atkMon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
-            if(atkMon){atkMon.acted=true;atkMon._stunned=1;} setBlog('🧜 SIRENA','¡El atacante queda aturdido!','bb-info');
-          }
-          // id:88 Oso Berserker → si sobrevive con daño, +400 ATK
-          if(attacker.card.id===88 && dmg>0 && atkVal>defVal){ attacker._berserkerBoost=true; }
-        } else {
-          G.p1Pos={r:ar,c:ac};
-        }
-        DAL_TRAMPAS.alMorir('p2',defender.card,ar,ac);
-        if(G.p2LP<=0){endGame('p1');return;}
-        if(G.p1LP<=0){endGame('p2');return;}
-        // Al avanzar puede quedar junto a otra trampa, igual que la IA
-        if(!quieto && !cruzaSinTrampas(attacker.card, atkTerrain)) checkAdjacentTraps(tr,tc,'p1');
-        if(G.gameOver) return;
-      }
-
-    } else if(atkVal < defVal){
-      sfx('destroy');
-      if(attacker.type==='monster'){
-        if(attacker.card.id===22){ G.p2LP=Math.max(0,G.p2LP-100); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,100,'p2'); }
-        const dmg=defVal-atkVal;
-        // id:88 Oso Berserker: fue destruido atacando → NO gana boost (ya está muerto)
-        destroyPiece('p1',fr,fc);
-        setBlog('⚔ DERROTA',`${attacker.card.name} fue destruido.`,'bb-atk');
-        DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:fr,c:fc});
-        sfx('damage');
-        if(G.p1LP<=0){endGame('p2');return;}
-        if(G.p2LP<=0){endGame('p1');return;}
-      } else {
-        const dmg=defVal-atkVal;
-        setBlog('⚔ REBOTE','Tu Avatar fue repelido.','bb-atk');
-        DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:fr,c:fc});
-        sfx('damage');
-        if(G.p1LP<=0){endGame('p2');return;}
-        if(G.p2LP<=0){endGame('p1');return;}
-      }
-    } else {
-      // Empate → ambos destruidos
-      sfx('destroy');
-      if(attacker.card?.id===22){ G.p2LP=Math.max(0,G.p2LP-100); }
-      if(attacker.type==='monster') destroyPiece('p1',fr,fc);
-      destroyPiece('p2',tr,tc);
-      setBlog('⚔ EMPATE','Ambos monstruos se destruyeron.','bb-atk');
-    }
-  }
-
-  // Duende Veloz y Bestia Salvaje: después de atacar todavía pueden moverse
-  const propio = G.p1Mons.find(m=>G.board[m.r][m.c].piece===attacker);
-  if(propio && !attacker.movio && !(attacker.frozen>0) && DAL_REGLAS.actuaDosVeces(attacker.card, inHabitat(attacker.card, atkTerrain))) propio.acted = attacker.acted = false;
+  // Mismo combate y mismos efectos para el jugador y la IA: juego/efectos.js
+  if(DAL_EFECTOS.combate('p1',fr,fc,tr,tc,desviado)) return;
 
   clearHighlights();
   G.selected=null;
@@ -5235,11 +5025,12 @@ function spawnFantasmaOnDeath(player, r, c) {
   const fantasma = CARDS.find(c=>c.id===28);
   const monsList = player==='p1' ? G.p1Mons : G.p2Mons;
   if(!fantasma || monsList.length>=MAX_MONSTERS) return;
-  const piece = makeMonsterPiece(player, {...fantasma}, 'def');
+  const card = {...fantasma};
+  const piece = makeMonsterPiece(player, card, 'def');
   piece.facedown=true;
   G.board[r][c].piece = piece;
-  if(player==='p1') G.p1Mons.push({card:fantasma,r,c,mode:'def',acted:true});
-  else              G.p2Mons.push({card:fantasma,r,c,mode:'def',acted:true});
+  if(player==='p1') G.p1Mons.push({card,r,c,mode:'def',acted:true,invocadoEn:G.turnNum});
+  else              G.p2Mons.push({card,r,c,mode:'def',acted:true,invocadoEn:G.turnNum});
   setBlog('🧟 ZOMBIE','¡Zombie Guerrero invoca un Fantasma Menor al morir!','bb-ok');
 }
 
@@ -5283,6 +5074,7 @@ function destroyPiece(player, r, c) {
     G.p2Field= G.p2Field.filter(f=>!(f.r===r&&f.c===c));
     if(piece.card) G.p2Grave.push(piece.card);
   }
+  if(piece.type==='monster') DAL_EFECTOS.alDestruir(player,piece,r,c);
 }
 
 // ══════════════════════════════════════════════════
@@ -5699,6 +5491,7 @@ function tryPlaceCard(r, c) {
     trackMission('summons');
     if(bySacrifice) trackMission('sacs');
     sfx('summon');
+    if(DAL_EFECTOS.alInvocar('p1',piece,r,c)) return;
 
   } else {
     // Trap or spell bluff → facedown on field
@@ -5744,10 +5537,14 @@ function castSpellFromHand(handIdx) {
     return;
   }
 
+  // Monstruos rivales a los que esta magia puede afectar, y daño añadido
+  const OBJ = DAL_EFECTOS.objetivosMagia('p2',card);
+  const masDano = card.dmg ? DAL_EFECTOS.masDano('p1') : 0;
+
   // ── Magias con daño directo ──────────────────────
-  if(card.dmg && !card.aoe){
-    DAL_TRAMPAS.quitarLP('p2', card.dmg);
-    msg = `${card.name}: ¡${card.dmg} daño al rival!`;
+  if(card.dmg && !card.aoe && !card.destroyAll){
+    DAL_TRAMPAS.quitarLP('p2', card.dmg+masDano);
+    msg = `${card.name}: ¡${card.dmg+masDano} daño al rival!`;
     sfx('spell');
 
   // ── Curación ─────────────────────────────────────
@@ -5758,10 +5555,9 @@ function castSpellFromHand(handIdx) {
 
   // ── AOE Tormenta Absoluta: destruye TODOS ────────
   } else if(card.destroyAll){
-    const destroyed = G.p2Mons.length;
-    G.p2Mons.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p2Grave.push(m.card); });
-    G.p2Mons=[];
-    const totalDmg = card.dmg * destroyed;
+    const destroyed = OBJ.length;
+    OBJ.forEach(m=>destroyPiece('p2',m.r,m.c));
+    const totalDmg = destroyed ? card.dmg * destroyed + masDano : 0;
     G.p2LP = Math.max(0, G.p2LP - totalDmg);
     if(totalDmg>0) spawnDmgFx(G.p2Pos.r, G.p2Pos.c, totalDmg, 'p2');
     msg = `${card.name}: ¡${destroyed} monstruos destruidos, ${totalDmg} daño!`;
@@ -5769,16 +5565,12 @@ function castSpellFromHand(handIdx) {
 
   // ── AOE Lluvia de Flechas: daña, destruye si DEF <= daño ──
   } else if(card.aoe && card.dmg){
-    let destroyed=0; const remaining=[];
-    G.p2Mons.forEach(m=>{
-      const piece=G.board[m.r][m.c].piece;
-      const def=piece&&piece.mode==='def'?m.card.def:m.card.atk;
+    let destroyed=0;
+    OBJ.forEach(m=>{
       spawnDmgFx(m.r,m.c,card.dmg,'p2');
-      if(card.dmg>def){ G.board[m.r][m.c].piece=null; G.p2Grave.push(m.card); destroyed++; sfx('destroy'); }
-      else { remaining.push(m); }
+      if(card.dmg>DAL_EFECTOS.resiste(G,G.board[m.r][m.c].piece,m.r,m.c)){ destroyPiece('p2',m.r,m.c); destroyed++; sfx('destroy'); }
     });
-    G.p2Mons=remaining;
-    const totalDmg=card.dmg*(remaining.length+destroyed);
+    const totalDmg=OBJ.length ? card.dmg*OBJ.length+masDano : 0;
     G.p2LP=Math.max(0,G.p2LP-totalDmg);
     msg=`${card.name}: ${card.dmg} daño a todos${destroyed>0?`, ${destroyed} destruidos`:''}!`;
     sfx('spell');
@@ -5816,6 +5608,7 @@ function castSpellFromHand(handIdx) {
     }
     G.p1Hand.splice(handIdx,1);
     G.p1Grave.push(card);
+    DAL_EFECTOS.trasMagia('p1');
     G.teleportPending=true; G.teleportStep='selectMon'; G.teleportMon=null;
     deselectHand(); renderHand();
     G.highlights=G.p1Mons.map(m=>({r:m.r,c:m.c,type:'hl-sel'}));
@@ -5841,9 +5634,9 @@ function castSpellFromHand(handIdx) {
 
   // ── Debilitar: reduce ATK rival ──────────────────
   } else if(card.special==='weaken'){
-    if(G.p2Mons.length===0){ msg='No hay monstruos rivales.'; }
+    if(!OBJ.length){ msg='No hay monstruos rivales.'; }
     else {
-      const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       DAL_TRAMPAS.cambiar(G.board[t.r][t.c].piece, t, 'atk', -500, {j:'p1', n:1});
       msg=`${card.name}: ${t.card.name} pierde 500 ATK este turno.`;
       sfx('spell');
@@ -5863,9 +5656,9 @@ function castSpellFromHand(handIdx) {
 
   // ── Catapulta Mágica: destruye 1 monstruo rival ─
   } else if(card.special==='destroy1'){
-    if(G.p2Mons.length===0){ msg='No hay monstruos rivales.'; }
+    if(!OBJ.length){ msg='No hay monstruos rivales.'; }
     else {
-      const target=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+      const target=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       const dmg=Math.floor(target.card.atk/2);
       destroyPiece('p2',target.r,target.c);
       G.p2LP=Math.max(0,G.p2LP-dmg);
@@ -5932,15 +5725,15 @@ function castSpellFromHand(handIdx) {
   // ── id:124 Portal Dimensional → devuelve todos a la mano ────────
   } else if(card.special==='returnAll'){
     G.p1Mons.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p1Hand.push(m.card); });
-    G.p2Mons.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p2Hand.push(m.card); });
-    G.p1Mons=[]; G.p2Mons=[];
+    OBJ.forEach(m=>{ G.board[m.r][m.c].piece=null; G.p2Hand.push(m.card); });
+    G.p1Mons=[]; G.p2Mons=G.p2Mons.filter(m=>!OBJ.includes(m));
     msg=`${card.name}: ¡Todos los monstruos regresan a sus manos!`;
     sfx('spell');
 
   // ── id:126 Robo de Poder → roba 800 ATK al más fuerte rival ─────
   } else if(card.special==='stealPower'){
-    if(G.p2Mons.length){
-      const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+    if(OBJ.length){
+      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       t.card.atk=Math.max(0,t.card.atk-800);
       const p2p=G.board[t.r][t.c].piece; if(p2p&&p2p.card) p2p.card.atk=t.card.atk;
       G.p1Mons.forEach(m=>{ m.boosted=(m.boosted||0)+800; const p=G.board[m.r][m.c].piece; if(p) p.boosted=(p.boosted||0)+800; });
@@ -6006,8 +5799,8 @@ function castSpellFromHand(handIdx) {
 
   // ── id:140 Parálisis Leve → 1 monstruo rival no puede moverse ───
   } else if(card.special==='paralyze'){
-    if(G.p2Mons.length){
-      const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+    if(OBJ.length){
+      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       const p=G.board[t.r][t.c].piece; if(p) p.slowed=Math.max(p.slowed||0,1);
       msg=`${card.name}: ¡${t.card.name} no podrá moverse en su próximo turno!`;
     } else msg='Sin monstruos rivales.';
@@ -6016,11 +5809,11 @@ function castSpellFromHand(handIdx) {
   // ── id:182 Pacto de Sangre → -1000 LP propio, destruye más fuerte
   } else if(card.special==='bloodPact'){
     if(G.p1LP<=1000){ msg='No tienes suficientes LP para activar.'; }
-    else if(!G.p2Mons.length){ msg='Sin monstruos rivales.'; }
+    else if(!OBJ.length){ msg='Sin monstruos rivales.'; }
     else {
       G.p1LP=Math.max(1,G.p1LP-1000);
       spawnDmgFx(G.p1Pos.r,G.p1Pos.c,1000,'p1');
-      const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       destroyPiece('p2',t.r,t.c);
       msg=`${card.name}: ¡-1000 LP propios → ${t.card.name} destruido!`;
       sfx('destroy');
@@ -6029,7 +5822,7 @@ function castSpellFromHand(handIdx) {
   // ── id:181 Torbellino → mueve rivales 1 casilla en espiral ──────
   } else if(card.special==='whirlwind'){
     const dirs=[[0,1],[1,0],[0,-1],[-1,0]]; // horario
-    G.p2Mons.forEach(m=>{
+    OBJ.forEach(m=>{
       for(const [dr,dc] of dirs){
         const nr=m.r+dr, nc=m.c+dc;
         if(nr>=0&&nr<BOARD_SIZE&&nc>=0&&nc<BOARD_SIZE&&!G.board[nr][nc].piece){
@@ -6044,8 +5837,8 @@ function castSpellFromHand(handIdx) {
 
   // ── id:183 Cristalización → fuerza modo DEF boca abajo 2 turnos ─
   } else if(card.special==='crystalize'){
-    if(G.p2Mons.length){
-      const t=G.p2Mons.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+    if(OBJ.length){
+      const t=OBJ.reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       t.mode='def'; t.acted=true; t._crystalized=2;
       const p=G.board[t.r][t.c].piece;
       if(p){ ponerEnDefensa(p); p.acted=true; }
@@ -6086,6 +5879,7 @@ function castSpellFromHand(handIdx) {
 
   G.p1Hand.splice(handIdx,1);
   G.p1Grave.push(card);
+  DAL_EFECTOS.trasMagia('p1');
   deselectHand();
   setBlog('✨ MAGIA', msg, 'bb-magic');
   // Animación de magia
@@ -6108,9 +5902,6 @@ function applyTurnEffects() {
   // ── Veneno ──────────────────────────────────────────
   if(G.p2Poison){ G.p2LP=Math.max(0,G.p2LP-G.p2Poison); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,G.p2Poison,'p2'); setBlog('🐍 VENENO',`Veneno: ${G.p2Poison} daño al rival.`,'bb-atk'); }
   if(G.p1Poison){ G.p1LP=Math.max(0,G.p1LP-G.p1Poison); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,G.p1Poison,'p1'); setBlog('🐍 VENENO PROPIO',`Veneno: ${G.p1Poison} daño.`,'bb-atk'); }
-
-  // ── Casilla bloqueada por Golem de Barro (id:86) ────
-  if(G._blockedCell){ G._blockedCell.turns--; if(G._blockedCell.turns<=0) delete G._blockedCell; }
 
   G.p1Mons.forEach(m=>{
     // id:3 Rey Lich → drena 300 LP/turno
@@ -6162,20 +5953,18 @@ function applyTurnEffects() {
     }
   });
 
-  // Restaurar Caballero Lunar
-  G.p1Mons.forEach(m=>{ if(m.card.id===16&&m._lunarBoosted){ m._lunarBoosted=false; m.card.def-=300; const p=G.board[m.r]?.[m.c]?.piece; if(p&&p.card&&p.card!==m.card) p.card.def-=300; } });
-
   // Descongelar monstruos
   [...G.p1Mons,...G.p2Mons].forEach(m=>{
     const p=G.board[m.r]?.[m.c]?.piece;
     if(p&&p.slowed>0) p.slowed--;
+    if(p&&p.sinAtacar>0) p.sinAtacar--;
     if(p&&p.frozen>0){ p.frozen--; if(p.frozen===0){ p.acted=false; m.acted=false; setBlog('🌡️ LIBRE','Monstruo descongelado.','bb-info'); } }
   });
 
   updateHUD();
   if(G.p1LP<=0){ endGame('p2'); return false; }
   if(G.p2LP<=0){ endGame('p1'); return false; }
-  return true;
+  return !DAL_EFECTOS.inicioTurno('p1');
 }
 
 // ══════════════════════════════════════════════════
@@ -6193,6 +5982,7 @@ function aiDelay(){ return {easy:1400,medium:900,hard:500}[G.difficulty]||1200; 
 function doAITurn() {
   if(G.gameOver || G.turn!=='p2') return;
   const partida = G;
+  if(DAL_EFECTOS.inicioTurno('p2')) return;
   if(G.p2Deck.length) G.p2Hand.push(G.p2Deck.shift());
 
   const ver = () => DAL_IA.vista(G, inHabitat);
@@ -6213,7 +6003,7 @@ function doAITurn() {
   const correr = () => {
     if(G!==partida || G.gameOver || G.turn!=='p2') return;
     // Esperar a que se cierre el aviso de carta activada
-    if(document.getElementById('rivalCardModal')){ setTimeout(correr, 300); return; }
+    if(document.getElementById('rivalCardModal') || DAL_EFECTOS.eligiendo()){ setTimeout(correr, 300); return; }
     let hizo = false;
     try {
       if(pasos.length) hizo = pasos.shift()();
@@ -6244,25 +6034,10 @@ function aiMoveAvatar(d){
 
   const tp = G.board[d.r][d.c].piece;
   if(!tp || tp.player!=='p1') return;
-  const dmg = 500;
-  if(tp.type==='avatar'){
-    if(G.p1Shield){ G.p1Shield=false; setBlog('🛡 ESCUDO','Tu escudo bloqueó el ataque.','bb-magic'); return; }
-    const t=DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c);
-    if(t) return;
-    setBlog('⚔ IA','Avatar rival ataca: '+dmg+' daño!','bb-atk');
-    DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:d.r,c:d.c});
-    sfx('damage');
-    if(G.p1LP<=0) endGame('p2'); else if(G.p2LP<=0) endGame('p1');
-    return;
-  }
-  // decidirAvatar solo propone monstruos visibles a los que supera
-  if(tp.type==='monster' && dmg>(tp.mode==='atk'?tp.card.atk:tp.card.def)){
-    if(DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c)) return;
-    destroyPiece('p1',d.r,d.c);
-    setBlog('⚔ IA','Avatar rival destruyó '+tp.card.name,'bb-atk');
-    sfx('destroy');
-    avanzar();
-  }
+  // decidirAvatar solo propone el avatar o monstruos visibles a los que supera
+  if(tp.type!=='avatar' && tp.type!=='monster') return;
+  if(DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c)) return;
+  DAL_EFECTOS.combate('p2',pos.r,pos.c,d.r,d.c);
 }
 
 // ── Invocar monstruo (IA) ─────────────────────────
@@ -6281,11 +6056,13 @@ function aiSummon(d){
   const piece=makeMonsterPiece('p2',card,modo);
   if(modo==='atk') revelarPieza(piece);
   G.board[r][c].piece=piece;
+  piece.justSummoned=sac.length>0;
   G.p2Mons.push({card,r,c,mode:modo,acted:!sac.length,frozen:false});
   G.p2Hand.splice(G.p2Hand.indexOf(card),1);
   const como = sac.length?'sacrifica e invoca':'invoca';
   setBlog('🎮 IA', modo==='atk'?`¡Rival ${como} ${card.name} en Ataque!`:`Rival ${como} una carta boca abajo.`,'bb-info');
   sfx('summon');
+  DAL_EFECTOS.alInvocar('p2',piece,r,c);
   return true;
 }
 
@@ -6407,38 +6184,35 @@ function aiCastSpell(card){
   // Preparar mensaje del efecto
   let msg='';
   const applySpell = () => {
+    const OBJ = DAL_EFECTOS.objetivosMagia('p1',card);
+    const masDano = card.dmg ? DAL_EFECTOS.masDano('p2') : 0;
     if(card.dmg && !card.aoe && !card.destroyAll){
-      DAL_TRAMPAS.quitarLP('p1',card.dmg);
-      msg=`¡${card.dmg} de daño directo al jugador!`;
+      DAL_TRAMPAS.quitarLP('p1',card.dmg+masDano);
+      msg=`¡${card.dmg+masDano} de daño directo al jugador!`;
       sfx('spell');
     } else if(card.heal){
       G.p2LP=Math.min(4000,G.p2LP+card.heal);
       msg=`Rival recupera ${card.heal} LP.`;
       sfx('heal');
     } else if(card.destroyAll){
-      const d=G.p1Mons.length;
-      G.p1Mons.forEach(m=>{G.board[m.r][m.c].piece=null;G.p1Grave.push(m.card);});
-      G.p1Mons=[];
-      const td=(card.dmg||0)*d;
+      const d=OBJ.length;
+      OBJ.forEach(m=>destroyPiece('p1',m.r,m.c));
+      const td=d ? (card.dmg||0)*d+masDano : 0;
       G.p1LP=Math.max(0,G.p1LP-td);
       if(td>0) spawnDmgFx(G.p1Pos.r,G.p1Pos.c,td,'p1');
       msg=`¡${d} monstruos destruidos!${td>0?' '+td+' daño adicional':''}`;
       sfx('destroy');
     } else if(card.aoe && card.dmg){
-      let dest=0; const rem=[];
-      G.p1Mons.forEach(m=>{
-        const p=G.board[m.r][m.c].piece;
-        const def=p&&p.mode==='def'?m.card.def:m.card.atk;
+      let dest=0;
+      OBJ.forEach(m=>{
         spawnDmgFx(m.r,m.c,card.dmg,'p1');
-        if(card.dmg>def){G.board[m.r][m.c].piece=null;G.p1Grave.push(m.card);dest++;sfx('destroy');}
-        else rem.push(m);
+        if(card.dmg>DAL_EFECTOS.resiste(G,G.board[m.r][m.c].piece,m.r,m.c)){ destroyPiece('p1',m.r,m.c); dest++; sfx('destroy'); }
       });
-      G.p1Mons=rem;
-      G.p1LP=Math.max(0,G.p1LP-card.dmg*(rem.length+dest));
+      G.p1LP=Math.max(0,G.p1LP-(OBJ.length ? card.dmg*OBJ.length+masDano : 0));
       msg=`¡${card.dmg} daño a todos los monstruos!${dest>0?' '+dest+' destruidos':''}`;
-    } else if(card.special==='destroy1' && G.p1Mons.some(m=>!G.board[m.r][m.c].piece.facedown)){
+    } else if(card.special==='destroy1' && OBJ.some(m=>!G.board[m.r][m.c].piece.facedown)){
       // Elige entre los monstruos que puede ver
-      const t=G.p1Mons.filter(m=>!G.board[m.r][m.c].piece.facedown).reduce((a,b)=>b.card.atk>a.card.atk?b:a);
+      const t=OBJ.filter(m=>!G.board[m.r][m.c].piece.facedown).reduce((a,b)=>b.card.atk>a.card.atk?b:a);
       const dmg=Math.floor(t.card.atk/2);
       destroyPiece('p1',t.r,t.c);
       G.p1LP=Math.max(0,G.p1LP-dmg);
@@ -6463,6 +6237,7 @@ function aiCastSpell(card){
     const idx = G.p2Hand.indexOf(card);
     if(idx>=0) G.p2Hand.splice(idx,1);
     G.p2Grave.push(card);
+    DAL_EFECTOS.trasMagia('p2');
     setBlog('✨ RIVAL MAGIA', `${card.name}: ${msg}`, 'bb-magic');
     renderBoard(); updateHUD();
     if(G.p1LP<=0){ endGame('p2'); return; }
@@ -6501,10 +6276,11 @@ function aiMoveMon(mon, d){
   mon.acted=true;
 
   if(d.tipo==='atacar'){
-    revelarPieza(piece);
-    piece.mode='atk'; mon.mode='atk';
+    // Ninja Sombrío ataca sin mostrar su carta
+    if(!(piece.facedown && DAL_REGLAS.ef(piece.card)===71)){ revelarPieza(piece); piece.mode='atk'; mon.mode='atk'; }
+    piece.acted=true; piece.ataco=true;
     aiCombat(mon.r,mon.c,d.r,d.c);
-    return true;
+    return !G.gameOver && G.p2Mons.includes(mon) && !mon.acted ? 'sigue' : true;
   }
   if(d.modo!==piece.mode){
     if(d.modo==='def') ponerEnDefensa(piece); else { piece.mode='atk'; revelarPieza(piece); }
@@ -6513,7 +6289,7 @@ function aiMoveMon(mon, d){
   if(d.tipo!=='mover') return false;
 
   piece.movio=true;
-  const sigue=DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[mon.r][mon.c].terrain));
+  const sigue=!piece.ataco && DAL_REGLAS.actuaDosVeces(piece.card, inHabitat(piece.card, G.board[mon.r][mon.c].terrain));
   mon.acted=!sigue;
   recorrerCamino('p2', mon, piece, d.camino||[{r:d.r,c:d.c}], d.dos);
   if(sigue && !mon.acted && !G.gameOver) return 'sigue';
@@ -6537,6 +6313,8 @@ function aiCombat(fr,fc,tr,tc,desviado){
     destroyPiece('p1',tr,tc);
     sfx('destroy');
     }
+    DAL_EFECTOS.rompioOculta('p2',attacker);
+    if(G.p1LP<=0){ endGame('p2'); return; }
     G.board[fr][fc].piece=null;
     G.board[tr][tc].piece=attacker;
     const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
@@ -6555,73 +6333,7 @@ function aiCombat(fr,fc,tr,tc,desviado){
     return;
   }
 
-  // El defensor atacado queda a la vista, sobreviva o no
-  revelarPieza(defender);
-  const quieto = desviado || Math.abs(fr-tr)+Math.abs(fc-tc)>1; // a distancia no avanza
-
-  const atkTerrain=G.board[fr][fc].terrain;
-  const defTerrain=G.board[tr][tc].terrain;
-
-  let atkVal=attacker.card.atk+(inHabitat(attacker.card,atkTerrain)?Math.floor(attacker.card.atk*0.2):0)+(attacker.boosted||0);
-  let defVal;
-
-  if(defender.type==='avatar'){
-    const dmg=atkVal;
-    if(G.p1Shield){G.p1Shield=false;setBlog('🛡 BLOQ','Escudo bloqueó el ataque.','bb-magic');return;}
-    setBlog('⚔ IA ATACA',`${attacker.card.name} inflige ${dmg} daño!`,'bb-atk');
-    DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:tr,c:tc});
-    sfx('damage');
-    if(G.p1LP<=0){endGame('p2'); return;}
-    if(G.p2LP<=0){endGame('p1'); return;}
-    const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
-    if(mon) mon.acted=true;
-    return;
-  }
-
-  defVal=defender.mode==='atk'?defender.card.atk:defender.card.def+(inHabitat(defender.card,defTerrain)?Math.floor(defender.card.def*0.2):0);
-
-  if(atkVal>defVal){
-    // Efectos al morir
-    if(defender.card.id===22){ G.p2LP=Math.max(0,G.p2LP-100); } // Mago Aprendiz
-    destroyPiece('p1',tr,tc);
-    const dmg=atkVal-defVal;
-    if(defender.mode==='atk'){
-      DAL_TRAMPAS.quitarLP('p1',dmg,{combate:true,r:tr,c:tc});
-    }
-    sfx('destroy');
-    const [ar,ac] = quieto ? [fr,fc] : [tr,tc];
-    G.board[fr][fc].piece=null;
-    G.board[ar][ac].piece=attacker;
-    const mon=G.p2Mons.find(m=>m.r===fr&&m.c===fc);
-    if(mon){mon.r=ar;mon.c=ac;mon.acted=true;}
-    setBlog('⚔ IA',`${attacker.card.name} destruyó a ${defender.card.name}!`,'bb-atk');
-    DAL_TRAMPAS.alMorir('p1',defender.card,ar,ac);
-    if(G.p1LP<=0){endGame('p2'); return;}
-    if(G.p2LP<=0){endGame('p1'); return;}
-    // Al avanzar, revisar trampas adyacentes
-    if(!quieto && !cruzaSinTrampas(attacker.card, atkTerrain)) checkAdjacentTraps(tr,tc,'p2');
-    if(G.gameOver) return;
-  } else if(atkVal<defVal){
-    destroyPiece('p2',fr,fc);
-    const dmg=defVal-atkVal;
-    DAL_TRAMPAS.quitarLP('p2',dmg,{combate:true,r:fr,c:fc});
-    if(G.p2LP<=0){endGame('p1'); return;}
-    if(G.p1LP<=0){endGame('p2'); return;}
-    sfx('destroy');
-    setBlog('⚔ RECHAZADO',`${attacker.card.name} fue destruido.`,'bb-atk');
-
-    // id:88 Oso Berserker → sobrevivió como defensor, gana +400 ATK hasta fin de turno
-    if(defender.card?.id===88){
-      const osoMon = G.p1Mons.find(m=>m.r===tr&&m.c===tc);
-      if(osoMon){ osoMon._berserkerBoost=true; const p=G.board[tr][tc].piece; if(p) p.boosted=(p.boosted||0)+400; }
-      setBlog('🐻 BERSERKER','¡Oso Berserker sobrevivió! +400 ATK este turno.','bb-ok');
-    }
-  } else {
-    destroyPiece('p1',tr,tc);
-    destroyPiece('p2',fr,fc);
-    sfx('destroy');
-    setBlog('⚔ EMPATE','Ambos destruidos.','bb-atk');
-  }
+  DAL_EFECTOS.combate('p2',fr,fc,tr,tc,desviado);
   updateHUD();
 }
 

@@ -23,6 +23,8 @@
   const ORTO = [[0, 1], [0, -1], [1, 0], [-1, 0]];
   const DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
   const clave = (r, c) => r * N + c;
+  // Efecto vigente: el propio, o el que copió Espectro del Caos
+  const ef = (card) => card.ef || card.id;
   const dentro = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
 
   // Cartas cuyo texto concede una excepción
@@ -40,6 +42,10 @@
     golpeADos: 119,            // Pez Espada
     saltaAliado: 164,          // Pegaso Negro
     guardaespaldas: 175,       // Escudero Fiel
+    soloMonstruos: 6,          // Caballero Oscuro: su doble ataque no alcanza al avatar
+    infranqueable: 27,         // Tortuga Arcana: nadie pasa a través de su casilla
+    ocupaCaidos: 93,           // Jinete Espectral: casilla de un aliado caído este turno
+    intercambia: 174,          // Pixie Traviesa: cambia de sitio con un aliado contiguo
   };
 
   // Sacrificios por nivel: el índice es el nivel. 'nueva' es la regla del juego
@@ -56,7 +62,7 @@
 
   /** Lo que `j` puede saber del tablero. */
   function tablero(G, j) {
-    const t = { ocup: {}, ids: {}, terreno: [] };
+    const t = { ocup: {}, ids: {}, terreno: [], bloqueo: G._bloqueo ? clave(G._bloqueo.r, G._bloqueo.c) : -1, caidos: (G.caidos && G.caidos[j]) || [] };
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const k = clave(r, c); const p = G.board[r][c].piece;
@@ -65,7 +71,7 @@
         const mio = p.player === j;
         t.ocup[k] = mio ? 'yo' : 'rival';
         if (p.type === 'avatar') t.ids[k] = 'avatar';
-        else if (p.type === 'monster') { if (mio || !p.facedown) t.ids[k] = p.card.id; } else if (mio) t.ids[k] = p.card.type === 'trap' ? 'trampa' : 'campo';
+        else if (p.type === 'monster') { if (mio || !p.facedown || p.asomada) t.ids[k] = ef(p.card); } else if (mio) t.ids[k] = p.card.type === 'trap' ? 'trampa' : 'campo';
       }
     }
     return t;
@@ -76,7 +82,7 @@
   /** Pasos de la pieza que está en (r,c). Avatares y cartas de campo: 1. */
   function pasos(t, card, r, c) {
     if (!card || card.type !== 'monster') return 1;
-    return card.id === ESPECIAL.dosPasosSiempre || enHabitat(card, t.terreno[clave(r, c)]) ? 2 : 1;
+    return ef(card) === ESPECIAL.dosPasosSiempre || enHabitat(card, t.terreno[clave(r, c)]) ? 2 : 1;
   }
 
   /**
@@ -88,16 +94,17 @@
   function movimientos(t, r, c, card, dueno, op = {}) {
     if (op.quieto) return [];
     const esMon = !!card && card.type === 'monster';
-    const id = esMon ? card.id : 0;
+    const id = esMon ? ef(card) : 0;
     const total = pasos(t, card, r, c) + (esMon ? op.extra || 0 : 0);
     const enemigo = dueno === 'yo' ? 'rival' : 'yo';
-    const libre = (a, b) => dentro(a, b) && !t.ocup[clave(a, b)];
+    const libre = (a, b) => dentro(a, b) && !t.ocup[clave(a, b)] && clave(a, b) !== t.bloqueo;
     const junto = (a, b) => ORTO.some(([x, y]) => dentro(a + x, b + y) && t.ocup[clave(a + x, b + y)] === enemigo && t.ids[clave(a + x, b + y)] === ESPECIAL.muro);
     const pasable = (a, b) => {
       if (!dentro(a, b) || junto(a, b)) return false;
       const k = clave(a, b);
+      if (k === t.bloqueo) return false;
       if (!t.ocup[k]) return true;
-      if (id === ESPECIAL.atraviesaRivales) return t.ocup[k] === enemigo && typeof t.ids[k] === 'number';
+      if (id === ESPECIAL.atraviesaRivales) return t.ocup[k] === enemigo && typeof t.ids[k] === 'number' && t.ids[k] !== ESPECIAL.infranqueable;
       if (id === ESPECIAL.cruzaTrampas) return t.ocup[k] === dueno && t.ids[k] === 'trampa';
       return false;
     };
@@ -136,17 +143,24 @@
         if (dentro(r + x, c + y) && t.ocup[clave(r + x, c + y)] === dueno && libre(r + 2 * x, c + 2 * y)) anota([{ r: r + x, c: c + y }, { r: r + 2 * x, c: c + 2 * y }], true);
       });
     }
+    if (id === ESPECIAL.ocupaCaidos && dueno === 'yo') (t.caidos || []).forEach((p) => { if (libre(p.r, p.c)) anota([{ r: p.r, c: p.c }], false); });
+    if (id === ESPECIAL.intercambia) {
+      ORTO.forEach(([x, y]) => {
+        const a = r + x; const b = c + y;
+        if (dentro(a, b) && t.ocup[clave(a, b)] === dueno && typeof t.ids[clave(a, b)] === 'number') out.set(clave(a, b), { r: a, c: b, caminos: [[{ r: a, c: b }]], revela: false, cambio: true });
+      });
+    }
     return [...out.values()];
   }
 
   /** Casillas con un rival al que la pieza puede atacar: [{ r, c, lejos }] */
   function ataques(t, r, c, card, dueno) {
     const enemigo = dueno === 'yo' ? 'rival' : 'yo';
-    const id = card && card.type === 'monster' ? card.id : 0;
+    const id = card && card.type === 'monster' ? ef(card) : 0;
     const es = (a, b) => dentro(a, b) && t.ocup[clave(a, b)] === enemigo;
     // Escudero Fiel visible junto a su avatar: no se le puede atacar
     const protegido = (a, b) => t.ids[clave(a, b)] === 'avatar'
-      && ORTO.some(([x, y]) => es(a + x, b + y) && t.ids[clave(a + x, b + y)] === ESPECIAL.guardaespaldas);
+      && (id === ESPECIAL.soloMonstruos || ORTO.some(([x, y]) => es(a + x, b + y) && t.ids[clave(a + x, b + y)] === ESPECIAL.guardaespaldas));
     const out = [];
     ORTO.forEach(([x, y]) => {
       if (es(r + x, c + y)) { if (!protegido(r + x, c + y)) out.push({ r: r + x, c: c + y, lejos: false }); return; }
@@ -166,10 +180,10 @@
 
   /** ¿La carta permite mover y atacar en el mismo turno? */
   function actuaDosVeces(card, habitat) {
-    return !!card && (card.id === ESPECIAL.actuaDosVeces || (card.id === ESPECIAL.actuaDosVecesEnHabitat && !!habitat));
+    return !!card && (ef(card) === ESPECIAL.actuaDosVeces || (ef(card) === ESPECIAL.actuaDosVecesEnHabitat && !!habitat));
   }
 
-  const API = { N, ORTO, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, pasos, movimientos, ataques, actuaDosVeces };
+  const API = { N, ORTO, ef, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, pasos, movimientos, ataques, actuaDosVeces };
   root.DAL_REGLAS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
