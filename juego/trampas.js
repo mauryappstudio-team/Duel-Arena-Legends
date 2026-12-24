@@ -241,6 +241,7 @@
   // Antes de resolver un ataque de v. Devuelve null (sigue), {fin} o {redir}
   function antesDeAtaque(v, fr, fc, tr, tc) {
     const p = pieza(fr, fc); const o = otro(v); const blanco = pieza(tr, tc);
+    if (root.DAL_MAGIAS.bloquea(v)) return { fin: true }; // Escudo de Fuerza
     if (!puede(o)) return null;
     const directo = blanco.type === 'avatar';
     if (directo && G[o + 'Shield']) return null; // el escudo ya lo detiene
@@ -348,7 +349,7 @@
   const sinMover = (j) => est().sinMover[j] === 'ahora';
   // Terminó el turno de j: vencen los efectos temporales
   function finTurno(j) {
-    root.DAL_EFECTOS.finTurno(j);
+    root.DAL_EFECTOS.finTurno(j); root.DAL_MAGIAS.finTurno(j);
     const e = est();
     e.temporales = e.temporales.filter((t) => {
       if (t.j !== j || --t.n > 0) return true;

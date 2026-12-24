@@ -53,8 +53,8 @@
     shield: 'Este turno y el turno siguiente del rival.', double: 'Hasta el final de tu turno.', noSummon: 'El próximo turno del rival.',
     revealTraps: 'Este turno.', alertReveal: 'Este turno.', weaken: 'Este turno.', stealPower: 'Hasta el final de tu turno.',
     massSummon: 'Este turno.', luckyDraw: 'Este turno.', defBarrier: '2 turnos.', extraMove: 'Este turno.', tailwind: 'Este turno.',
-    paralyze: 'El próximo turno del monstruo.', crystalize: 'El próximo turno del monstruo.', powerPotion: 'Hasta el final de tu turno.',
-    forceShield: 'Hasta que recibas el próximo ataque.', changeTerrain: 'El resto del duelo.',
+    paralyze: 'El próximo turno del monstruo.', crystalize: 'Los 2 próximos turnos del monstruo.', powerPotion: 'Hasta el final de tu turno.',
+    forceShield: 'Hasta que recibas el próximo ataque.', changeTerrain: 'Este turno.',
   };
   const INMEDIATO = 'Inmediato: se resuelve al activarse.';
 
@@ -118,6 +118,13 @@
       d.dura = DURACION[k] || INMEDIATO;
       d.filas.push(['Colocación', 'Boca abajo, en una casilla libre cerca de tu avatar']);
       d.filas.push(['Al activarse', k === 'multiTrap' ? 'Va al cementerio y deja una copia' : 'Se revela y va al cementerio']);
+    }
+    const N = root.DAL_REINOS;
+    if (N && op.coleccion) {
+      const r = N.reinoDe(card); const e = N.disponibilidad(card);
+      if (r) d.filas.push([card.type === 'monster' ? 'Reino' : 'Afinidad', r.nombre]);
+      if (card.type !== 'monster') d.filas.push(['Uso', N.clase(card) === 'combinacion' ? 'De combinación: sirve en cualquier mazo' : 'Universal: sirve en cualquier mazo']);
+      d.filas.push(['Cómo se consigue', { lanzamiento: 'Duelos, campaña, misiones y sobres', progresion: 'Sobres premium, o en cualquier sobre desde Oro I', reserva: 'Llegará con su reino, en otra temporada' }[e]]);
     }
     if (d.cuando) d.filas.push(['Se activa', d.cuando]);
     if (d.dura) d.filas.push(['Duración', d.dura]);
