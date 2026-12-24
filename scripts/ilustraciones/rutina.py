@@ -23,10 +23,11 @@ REG = os.path.join(RAIZ, "av", "ilustraciones-registro.json")
 CARTAS = os.path.join(RAIZ, "av", "img", "cartas")
 ORIGINALES = r"C:\Users\mmart\OneDrive\Documentos\Duel-Arena-Legends-Local\recursos-originales"
 MAX_DIA, MEJORAS_DIA = 12, 2
-RAREZA = ["legendary", "epic", "rare", "common"]
 # De docs/direccion-artistica/CLASIFICACION-28.md. 3, 5, 9 y 64 ya tienen muestra nueva pendiente de aprobación.
 MEJORAS = [80, 169, 1, 8, 15, 67, 69, 71, 82, 96, 63, 166, 61]
 EN_APROBACION = [3, 5, 9, 64]
+# Cartas del lanzamiento, en orden: barajas iniciales, resto y avanzadas. Lo que no está aquí es de un reino reservado y no se pide.
+PRIORIDAD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prioridad.json")
 hoy = lambda: datetime.date.today().isoformat()
 
 def leer():
@@ -67,10 +68,11 @@ def siguiente(n=None):
     n = min(int(n or cupo), cupo)
     hechas = {int(k) for k in r["cartas"]}
     C = catalogo(); por = {c["id"]: c for c in C}
-    mejoras = [por[i] for i in MEJORAS if i not in hechas]
-    nuevas = sorted((c for c in C if not c["arte"]), key=lambda c: (RAREZA.index(c["rareza"]), c["tipo"] != "monster", c["id"]))
+    orden = json.load(open(PRIORIDAD, encoding="utf-8"))["orden"]
+    mejoras = [por[i] for i in MEJORAS if i not in hechas and i in orden]
+    nuevas = [por[i] for i in orden if not por[i]["arte"]]
     ya = sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["id"] in MEJORAS and i["estado"] == "lista")
-    m = mejoras[:max(0, MEJORAS_DIA - ya)]
+    m = [] if nuevas else mejoras[:max(0, MEJORAS_DIA - ya)]  # primero las que no tienen ilustración
     lista = (nuevas[:max(0, n - len(m))] + m)[:n]
     if len(lista) < n: lista += [c for c in mejoras if c not in lista][:n - len(lista)]
     for c in lista: c["trabajo"] = "mejora" if c["arte"] else "nueva"
@@ -83,6 +85,7 @@ def intento(cid, texto):
     if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
     if cid in EN_APROBACION: sys.exit("esa carta ya tiene una muestra pendiente de aprobación de Mauricio")
     if str(cid) in r["cartas"]: sys.exit("esa carta ya la hizo la rutina: no duplicar")
+    if cid not in json.load(open(PRIORIDAD, encoding="utf-8"))["orden"]: sys.exit("esa carta es de un reino reservado: no toca todavía")
     if any(i["id"] == cid and i["estado"] == "pedida" for i in r["intentos"]): sys.exit("esa carta ya tiene un intento abierto")
     if next(c for c in catalogo() if c["id"] == cid)["arte"] and cid not in MEJORAS: sys.exit("esa carta ya tiene ilustración: no duplicar")
     r["intentos"].append({"fecha": hoy(), "id": cid, "estado": "pedida", "descripcion": texto}); guardar(r)
