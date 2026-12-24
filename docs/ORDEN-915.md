@@ -1,6 +1,6 @@
 # Orden 20261224-915-claude-code — versión integrada para probar
 
-Reúne los PR #20, #21 y #22 y, por herencia, los #6, #7, #9, #10, #11 y #12. Sin fusionar, sin publicar y sin gastos.
+Reúne los PR #20, #21 y #22 y, por herencia, los #6, #7, #9, #10, #11 y #12 (los sonidos del #8 ya venían incluidos). Sin fusionar, sin publicar y sin gastos.
 Las 200 cartas, sus textos y sus valores no cambian.
 
 ## Cómo probarlo
@@ -62,7 +62,7 @@ Antes y ahora: 600 duelos por fila; el ensayo, 500. Los duelos sin terminar tras
   quedaría sin ilustraciones, sin IA y sin trampas. Cambiar ese archivo requiere autorización.
 - El PR #5 (módulo táctico) es otro motor de juego y no se integró.
 - Sacerdotisa Lunar y Druida del Bosque aún no aplican sus efectos con trampas propias. La magia Debilitar resta 1000 ATK
-  en vez de 500. Son defectos anteriores.
+  en vez de 500, y no los devuelve al terminar el turno. Son defectos anteriores.
 - 158 de 200 cartas siguen con boceto; las produce la rutina diaria.
 - Falta probar en un teléfono físico.
 
