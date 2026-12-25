@@ -239,6 +239,38 @@
     9: 'c9', 12: 'c12', 15: 'c15', 67: 'c67', 69: 'c69', 78: 'c78', 80: 'c80', 96: 'c96', 157: 'c157', 166: 'c166',
     // v0.5: héroes de los demás mazos (Gemini / Nano Banana, 2026-12-19)
     5: 'c5', 7: 'c7', 61: 'c61', 64: 'c64', 65: 'c65', 71: 'c71', 72: 'c72', 74: 'c74', 79: 'c79', 82: 'c82', 167: 'c167', 169: 'c169' };
+  // rutina-diaria: inicio (lo escribe scripts/ilustraciones/rutina.py)
+  Object.assign(REAL, {
+    10: 'c10',
+    13: 'c13',
+    18: 'c18',
+    19: 'c19',
+    26: 'c26',
+    27: 'c27',
+    29: 'c29',
+    30: 'c30',
+    46: 'c46',
+    47: 'c47',
+    62: 'c62',
+    66: 'c66',
+    68: 'c68',
+    80: 'c80v2',
+    83: 'c83',
+    88: 'c88',
+    94: 'c94',
+    117: 'c117',
+    121: 'c121',
+    122: 'c122',
+    123: 'c123',
+    124: 'c124',
+    141: 'c141',
+    142: 'c142',
+    169: 'c169v2',
+    172: 'c172',
+    180: 'c180',
+    182: 'c182',
+  });
+  // rutina-diaria: fin
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
   // Muestra de dirección artística familiar (2026-12-20), pendiente de aprobación de Mauricio.

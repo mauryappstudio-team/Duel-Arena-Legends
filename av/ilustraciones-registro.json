@@ -1,0 +1,657 @@
+{
+ "cartas": {
+  "121": {
+   "nombre": "Apocalipsis",
+   "archivo": "c121",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_121.png",
+   "sha256": "d3d5ccfb3a0bdf07c8298cf843b2f433de58001fd9ed4d1710464aab85fba2f0"
+  },
+  "122": {
+   "nombre": "Libro de la Vida",
+   "archivo": "c122",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_122.png",
+   "sha256": "d8a0e114daaded4223a1c8acb2cbab6bffeaa86b3281894802f9e05e1bc0ba0f"
+  },
+  "123": {
+   "nombre": "Intercambio Divino",
+   "archivo": "c123",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_123.png",
+   "sha256": "d8d905905ed4bf212b33019308c46cbee6452268d60dd8ea7600889232738d8e"
+  },
+  "169": {
+   "nombre": "Cazador de Dragones",
+   "archivo": "c169v2",
+   "trabajo": "mejora",
+   "reemplaza": "c169",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_169.png",
+   "sha256": "6a793e712264064d5207487a93f953d47a1cf46fb7e84714bb2d50db1683d1ce"
+  },
+  "29": {
+   "nombre": "Tormenta Absoluta",
+   "archivo": "c29",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_29.png",
+   "sha256": "3e7aa4aa1b8de72fe69fd3f8e94b0b6b318c7e10885b3f50cde63ab0a4ca4925"
+  },
+  "30": {
+   "nombre": "Resurrección Mayor",
+   "archivo": "c30",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_30.png",
+   "sha256": "415049eb201c61cedd6b86e431391609fc4830aba02950b36f8d7d8cbd25e3ec"
+  },
+  "46": {
+   "nombre": "Trampa Divina",
+   "archivo": "c46",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_46.png",
+   "sha256": "6cd88095082260b8cb9e8d0d4808dba5f6d4b600884e18f580633e3436f0d2b9"
+  },
+  "47": {
+   "nombre": "Contragolpe",
+   "archivo": "c47",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_47.png",
+   "sha256": "001e75d8f31036ff4e4ccca31bc225b7654767e7c3e79ed0759e4d839d0a89f2"
+  },
+  "62": {
+   "nombre": "Arcángel Caído",
+   "archivo": "c62",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_62.png",
+   "sha256": "600e48debf18f9e4ef6ddc1ef9b8e7ae767b2f6d3040e4aec6b0f85ca082b404"
+  },
+  "66": {
+   "nombre": "Titán Solar",
+   "archivo": "c66",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_66.png",
+   "sha256": "b07ee9572d7f7da48deb2f2e166842fb55196fa199da72e39dc28a7f3cc57b68"
+  },
+  "68": {
+   "nombre": "Reina de las Sombras",
+   "archivo": "c68",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-22",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261222/carta_68.png",
+   "sha256": "216810cb1cae994e037a46e541ff43b113f2f5631f8a51def11e00ae272ee235"
+  },
+  "80": {
+   "nombre": "Quimera Infernal",
+   "archivo": "c80v2",
+   "trabajo": "mejora",
+   "reemplaza": "c80",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_80.png",
+   "sha256": "16dd5fad9817f5997a2c4fe2c7c650e30b0441f866c05682fafcc337f19c7067"
+  },
+  "124": {
+   "nombre": "Portal Dimensional",
+   "archivo": "c124",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_124.png",
+   "sha256": "34f67427f6f2b049e8448d82af6762d09c67286f6fb3d3b1281f9a70d631ef75"
+  },
+  "141": {
+   "nombre": "Juicio Final",
+   "archivo": "c141",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_141.png",
+   "sha256": "56e848f85dec38e147956dd16b153ecd9f3d95a0a16393e884ad9b3df16e98a3"
+  },
+  "142": {
+   "nombre": "Bucle Temporal",
+   "archivo": "c142",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_142.png",
+   "sha256": "ca6d05f4f060dc323b6c88e375ae052fc7c8c407dbf95558af9eff43c0c22637"
+  },
+  "182": {
+   "nombre": "Pacto de Sangre",
+   "archivo": "c182",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-23",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261223/carta_182.png",
+   "sha256": "99caecc9973147f41f54b5048b86da4d9b7b4e52389bb7705bd8859554d6dd5f"
+  },
+  "10": {
+   "nombre": "Guerrero de Hielo",
+   "archivo": "c10",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_10.png",
+   "sha256": "48a5f3171fca1a5af10807008d9849ddfb2ecc957129bc28b986e70caf523ba3"
+  },
+  "117": {
+   "nombre": "Perro de las Nieves",
+   "archivo": "c117",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_117.png",
+   "sha256": "d896b5d68251790cf806f2d514f1f16ab003892f77cf997347079fdb0ccedb75"
+  },
+  "13": {
+   "nombre": "Elfo Arquero",
+   "archivo": "c13",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_13.png",
+   "sha256": "2668697439acabfd88395706dc27d712f5d957a434c3c520e11ef130a59231bc"
+  },
+  "172": {
+   "nombre": "Soldado de Hielo",
+   "archivo": "c172",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_172.png",
+   "sha256": "a658014afe6fb8f42f98452456b437ce5ba7c76f2cec9731d418ba95954e2cd5"
+  },
+  "18": {
+   "nombre": "Grifo Dorado",
+   "archivo": "c18",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_18.png",
+   "sha256": "276650210aaee3b0da7b84414d7176f6e9d7a70a700754c7b00513c35b48787f"
+  },
+  "180": {
+   "nombre": "Oso Polar",
+   "archivo": "c180",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_180.png",
+   "sha256": "276d8d752d1f4402fb119ef5f0599335d9a896931da721c4094207ad238a68c5"
+  },
+  "19": {
+   "nombre": "Serpiente Venenosa",
+   "archivo": "c19",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_19.png",
+   "sha256": "3be81f641ba7fe61804d0c6ba3d420b37882351d106e8ffbd603d8d26a4636bd"
+  },
+  "26": {
+   "nombre": "Duende Veloz",
+   "archivo": "c26",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_26.png",
+   "sha256": "710a49fb5be83cd1a00d89df6b3e863b4e833511587e3508151d83ed82da52c5"
+  },
+  "27": {
+   "nombre": "Tortuga Arcana",
+   "archivo": "c27",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_27.png",
+   "sha256": "0b18e1a2ea4ad506a1ae53ff0757e96d8fb89ea71174a2445be01c574d643916"
+  },
+  "83": {
+   "nombre": "Araña Tejedora",
+   "archivo": "c83",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_83.png",
+   "sha256": "c2335fb4cff9021bea2aa7653fecbfa8a08bfd4f1b439ab2c612b7c2ad1335e2"
+  },
+  "88": {
+   "nombre": "Oso Berserker",
+   "archivo": "c88",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_88.png",
+   "sha256": "e0ef0bfe8065c5ad5f6374f0c2950d6c8967670c99c4dac1a52e109ee5b562c1"
+  },
+  "94": {
+   "nombre": "Cóndor de Tormenta",
+   "archivo": "c94",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_94.png",
+   "sha256": "60c3c8fd974c5a3f58231093b1e24a5d964c7716a097f82804c922a339c3f361"
+  }
+ },
+ "intentos": [
+  {
+   "fecha": "2026-12-22",
+   "id": 62,
+   "estado": "lista",
+   "descripcion": "«Arcángel Caído», guerrero alado de armadura plateada y añil que desciende de las nubes con grandes alas de plumas blancas que se vuelven violeta en las puntas, expresión serena y noble, lanza de luz dorada, cielo de amanecer sobre montañas."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 66,
+   "estado": "lista",
+   "descripcion": "«Titán Solar», gigante guerrero de armadura dorada con un sol radiante en el pecho y melena de luz, de pie sobre una pradera florida, rayos de sol y cielo celeste."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 68,
+   "estado": "lista",
+   "descripcion": "«Reina de las Sombras», reina hechicera adulta y elegante con vestido largo cubierto de noche estrellada, corona de cristal violeta, magia índigo con estrellas entre sus manos, salón abierto bajo la luna y nebulosas, expresión orgullosa y serena."
+  },
+  {
+   "fecha": "2026-12-22",
+   "id": 29,
+   "estado": "lista",
+   "descripcion": "«Tormenta Absoluta», hechizo sin personajes: una espiral colosal de nubes blancas y azul eléctrico con relámpagos dorados que convergen en un ojo de luz sobre un valle de piedra."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 30,
+   "estado": "lista",
+   "descripcion": "«Resurrección Mayor», hechizo: un gran fénix de luz dorada y verde esmeralda emerge de un círculo de runas brillantes en un claro con flores que renacen, chispas ascendentes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 46,
+   "estado": "lista",
+   "descripcion": "«Trampa Divina», trampa mágica: enorme sello circular de luz dorada y celeste que se abre en el suelo de un templo en ruinas de mármol y levanta columnas de luz como una jaula radiante."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 47,
+   "estado": "lista",
+   "descripcion": "«Contragolpe», trampa: un escudo ornamentado de plata y zafiro que devuelve un rayo de energía naranja convertido en luz azul, ondas de choque brillantes, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 121,
+   "estado": "lista",
+   "descripcion": "«Apocalipsis», hechizo cósmico: una gran estrella fugaz dorada y violeta cruza un cielo de nebulosas hacia un paisaje de islas flotantes, espectacular y asombroso, sin destrucción ni víctimas."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 122,
+   "estado": "lista",
+   "descripcion": "«Libro de la Vida», hechizo: un libro antiguo abierto que flota, con tapas de madera y oro, de sus páginas brotan ramas, flores y tres pequeños espíritus de luz en forma de animales, bosque luminoso."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 123,
+   "estado": "lista",
+   "descripcion": "«Intercambio Divino», hechizo: dos esferas de energía, una dorada como el sol y otra plateada como la luna, orbitan e intercambian corrientes de luz sobre una balanza de cristal, cielo crepuscular."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 80,
+   "estado": "lista",
+   "descripcion": "«Quimera Infernal», quimera mítica majestuosa con cuerpo y melena de león dorado, alas de águila y cola de serpiente esmeralda, orgullosa y con la boca cerrada, sobre una roca en un cañón volcánico al atardecer naranja y violeta."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 169,
+   "estado": "lista",
+   "descripcion": "«Cazador de Dragones», héroe adulto con armadura ligera de cuero azul y bronce y una gran lanza, de pie junto a un dragón verde vivo con el que entrena, respeto mutuo, acantilado al sol, sin huesos."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 124,
+   "estado": "lista",
+   "descripcion": "un gran arco portal de piedra blanca tallada, suspendido en una isla flotante, cuyo interior es un remolino turquesa y rosa lleno de estrellas; cintas de luz y plumas brillantes regresan suavemente hacia él; cielo claro de amanecer, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 141,
+   "estado": "lista",
+   "descripcion": "una gigantesca campana dorada de cristal y bronce suspendida en el cielo entre nubes abiertas, que al sonar emite grandes ondas circulares de luz blanca y dorada sobre un valle verde; cielo celeste luminoso, sin personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 142,
+   "estado": "lista",
+   "descripcion": "un gran reloj de arena de cristal con aros de bronce que giran a su alrededor, cuya arena azul brillante sube y forma un lazo infinito de luz; engranajes dorados flotantes y fondo violeta y turquesa claro, sin números ni personajes."
+  },
+  {
+   "fecha": "2026-12-23",
+   "id": 182,
+   "estado": "lista",
+   "descripcion": "dos brazaletes antiguos de oro entrelazados por una cinta de energía carmesí luminosa, con un gran rubí tallado en forma de estrella flotando en el centro que irradia luz cálida; sobre un pedestal de mármol claro con rosas rojas, al atardecer, sin personajes y sin ningún líquido."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "fondo",
+   "estado": "lista",
+   "descripcion": "portada: Paisaje vertical 9:16 sin personajes: a la izquierda, castillo de piedra sobre un acantilado con cascadas y bosque en tonos azules; a la derecha, volcán en erupción y ruinas con cielo violeta. Un rayo de luz dorada vertical divide el centro. El tercio inferior se oscurece hacia azul noche para poner botones encima. Centro despejado."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "caballero",
+   "estado": "lista",
+   "descripcion": "portada: Joven caballero adulto de cabello castaño despeinado y ojos azules, armadura plateada con filos dorados y capa roja, de medio cuerpo y de perfil mirando a la derecha, sonrisa decidida, sostiene un abanico de cartas azules brillantes con dorsos de estrella. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "hechicera",
+   "estado": "lista",
+   "descripcion": "portada: Hechicera adulta de cabello blanco y ojos violeta, túnica violeta con capucha y bordados dorados, de medio cuerpo y de perfil mirando a la izquierda, expresión segura, sostiene un abanico de cartas doradas y oscuras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "logotipo",
+   "estado": "lista",
+   "descripcion": "portada: Logotipo de videojuego con el texto exacto «DUEL ARENA» en letras metálicas doradas grandes y debajo «LEGENDS» en letras plateadas, sobre una placa azul noche con alas de metal dorado y una gema celeste tallada arriba. Ortografía exacta, sin ningún otro texto. Formato horizontal. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "marco-temporada",
+   "estado": "lista",
+   "descripcion": "portada: Marco ornamental horizontal vacío para un cartel: panel interior liso rojo oscuro, borde dorado grueso y una cabeza de dragón dorado a cada lado mirando hacia afuera. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "criaturas",
+   "estado": "lista",
+   "descripcion": "portada: Dos criaturas de cuerpo entero separadas, una al lado de la otra, vistas en tres cuartos: a la izquierda un lobo de hielo azul con aura celeste; a la derecha un gólem de roca volcánica con grietas de lava y aura naranja. Imponentes, no aterradoras. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-1",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: mapa de pergamino con marcador rojo; tablilla con lista marcada; corona dorada; abanico de tres cartas azul, violeta y bronce. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-2",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 4 iconos de videojuego con volumen, en cuadrícula de 2 por 2 bien separados y del mismo tamaño: álbum violeta con estrella y esquinas doradas; coliseo de piedra con banderas rojas; copa dorada con laureles dorados; cofre rojo y dorado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "iconos-3",
+   "estado": "lista",
+   "descripcion": "portada: Hoja de 9 iconos de videojuego con volumen, en cuadrícula de 3 por 3 bien separados y del mismo tamaño: casa dorada; dos cartas azules; dos espadas cruzadas plateadas; tres personas en silueta plateada; bolso plateado; moneda de oro; diamante celeste; campana dorada; engranaje plateado. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "boton-y-barra",
+   "estado": "lista",
+   "descripcion": "portada: Dos piezas de interfaz separadas, una encima de la otra: arriba un botón horizontal hexagonal alargado de oro brillante, vacío; abajo un marco horizontal ancho azul noche con borde dorado ornamentado y una punta central, vacío. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-24",
+   "id": "estandartes",
+   "estado": "lista",
+   "descripcion": "portada: Dos estandartes verticales de tela separados, uno al lado del otro: el izquierdo azul con un emblema de león plateado, el derecho rojo con un emblema de dragón dorado, bordes dorados y punta triangular. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 13,
+   "estado": "lista",
+   "descripcion": "«Elfo Arquero», un elfo adulto de cabello plateado trenzado con túnica verde y armadura ligera de cuero con hojas doradas, que tensa un gran arco de madera viva con una flecha de luz verde, de pie sobre una rama gigante en un bosque soleado."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 18,
+   "estado": "lista",
+   "descripcion": "«Grifo Dorado», un grifo majestuoso con cabeza y alas de águila de plumas doradas y cuerpo de león color miel, en pleno vuelo ágil de lado con las alas abiertas, sobre cumbres nevadas y un cielo azul brillante."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 10,
+   "estado": "lista",
+   "descripcion": "«Guerrero de Hielo», un guerrero adulto de barba blanca con armadura completa de hielo cristalino celeste y capa de piel plateada, que clava en el suelo un gran martillo de hielo del que brotan cristales, con una aurora boreal turquesa y lavanda detrás."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 26,
+   "estado": "lista",
+   "descripcion": "«Duende Veloz», un duende adulto pequeño y simpático de piel verde clara, orejas largas y sonrisa traviesa, con chaleco rojo, bufanda amarilla al viento y botas aladas, corriendo a toda velocidad por un sendero del bosque y dejando una estela de luz y hojas."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 27,
+   "estado": "lista",
+   "descripcion": "«Tortuga Arcana», una tortuga marina gigante y serena con un caparazón como fortaleza de cristal turquesa y coral, cubierto de espirales mágicas brillantes, que proyecta un muro curvo de luz azul en un mar claro de aguas soleadas."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 88,
+   "estado": "lista",
+   "descripcion": "«Oso Berserker», un enorme oso pardo erguido sobre dos patas con hombreras de bronce y pinturas azules brillantes en el pelaje, boca cerrada y mirada valiente, rodeado de un aura anaranjada de fuerza, en un claro de bosque otoñal."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 94,
+   "estado": "lista",
+   "descripcion": "«Cóndor de Tormenta», un cóndor andino colosal de plumas negro azuladas con collar blanco y puntas de las alas hechas de relámpagos azules, planeando visto desde abajo en diagonal entre nubes gris perla abiertas por rayos de sol, sobre una cordillera."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 117,
+   "estado": "lista",
+   "descripcion": "«Perro de las Nieves», un perro de trineo robusto y noble de pelaje espeso blanco y gris y ojos azules, con un arnés de cuero rojo, sentado atento sobre la nieve al amanecer rosado, con pinos nevados al fondo."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 172,
+   "estado": "lista",
+   "descripcion": "«Soldado de Hielo», una soldado adulta de infantería con casco abierto y armadura de acero azul escarchado sobre abrigo grueso, en guardia con un escudo redondo de hielo y una lanza corta, ante la muralla de una fortaleza nevada bajo un cielo celeste claro."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 19,
+   "estado": "lista",
+   "descripcion": "«Serpiente Venenosa», una gran serpiente elegante de escamas verde esmeralda y violeta con brillo de joya, boca cerrada y mirada astuta, enroscada en un tronco con musgo entre flores moradas luminosas y gotas de néctar verde brillante, en una selva con rayos de sol."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 83,
+   "estado": "lista",
+   "descripcion": "«Araña Tejedora», una araña mágica estilizada y amable de cuerpo aterciopelado azul y dorado con ojos grandes brillantes como gemas, que teje entre dos árboles una gran telaraña de hilos de luz plateada en forma de mandala con gotas de rocío, en un bosque al amanecer."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 180,
+   "estado": "lista",
+   "descripcion": "«Oso Polar», un oso polar imponente y tranquilo que camina a cuatro patas sobre una cresta de hielo, con pelaje blanco de reflejos dorados y un tenue escudo de escarcha brillante alrededor, montañas azules y un sol bajo de color durazno detrás."
+  }
+ ],
+ "reservas": {
+  "2026-12-24": "portada (aprobado por Mauricio el 23/12/2026)"
+ },
+ "portada": {
+  "boton-y-barra": {
+   "archivo": "av/portada-img/boton-y-barra.webp",
+   "tamano": [
+    672,
+    620
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/boton-y-barra.png",
+   "sha256": "7067042db637a21ae60b0d1df379e4c5845513b1e515e9e0b05232579061a77c"
+  },
+  "caballero": {
+   "archivo": "av/portada-img/caballero.webp",
+   "tamano": [
+    830,
+    1057
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/caballero.png",
+   "sha256": "6ff714e8748ab83434747f1a86e5572a46e5ebd55d2f5024e5dd886d05a2c9f6"
+  },
+  "criaturas": {
+   "archivo": "av/portada-img/criaturas.webp",
+   "tamano": [
+    1202,
+    661
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/criaturas.png",
+   "sha256": "0a4648373bb7e10839de40f6bfee109b98d2f66312860dd21a1e886c15dbd505"
+  },
+  "estandartes": {
+   "archivo": "av/portada-img/estandartes.webp",
+   "tamano": [
+    1012,
+    790
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/estandartes.png",
+   "sha256": "c2c4742c14e9440634db5e0ba6aa7a5976746b679ee06bf0325cf0d06e64373c"
+  },
+  "fondo": {
+   "archivo": "av/portada-img/fondo.webp",
+   "tamano": [
+    756,
+    1344
+   ],
+   "transparente": false,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/fondo.png",
+   "sha256": "a1fb1e4899eddee33113ed6005c1eae1b6cfee32f54ee5aa8b4219f7df7fde40"
+  },
+  "hechicera": {
+   "archivo": "av/portada-img/hechicera.webp",
+   "tamano": [
+    829,
+    994
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/hechicera.png",
+   "sha256": "585d30b9679ae043f8bbcc37b3778ed2c22f93091bf06d3b5033d5055be0b912"
+  },
+  "iconos-1": {
+   "archivo": "av/portada-img/iconos-1.webp",
+   "tamano": [
+    826,
+    762
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-1.png",
+   "sha256": "92dd027eb945ea31113f910f4f03cc77631a8ed5b6d0ecb3e2d8a3d9f2775dc6"
+  },
+  "iconos-2": {
+   "archivo": "av/portada-img/iconos-2.webp",
+   "tamano": [
+    790,
+    770
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-2.png",
+   "sha256": "f194e16430d3876508e0726c2b78af03acf68a55f68bdabce5a60b674089de61"
+  },
+  "iconos-3": {
+   "archivo": "av/portada-img/iconos-3.webp",
+   "tamano": [
+    780,
+    756
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/iconos-3.png",
+   "sha256": "5f7e212821cdc6efecaeb01c07c1fa889172550c6c05a9dbb271e57b47255d33"
+  },
+  "logotipo": {
+   "archivo": "av/portada-img/logotipo.webp",
+   "tamano": [
+    1168,
+    593
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/logotipo.png",
+   "sha256": "51e29b345470750dec1275dd16b233da503dad93acbc2d976fb4492015254ed3"
+  },
+  "marco-temporada": {
+   "archivo": "av/portada-img/marco-temporada.webp",
+   "tamano": [
+    1244,
+    357
+   ],
+   "transparente": true,
+   "fecha": "2026-12-24",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261224-portada/marco-temporada.png",
+   "sha256": "5f7381ac5bdd382c797d878966f5223b51b673d9fa2584f0e49f67821c200f4d"
+  }
+ }
+}
