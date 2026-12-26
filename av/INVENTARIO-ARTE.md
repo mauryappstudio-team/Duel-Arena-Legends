@@ -1,6 +1,6 @@
 # Inventario de arte de cartas — Duel Arena Legends
 
-Generado con `node scripts/inventario_arte.js`. **54 de 200 cartas** tienen ilustración realista definitiva; las otras 146 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
+Generado con `node scripts/inventario_arte.js`. **64 de 200 cartas** tienen ilustración realista definitiva; las otras 136 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
 
 Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Google AI Pro de Mauricio, sin costo adicional. Originales en `recursos-originales/` (fuera de git); en el juego, WebP 600×800 en `av/img/cartas/` y miniatura 192×256 en `av/img/cartas/min/`. Las imágenes llevan la marca SynthID de Google. No se usan para entrenar modelos ni se presentan como hechas a mano.
 
@@ -95,7 +95,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 87 | Espectro Nocturno | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 88 | Oso Berserker | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-25 · rutina diaria | `av/img/cartas/c88.webp` |
 | 89 | Mago de Trueno | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 90 | Guerrero del Océano | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 90 | Guerrero del Océano | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c90.webp` |
 | 91 | Dríada del Bosque | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 92 | Autómata de Guerra | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 93 | Jinete Espectral | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
@@ -105,7 +105,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 97 | Espadachín Lunar | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 98 | Elemental de Tierra | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 99 | Murciélago Vampiro | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 100 | Guerrera Amazona | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 100 | Guerrera Amazona | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c100.webp` |
 | 101 | Rata de Mazmorra | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 102 | Arquero de Pradera | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 103 | Escarabajo Arcano | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
@@ -117,15 +117,15 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 109 | Esqueleto Arquero | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 110 | Tritón Joven | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 111 | Goblin Ladrón | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 112 | Aprendiz de Fuego | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 112 | Aprendiz de Fuego | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c112.webp` |
 | 113 | Centinela de Pradera | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 114 | Sapo Venenoso | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 115 | Monje Errante | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 115 | Monje Errante | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c115.webp` |
 | 116 | Cuervos Oscuros | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 117 | Perro de las Nieves | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-25 · rutina diaria | `av/img/cartas/c117.webp` |
 | 118 | Ánima Flotante | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 119 | Pez Espada | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 120 | Minero de Obsidiana | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 119 | Pez Espada | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c119.webp` |
+| 120 | Minero de Obsidiana | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c120.webp` |
 | 121 | Apocalipsis | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c121.webp` |
 | 122 | Libro de la Vida | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c122.webp` |
 | 123 | Intercambio Divino | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c123.webp` |
@@ -161,9 +161,9 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 153 | Niebla Espesa | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 154 | Trampa Falsa | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 155 | Suelo Resbaladizo | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
-| 156 | Dragón Marino | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 156 | Dragón Marino | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c156.webp` |
 | 157 | Bárbaro del Norte | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-18 · v0.3 | `av/img/cartas/c157.webp` |
-| 158 | Medusa Glacial | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 158 | Medusa Glacial | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c158.webp` |
 | 159 | Fenrir Lobo Blanco | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 160 | Alquimista | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 161 | Guerrero Solar | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
@@ -182,8 +182,8 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 174 | Pixie Traviesa | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 175 | Escudero Fiel | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 176 | Murciélago de Cueva | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 177 | Cantor del Viento | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 178 | Lagarto de Fuego | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 177 | Cantor del Viento | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c177.webp` |
+| 178 | Lagarto de Fuego | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-26 · rutina diaria | `av/img/cartas/c178.webp` |
 | 179 | Poltergeist | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 180 | Oso Polar | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-25 · rutina diaria | `av/img/cartas/c180.webp` |
 | 181 | Torbellino | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
