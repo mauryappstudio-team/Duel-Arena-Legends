@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="juego/coleccion.css">
 <link rel="stylesheet" href="juego/prueba.css">
 <link rel="stylesheet" href="juego/historia.css">
+<link rel="stylesheet" href="juego/campana.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1954,6 +1955,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <script src="juego/trampas.js"></script>
 <script src="juego/efectos.js"></script>
 <script src="juego/magias.js"></script>
+<script src="juego/campana.js"></script>
 <script src="juego/historia.js"></script>
 <script>
 'use strict';
@@ -2567,7 +2569,8 @@ function initGame(deckId, arenaId, opciones = {}) {
     ? {id:'custom', name:'Mazo Personalizado', cardIds:CUSTOM_DECK}
     : (DECKS.find(d=>d.id===deckId) || DECKS[0]);
   const rivalId = opciones.mazoRival || DAL_REINOS.rival(deckId==='custom' ? PLAYER.starterDeckId : deckId);
-  const aiDeck = DECKS.find(d=>d.id===rivalId) || DECKS[1];
+  // Los rivales de la campaña traen su propio mazo (juego/campana.js)
+  const aiDeck = rivalId.cardIds ? rivalId : (DECKS.find(d=>d.id===rivalId) || DECKS[1]);
 
   // Deep copy de cartas
   const copyCard = id => {
@@ -3232,7 +3235,7 @@ function renderCampaign() {
   const prog=$('campProgress');
   if(prog) prog.textContent=`${completed}/50`;
 
-  list.innerHTML=CAMPAIGN_WORLDS.map(world=>{
+  list.innerHTML=DAL_CAMPANA.panel()+CAMPAIGN_WORLDS.map(world=>{
     const rank=getRank(PLAYER.rankPts||0);
     const wu=rank.id>=world.unlockRank;
     const wp=world.levels.filter(lv=>CAMPAIGN_STATE[lv.id]==='completed').length;
@@ -3291,7 +3294,7 @@ function startCampaignLevel(levelId) {
   sfx('menu_click'); stopMusic(); setTimeout(()=>playBattleMusic(),400);
   PLAYER.currentArena=world.arenaId;
   // El nivel viaja dentro de initGame(): antes se escribía en G y initGame lo borraba
-  initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward,mazoRival:DAL_REINOS.mazoCampana(level.deckId,world.arenaId)});
+  initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward,mazoRival:DAL_CAMPANA.mazo(levelId)});
   marcarDificultad();
   G.p2LP=level.lp;
   goTo('battle'); updateHUD(); renderBoard(); renderHand();
@@ -3304,7 +3307,9 @@ function completeCampaignLevel() {
   const levelId=G._campaignLevel;
   if(levelId===undefined) return;
   const reward=G._campaignReward;
+  const fragmento=DAL_CAMPANA.daFragmento(levelId);
   CAMPAIGN_STATE[levelId]='completed';
+  G._fragmento=fragmento?DAL_CAMPANA.reunidos():0; // solo para el aviso de victoria
   if(window.DAL_HISTORIA) DAL_HISTORIA.alGanar(levelId);
   const allLevels=CAMPAIGN_WORLDS.flatMap(w=>w.levels);
   const idx=allLevels.findIndex(l=>l.id===levelId);
@@ -5921,6 +5926,9 @@ function aiCastSpell(card){
   if(DAL_TRAMPAS.frenarMagia('p2',card)) return;
   showRivalCardActivation(card, card.effect, () => {
     if(G.gameOver) return;
+    // Mientras se mostraba, otra magia pudo dejarla sin objetivo (dos Drenajes contra la última carta de la mano)
+    const motivo = DAL_MAGIAS.impide('p2',card);
+    if(motivo){ setBlog('🎮 IA',`${card.name} no tuvo efecto: el rival la conserva.`,'bb-info'); return; }
     DAL_MAGIAS.lanzar('p2', card, (msg) => {
       const i = G.p2Hand.indexOf(card);
       if(i>=0) G.p2Hand.splice(i,1);
@@ -6138,7 +6146,7 @@ function endGame(winner){
   $('goIco').textContent   = won ? '🏆' : '💀';
   $('goTitle').textContent = won ? '¡Victoria!' : 'Derrota...';
   $('goSub').textContent   = won
-    ? `¡Has vencido! ${G.p1LP} LP vs ${G.p2LP} LP`
+    ? `¡Has vencido! ${G.p1LP} LP vs ${G.p2LP} LP${G._fragmento?` · Nuevo fragmento del Sello: ${G._fragmento} de ${CAMPAIGN_WORLDS.length}`:''}`
     : `El rival ganó. ${G.p1LP} LP vs ${G.p2LP} LP`;
   $('goXp').textContent    = `${pts>0?'+':''}${pts} pts · ${rank.ico} ${rank.name} · ${PLAYER.rankPts} pts${deckInfo?' · '+deckInfo:''}`;
   setTimeout(()=>$('govlay').classList.add('show'), 800);

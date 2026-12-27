@@ -50,7 +50,7 @@
       fin: ['El Titán baja la mano y el cielo, contra todo pronóstico, se queda en su sitio.', 'Tu maestra te espera en la cumbre. «Quise protegerte de esto», dice. «Ahora quiero que lo termines».'] },
     { titulo: 'El último duelo',
       inicio: ['El Reino de la Oscuridad no es un lugar: es la arena donde empezó todo.', 'Detrás de ti, por primera vez en siglos, los cuatro reinos miran juntos.'],
-      jefe: ['El Rey de las Sombras baraja despacio. Tiene la voz amable que todos describieron.', '«Me has traído los diez fragmentos. Qué generosidad. ¿Jugamos, o vas a romperlos?»', '«Jugamos», respondes. «Así funcionan las arenas».'],
+      jefe: ['El Rey de las Sombras baraja despacio. Tiene la voz amable que todos describieron.', '«Me has traído nueve fragmentos; el último lo tengo yo. Qué generosidad. ¿Jugamos, o vas a romperlos?»', '«Jugamos», respondes. «Así funcionan las arenas».'],
       fin: ['La última carta cae y no hay estruendo, solo silencio. El Rey de las Sombras mira el tablero y sonríe sin rabia.', '«Perder también era esto», dice. «Lo había olvidado».', 'El Sello no se vuelve a cerrar. No hace falta: los reinos han elegido confiar en las reglas. Y mañana habrá otro duelo.'] },
   ];
   const ESCENAS = { inicio: 'i', jefe: 'j', fin: 'f' };

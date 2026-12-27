@@ -1,0 +1,9 @@
+/* Sello de las Arenas: fragmentos reunidos en la campaña (juego/campana.js) */
+.dal-sello{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(150deg,rgba(36,24,56,.96),rgba(14,9,24,.96));border:1px solid rgba(242,202,80,.42);}
+.dal-sello svg{width:84px;height:84px;flex:0 0 auto;}
+.dal-sello path{fill:#1c1429;stroke:rgba(207,195,221,.45);stroke-width:1;stroke-dasharray:3 2;}
+.dal-sello path.si{fill:var(--frag);stroke:#ffe9a8;stroke-width:1.4;stroke-dasharray:none;}
+.dal-sello h3{margin:0;font:700 15px/1.25 'Cinzel',serif;color:#ffe088;}
+.dal-sello p{margin:3px 0 0;font:500 14px/1.35 'Rajdhani',sans-serif;color:#d9cfe6;}
+.dal-sello p b{color:#fff;}
+.dal-frag{display:inline-block;font:700 12px/1.2 'Rajdhani',sans-serif;color:#ffe088;}

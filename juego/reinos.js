@@ -81,7 +81,7 @@
   const porId = (id) => REINOS.find((r) => r.id === id) || null;
 
   // Las barajas de los reinos se suman a las antiguas, que siguen sirviendo a
-  // quien ya tenía una partida y a la campaña.
+  // quien ya tenía una partida. La campaña usa las de juego/campana.js.
   function preparar(DECKS) {
     REINOS.slice().reverse().forEach((r) => DECKS.unshift({ id: r.id, name: r.nombre, ico: r.ico, color: r.fondo, border: r.borde, desc: r.lema, meta: r.estilo, reino: true, cardIds: lista(r.mazo), coleccion: lista(r.mazo).concat(lista(r.reserva)) }));
   }
@@ -90,9 +90,6 @@
     const l = REINOS.filter((r) => r.id !== idJugador);
     return l[Math.floor(azar() * l.length)].id;
   }
-  // La campaña ya indicaba un mazo por nivel, pero el motor no lo usaba
-  const CAMPANA = { dragons: 'reino_fuego', nature: 'reino_bosque', machines: 'reino_montana', ocean: 'reino_oceano' };
-  const mazoCampana = (id, arenaId) => CAMPANA[id] || (arenaId === 'dark' ? id : 'reino_fuego');
 
   // ── Tableros: siempre iguales al girarlos 180°, para que nadie tenga ventaja ──
   function mezclar(a, azar) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -148,7 +145,7 @@
     return a;
   }
 
-  const API = { HABITATS, REINOS, AVANZADAS, RANGO_AVANZADAS, COMBINACION, AFINIDAD, clase, afinidad, reinoDe, disponibilidad, obtenible, porId, lista, preparar, rival, mazoCampana, tablero, analizar };
+  const API = { HABITATS, REINOS, AVANZADAS, RANGO_AVANZADAS, COMBINACION, AFINIDAD, clase, afinidad, reinoDe, disponibilidad, obtenible, porId, lista, preparar, rival, tablero, analizar };
   root.DAL_REINOS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
