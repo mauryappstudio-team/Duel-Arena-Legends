@@ -1,12 +1,13 @@
 # Orden 20261227-933: fin del duelo, alcance de cartas, equilibrio e historia
 
 ## 1. Una trampa que deja LP en 0 termina el duelo
-Las pruebas nuevas, corridas contra el código anterior, mostraron que el combate ya se cancelaba, pero había cuatro fallos alrededor. Todos corregidos, igual para jugador e IA:
+Las pruebas nuevas, corridas contra el código anterior, mostraron que el combate ya se cancelaba, pero había tres fallos alrededor. Todos corregidos, igual para jugador e IA:
 
 - **Curarse desde 0 LP.** Con Contragolpe, el Murciélago Vampiro podía revivir a su dueño, y el Ent Centenario al suyo. También pasaba con veneno mortal y la Dríada o el Espíritu del Mar. Ahora 0 LP es definitivo.
 - **Contragolpe después del final.** Un golpe que ya había ganado el duelo activaba la trampa y podía cambiar al ganador.
-- **Combates tras el final.** Una llamada de ataque posterior al fin del duelo ya no hace nada.
 - **Fin de mazo.** Su aviso, con 1,5 s de retraso, podía cerrar el duelo siguiente.
+
+Como resguardo, toda llamada de ataque posterior al fin del duelo se descarta al entrar.
 
 ## 2. Alcance de las cartas especiales
 La lista está en `juego/reglas.js`, `CLASES`.
