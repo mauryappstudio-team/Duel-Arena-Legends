@@ -161,7 +161,7 @@
     masterTrap: { en: 'cerca', hacer: (x) => { est().anulado[x.v] = G.turn === x.v ? 2 : 1; return '¡magias y trampas rivales anuladas hasta el fin de su próximo turno!'; } },
     dmgMirror: { en: 'cerca', hacer: (x) => { est().espejo[x.o] = true; return '¡el próximo daño se devolverá!'; } },
     fog: { en: 'cerca', hacer: (x) => { campo(x.o).forEach((f) => { f.revealed = false; }); est().niebla[x.o] = G.turn === x.v ? 2 : 1; return '¡las cartas boca abajo no se pueden revelar!'; } },
-    echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
+    echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; sfx('trap', { trampa: clave(k) }); const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
     devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] > 0 && G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
 
     bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && ef(x.p.card) !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
@@ -198,9 +198,10 @@
     const v = otro(o);
     G.board[f.r][f.c].piece = null;
     G[o + 'Field'] = campo(o).filter((k) => k !== f);
-    spawnTrapFX(f.r, f.c); sfx('trap');
+    spawnTrapFX(f.r, f.c); sfx('trap', { trampa: clave(f.card) });
     const neg = puede(v) && campo(v).find((k) => (T[clave(k.card)] || {}).tambienTrampa);
     if (neg) {
+      sfx('trap', { trampa: clave(neg.card) });
       G.board[neg.r][neg.c].piece = null;
       G[v + 'Field'] = campo(v).filter((k) => k !== neg); G[v + 'Grave'].push(neg.card);
       if (neg.card.special === 'timeLoop') { G[o + 'Deck'].push(f.card); quitarLP(o, 500); } else G[o + 'Grave'].push(f.card);
@@ -343,7 +344,7 @@
     const f = campo(o).find((k) => (T[clave(k.card)] || {}).en === 'magia');
     if (!f) return false;
     G.board[f.r][f.c].piece = null; G[o + 'Field'] = campo(o).filter((k) => k !== f); G[o + 'Grave'].push(f.card);
-    spawnTrapFX(f.r, f.c); sfx('trap');
+    spawnTrapFX(f.r, f.c); sfx('trap', { trampa: clave(f.card) });
     if (j === 'p1') showRivalCardActivation(f.card, f.card.effect, null);
     const mano = G[j + 'Hand'];
     if (f.card.special !== 'mirror') {

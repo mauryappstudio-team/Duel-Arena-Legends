@@ -362,3 +362,52 @@ test('reanuda AudioContext si está suspendido y reutiliza el buffer de ruido', 
   assert.strictEqual(SFX.play('destruccion', { ctx }), true);
   assert.strictEqual(ctx._stats.buffers.length, bufsAfterFirst, 'debe reutilizar el buffer de ruido en caché');
 });
+
+// ── Sonidos por reino y por trampa ──────────────────────────────────
+const fuentes = (ctx) => ctx._stats.nodes.filter((n) => n.kind === 'oscillator' || n.kind === 'bufferSource');
+const receta = (ctx) => JSON.stringify(ctx._stats.nodes.map((n) => [n.kind, n.type, n.startedAt, n.stoppedAt, n.frequency && n.frequency.events, n.gain && n.gain.events]));
+const tocar = (tipo, op, base) => { const ctx = base || createMockAudioContext(); assert.strictEqual(SFX.play(tipo, { ...op, ctx }), true); return ctx; };
+const inicio = (ctx, desde = 0) => Math.min(...fuentes(ctx).slice(desde).map((s) => s.startedAt));
+const PROPIOS = [
+  ...SFX.REINOS.flatMap((reino) => ['invocacion', 'ataque', 'magia'].map((t) => [t, { reino }])),
+  ...SFX.TRAMPAS.map((trampa) => ['trampa', { trampa }]),
+];
+
+test('hay 12 sonidos de reino y 48 de trampa, todos distintos entre sí y del genérico', () => {
+  assert.deepStrictEqual([...SFX.REINOS], ['ocean', 'volcano', 'forest', 'mountain']);
+  assert.strictEqual(SFX.TRAMPAS.length, 48);
+  const todas = new Set([...PROPIOS.map(([t, op]) => receta(tocar(t, op))), ...TIPOS_REQUERIDOS.map((t) => receta(tocar(t, {})))]);
+  assert.strictEqual(todas.size, 60 + 11);
+});
+
+test('los sonidos propios son breves, livianos y siempre se detienen', () => {
+  for (const [t, op] of PROPIOS) {
+    const ctx = tocar(t, op); const s = fuentes(ctx); const n = JSON.stringify(op) + t;
+    assert.ok(s.length >= 2 && s.length <= 40, `${n}: ${s.length} fuentes`);
+    assert.ok(s.every((x) => x.stoppedAt > x.startedAt && x.connectedTo.length), n);
+    assert.ok(Math.max(...s.map((x) => x.stoppedAt)) - ctx.currentTime <= 1.6, n + ' dura demasiado');
+  }
+});
+
+test('un reino reservado o una clave desconocida suenan con el efecto genérico', () => {
+  const generico = receta(tocar('invocacion', {}));
+  for (const reino of ['dark', 'earth', 'prairie', 'constructor', '__proto__', null, undefined, 7]) assert.strictEqual(receta(tocar('invocacion', { reino })), generico, String(reino));
+  for (const trampa of ['nada', 'toString', null]) assert.strictEqual(receta(tocar('trampa', { trampa })), receta(tocar('trampa', {})));
+  assert.strictEqual(receta(tocar('curacion', { reino: 'forest' })), receta(tocar('curacion', {})));
+});
+
+test('la trampa se oye antes que la explosión, el golpe o la trampa siguiente', () => {
+  for (const [t, op] of [['destruccion', {}], ['ataque', { reino: 'ocean' }], ['trampa', { trampa: 'web' }]]) {
+    const ctx = tocar('trampa', { trampa: 'negate' }); const n = fuentes(ctx).length;
+    assert.ok(Math.abs(inicio(ctx) - 1.5) < 1e-9);
+    tocar(t, op, ctx);
+    assert.ok(inicio(ctx, n) >= 1.5 + 0.44, `${t} debe esperar`);
+  }
+  // Una magia o el fin del duelo no esperan, y la espera no se acumula sin límite
+  const ctx = tocar('trampa', { trampa: 'negate' }); let n = fuentes(ctx).length;
+  tocar('magia', {}, ctx); assert.ok(inicio(ctx, n) < 1.51);
+  for (let i = 0; i < 9; i++) tocar('trampa', { trampa: 'web' }, ctx);
+  n = fuentes(ctx).length; tocar('destruccion', {}, ctx); assert.ok(inicio(ctx, n) <= 1.5 + 1.36);
+  // Pasado ese momento, todo vuelve a sonar al instante
+  ctx.currentTime = 9; n = fuentes(ctx).length; tocar('destruccion', {}, ctx); assert.strictEqual(inicio(ctx, n), 9);
+});

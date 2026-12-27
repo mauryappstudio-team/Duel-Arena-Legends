@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Muestrario de sonidos</title>
+<style>
+body{margin:0;padding:20px;background:#0d1420;color:#e8edf5;font:16px/1.45 system-ui,sans-serif;max-width:1000px;margin:auto}
+h2{margin:28px 0 8px;font-size:18px}p{color:#b3bfd0;max-width:65ch}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #3b4a63;border-radius:8px;background:#1a2538;color:inherit;text-align:left;cursor:pointer}
+button:hover,button:focus-visible{border-color:#e0b84c}#r{min-height:1.5em;color:#e0b84c}
+</style></head><body>
+<h1>Muestrario de sonidos</h1>
+<p>Toca un botón para oír el sonido tal como sale en el duelo. «Adivina» toca una trampa al azar: elige cuál era.</p>
+<button id="adivina">Adivina una trampa</button> <span id="r" role="status"></span>
+<div id="lista"></div>
+<script src="../sfx.js"></script>
+<script>
+// Abrir con doble clic: no necesita servidor. También lo usa medir-sonidos.js.
+const REINOS = { ocean: 'Océano', volcano: 'Volcán', forest: 'Bosque', mountain: 'Montaña' };
+const ACCIONES = { invocacion: 'invocar', ataque: 'atacar', magia: 'magia del reino' };
+const TRAMPAS = { freeze: 'Prisión de Hielo', iceStorm: 'Tormenta de Hielo', whirlTrap: 'Remolino Oculto', slow: 'Trampa de Lodo', web: 'Red de Caza', roots: 'Raíces Vivas', abyss: 'Cadenas del Abismo', id51: 'Alarma', id150: 'Alarma Doble', weaken800: 'Agujas Venenosas', id151: 'Cactus Trampa', noAtk: 'Trampa Básica', geyser: 'Géiser de Lava', id58: 'Caída de Roca', avalanche: 'Alud', quake: 'Terremoto', fieldCollapse: 'Colapso del Campo', pushBack: 'Bache del Camino', id147: 'Explosión en Cadena', mineField: 'Campo Minado', id55: 'Bomba Mágica', bottomless: 'Fosa sin Fondo', pit: 'Pozo Sin Fondo', slip: 'Suelo Resbaladizo', blockDirect: 'Emboscada', lightBarrier: 'Barrera de Luz', negate1: 'Barrera Arcana', masterTrap: 'Trampa Maestra', negate: 'Trampa Divina', interrupt: 'Interrupción', mirror: 'Espejo Mágico', dmgMirror: 'Espejo de Daño', mirrorDmg: 'Trampa Espejo', reflect: 'Contragolpe', redirect: 'Señuelo', swapStats: 'Inversión de Fuerza', darkVortex: 'Vórtice de Sombras', gravityTrap: 'Trampa Gravitacional', fog: 'Niebla Espesa', id197: 'Nube Tóxica', fakeTrap: 'Trampa Falsa', timeLoop: 'Bucle Temporal', echo: 'Eco Mágico', multiTrap: 'Trampa Multiplicada', thorns: 'Escudo de Espinas', warCry: 'Grito de Guerra', judgment: 'Juicio Final', devilPact: 'Pacto con el Diablo' };
+const grupos = [
+  ...Object.keys(REINOS).map((r) => ['Reino: ' + REINOS[r], Object.keys(ACCIONES).map((a) => ({ id: r + '.' + a, txt: REINOS[r] + ', ' + ACCIONES[a], tipo: a, op: { reino: r } }))]),
+  ['Trampas', Object.keys(TRAMPAS).map((k) => ({ id: k, txt: TRAMPAS[k], tipo: 'trampa', op: { trampa: k } }))],
+  ['Genéricos, sin cambios', DAL_SFX.TYPES.map((t) => ({ id: 'gen.' + t, txt: t.replace('_', ' '), tipo: t, op: {} }))],
+];
+let ctx = null, secreto = null; const r = document.getElementById('r');
+const sonar = (x) => { ctx = ctx || new AudioContext(); DAL_SFX.play(x.tipo, { ...x.op, ctx, time: ctx.currentTime + 0.03, masterVolume: 0.385 }); };
+for (const [titulo, l] of grupos) {
+  const h = document.createElement('h2'); h.textContent = titulo; const g = document.createElement('div'); g.className = 'g';
+  for (const x of l) { const b = document.createElement('button'); b.textContent = x.txt; b.onclick = () => { if (secreto) { r.textContent = secreto === x ? '¡Sí! ' + x.txt : `Era ${secreto.txt}; elegiste ${x.txt}`; secreto = null; } sonar(x); }; g.append(b); }
+  document.getElementById('lista').append(h, g);
+}
+document.getElementById('adivina').onclick = () => { const l = grupos[4][1]; secreto = secreto || l[Math.floor(Math.random() * l.length)]; r.textContent = '¿Cuál trampa es?'; sonar(secreto); };
+</script></body></html>

@@ -189,7 +189,7 @@
       T().quitarLP(o, obj.length ? card.dmg * obj.length + mas : 0); sfx(n ? 'destroy' : 'spell'); fin(`${card.dmg} de daño a cada monstruo${n ? ` y ${n} destruidos` : ''}`); return;
     }
     if (card.dmg) { T().quitarLP(o, card.dmg + mas); sfx('spell'); fin(`${card.dmg + mas} de daño directo`); return; }
-    sfx('spell');
+    sfx('spell', { reino: card.clan });
     const m = HACER[card.special]({ j, o, card, obj, fin });
     if (m !== undefined) fin(m);
   }

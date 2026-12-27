@@ -348,7 +348,8 @@
   window.playBattleMusic = function () { startTrack('battle'); };
 
   const origSfx = window.sfx;
-  window.sfx = function (type) {
+  // `cual` = { reino } o { trampa }: elige el sonido propio de av/sfx.js
+  window.sfx = function (type, cual) {
     if (type === 'win' || type === 'lose') {
       if (!window.AudioCtx && typeof AudioCtx === 'undefined') return;
       try { if (!AudioCtx || MUTED) return; } catch (e) { return; }
@@ -364,7 +365,7 @@
     const RICH = { attack: 1, summon: 1, destroy: 1, spell: 1, trap: 1, heal: 1, damage: 1, defense: 1, pack: 1 };
     let rich = false;
     if (SFXR && RICH[type]) {
-      try { if (AudioCtx && !MUTED) rich = SFXR.play(type, { ctx: AudioCtx, dest: sfxGain }); } catch (e) { rich = false; }
+      try { if (AudioCtx && !MUTED) rich = SFXR.play(type, { ...cual, ctx: AudioCtx, dest: sfxGain }); } catch (e) { rich = false; }
     }
     if (rich) { AV.ultimoSfx = type; } else { if (type === 'damage' || type === 'defense' || type === 'pack') return; origSfx(type); }
     if (!rich && (type === 'summon' || type === 'destroy' || type === 'spell')) {

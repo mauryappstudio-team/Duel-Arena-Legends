@@ -4987,7 +4987,7 @@ function combatir(fr, fc, tr, tc, desviado, camino, salida) {
     revelarPieza(attacker);
     defender.facedown=false;
     defender.revealed=true;
-    sfx('trap');
+    if(defender.card.type!=='trap') sfx('trap'); // si es trampa, suena la suya al activarse
     if(defender.card.type==='trap'){
       // Es trampa → se activa contra el atacante
       setBlog('🪤 ¡TRAMPA!',`¡${defender.card.name} era una trampa!`,'bb-trap');
@@ -5540,7 +5540,7 @@ function tryPlaceCard(r, c) {
     setBlog('⭐ INVOCACIÓN',bySacrifice?`¡${card.name} invocado por sacrificio! Puede actuar este turno.`:`¡${card.name} invocado! Actúa desde tu próximo turno.`,'bb-ok');
     trackMission('summons');
     if(bySacrifice) trackMission('sacs');
-    sfx('summon');
+    sfx('summon',{reino:card.habitat});
     if(DAL_EFECTOS.alInvocar('p1',piece,r,c)) return;
 
   } else {
@@ -5804,7 +5804,7 @@ function aiSummon(d){
   G.p2Hand.splice(G.p2Hand.indexOf(card),1);
   const como = sac.length?'sacrifica e invoca':'invoca';
   setBlog('🎮 IA', modo==='atk'?`¡Rival ${como} ${card.name} en Ataque!`:`Rival ${como} una carta boca abajo.`,'bb-info');
-  sfx('summon');
+  sfx('summon',{reino:piece.facedown?null:card.habitat}); // boca abajo no delata su reino
   DAL_EFECTOS.alInvocar('p2',piece,r,c);
   return true;
 }
@@ -5890,7 +5890,7 @@ function showRivalCardActivation(card, msg, callback) {
     </div>`;
 
   document.body.appendChild(ov);
-  sfx('spell');
+  if(card.type!=='trap') sfx('spell',{reino:card.clan}); // la trampa ya sonó al activarse
 
   // Partículas según tipo
   if(card.rarity==='legendary') spawnLegendarySummonFX(3,3);
