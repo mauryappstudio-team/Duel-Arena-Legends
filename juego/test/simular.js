@@ -3,7 +3,8 @@
 // que mide a la IA contra un rival constante, no contra una persona.
 //   node juego/test/simular.js <duelos por mazo> <easy|medium|hard> [nivel del jugador simulado]
 // DESDE=<n> empieza en otra semilla, para repartir los duelos en procesos
-// CAMBIO=reino_x:8,74:224 pone la última carta en lugar de cada una de las otras, para medir su fuerza
+// CAMBIO=reino_x:8>224,74>224 cambia una copia de cada carta por otra, para probar un mazo sin editarlo (varios reinos separados por ;)
+// SOLO=reino_x juega únicamente los enfrentamientos de ese reino, desde los dos lados
 // REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
@@ -42,11 +43,12 @@ globalThis.turnoBot=()=>{
 const res = { ia: 0, jugador: 0, empate: 0, sinFin: 0, turnos: 0, porMazo: {} }; const errores = new Set(); const vistas = {}; const inv = { total: 0, porSacrificio: [0, 0, 0, 0], nivel4: 0, nivel6omas: 0 }; const trab = [0, 0];
 MAZOS.forEach((mazo, k) => {
   res.porMazo[mazo] = 0;
-  for (let i = 0; i < Number(n); i++) {
-    const otros = REINOS.filter((r) => r !== mazo); const rival = otros[i % otros.length];
+  const solo = process.env.SOLO; const cuantos = solo && mazo !== solo ? Math.floor(n / 3) : Number(n);
+  for (let i = 0; i < cuantos; i++) {
+    const otros = solo && mazo !== solo ? [solo] : REINOS.filter((r) => r !== mazo); const rival = otros[i % otros.length];
     const cob = mazo === 'prueba';
     const j = crear(null, 1000 * k + i + 1 + Number(process.env.DESDE || 0)); j.ej(BOT);
-    if (process.env.CAMBIO) { const [z, a, b] = process.env.CAMBIO.split(':'); j.ej(`{const d=DECKS.find(x=>x.id==='${z}');d.cardIds=d.cardIds.map(i=>[${a}].includes(i)?${b}:i);}`); }
+    if (process.env.CAMBIO) process.env.CAMBIO.split(';').forEach((z) => { const [id, l] = z.split(':'); j.ej(`{const d=DECKS.find(x=>x.id==='${id}');d.cardIds=d.cardIds.slice();for(const [a,b] of ${JSON.stringify(l.split(',').map((x) => x.split('>').map(Number)))}){const i=d.cardIds.indexOf(a);if(i<0)throw new Error('no está '+a);d.cardIds[i]=b;}}`); });
     j.ej(`globalThis.fin=null;const _e=endGame;endGame=(w)=>{if(!G.gameOver)fin=w;_e(w);};globalThis.act=[];const _s=setBlog;setBlog=(t,m,c)=>{if(t==='🪤 TRAMPA'||t==='🔄 CONTRAGOLPE'||t==='🌹 ESPINAS')act.push(String(m).split(':')[0]);_s(t,m,c);};
       PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv,c.id]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';${cob ? `{const l=${JSON.stringify(LOS52)};const mz=()=>shuffle([...l]).slice(0,28).concat([35,36,41,42,44,45,51,55,58,60,129,140]);DECKS.push({id:'prueba',name:'P',cardIds:mz()},{id:'prueba2',name:'P2',cardIds:mz()});globalThis.pel=[];const _c=DAL_EFECTOS.combate;DAL_EFECTOS.combate=(v,a,b,c,d,...x)=>{[[a,b],[c,d]].forEach(q=>{const z=G.board[q[0]][q[1]].piece;if(z&&z.type==='monster')pel.push([z.player,z.card.id]);});return _c(v,a,b,c,d,...x);};}` : ''}{const _i=initGame;initGame=(d,a,o)=>_i(d,a,{...o,mazoRival:'${cob ? 'prueba2' : rival}'});}startBattle('${mazo}');`);
     let t = 0;
@@ -65,6 +67,6 @@ MAZOS.forEach((mazo, k) => {
     res.turnos += j.ej('G.turnNum'); j.ej('act').forEach((x) => { vistas[x] = (vistas[x] || 0) + 1; }); j.errores.forEach((e) => errores.add(e.slice(0, 300)));
   }
 });
-const total = Number(n) * MAZOS.length;
+const total = Object.values(cruces).reduce((s, c) => s + c[1], 0);
 res.turnos = +(res.turnos / total).toFixed(1);
 console.log(JSON.stringify({ ia: dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', cruces, uso, errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));

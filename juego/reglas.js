@@ -51,6 +51,18 @@
     intercambia: 174,          // Pixie Traviesa: cambia de sitio con un aliado contiguo
   };
 
+  // Qué amplía cada excepción. `ataque`: golpea más lejos de lo normal.
+  // `movimiento`: solo da o abre pasos; su ataque es el de cualquier monstruo.
+  // `turno`: mueve y ataca, o ataca dos veces, con el alcance normal.
+  // `limita`: restringe a los rivales. Las magias de pasos (Viento Favorable,
+  // Impulso, Marea Alta) son de movimiento.
+  const CLASES = {
+    ataque: [119, 13, 94],
+    movimiento: [18, 72, 87, 115, 28, 116, 164, 93, 174],
+    turno: [8, 26, 6],
+    limita: [76, 27, 204, 175],
+  };
+
   // Sacrificios por nivel: el índice es el nivel. 'nueva' es la regla del juego
   // desde el 24/12/2026 (1-4: 0, 5-6: 1, 7-8: 2, 9-10: 3). Los nombres no coinciden
   // con los de la versión de prueba, así las partidas guardadas toman la nueva.
@@ -209,7 +221,7 @@
     return !!card && (ef(card) === ESPECIAL.actuaDosVeces || (ef(card) === ESPECIAL.actuaDosVecesEnHabitat && !!habitat));
   }
 
-  const API = { N, ORTO, ef, ESPECIAL, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, frenado, pasos, movimientos, ataques, actuaDosVeces };
+  const API = { N, ORTO, ef, ESPECIAL, CLASES, SACRIFICIOS, clave, dentro, sacrificios, tablero, enHabitat, frenado, pasos, movimientos, ataques, actuaDosVeces };
   root.DAL_REGLAS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
