@@ -6,6 +6,7 @@
 // CAMBIO=reino_x:8>224,74>224 cambia una copia de cada carta por otra, para probar un mazo sin editarlo (varios reinos separados por ;)
 // SOLO=reino_x juega únicamente los enfrentamientos de ese reino, desde los dos lados
 // REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
+// NIVELES=0,1,2 juega esos niveles de la campaña, con su mazo, dificultad, LP y zona (juego/test/campana-dificultad.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
 const REINOS = ['reino_oceano', 'reino_fuego', 'reino_bosque', 'reino_montana'];
@@ -13,6 +14,7 @@ const REINOS = ['reino_oceano', 'reino_fuego', 'reino_bosque', 'reino_montana'];
 const MAZOS = process.env.MAZOS === 'antiguos' ? ['dragons', 'undead', 'nature', 'machines', 'ocean'] : process.env.MAZOS === 'cobertura' ? ['prueba'] : REINOS;
 // MAZOS=cobertura reparte entre los dos lados los 52 monstruos cuyo efecto se programó el 24/12 y anota cuáles se jugaron y combatieron
 const LOS52 = require('./auditoria52.json'); const uso = { p1: {}, p2: {} };
+const NIVELES = process.env.NIVELES ? process.env.NIVELES.split(',').map(Number) : null;
 const cruces = {};
 const BOT = `
 globalThis.espejo=()=>({difficulty:'${yo}',p2NoSummon:false,p2LP:G.p1LP,p1LP:G.p2LP,p2Pos:G.p1Pos,p1Pos:G.p2Pos,p2Hand:G.p1Hand,p1Hand:G.p2Hand,p2Deck:G.p1Deck,p2Grave:G.p1Grave,p1Grave:G.p2Grave,p2Shield:G.p1Shield,p2Fuerza:G.p1Fuerza,p2Marea:G.p1Marea,p2Field:G.p1Field,p1Field:G.p2Field,p2Mons:G.p1Mons,p1Mons:G.p2Mons,turnNum:G.turnNum,_bloqueo:G._bloqueo,caidos:G.caidos&&{p1:G.caidos.p2,p2:G.caidos.p1},
@@ -45,12 +47,12 @@ MAZOS.forEach((mazo, k) => {
   res.porMazo[mazo] = 0;
   const solo = process.env.SOLO; const cuantos = solo && mazo !== solo ? Math.floor(n / 3) : Number(n);
   for (let i = 0; i < cuantos; i++) {
-    const otros = solo && mazo !== solo ? [solo] : REINOS.filter((r) => r !== mazo); const rival = otros[i % otros.length];
+    const otros = solo && mazo !== solo ? [solo] : REINOS.filter((r) => r !== mazo); const rival = NIVELES ? NIVELES[i % NIVELES.length] : otros[i % otros.length];
     const cob = mazo === 'prueba';
     const j = crear(null, 1000 * k + i + 1 + Number(process.env.DESDE || 0)); j.ej(BOT);
     if (process.env.CAMBIO) process.env.CAMBIO.split(';').forEach((z) => { const [id, l] = z.split(':'); j.ej(`{const d=DECKS.find(x=>x.id==='${id}');d.cardIds=d.cardIds.slice();for(const [a,b] of ${JSON.stringify(l.split(',').map((x) => x.split('>').map(Number)))}){const i=d.cardIds.indexOf(a);if(i<0)throw new Error('no está '+a);d.cardIds[i]=b;}}`); });
     j.ej(`globalThis.fin=null;const _e=endGame;endGame=(w)=>{if(!G.gameOver)fin=w;_e(w);};globalThis.act=[];const _s=setBlog;setBlog=(t,m,c)=>{if(t==='🪤 TRAMPA'||t==='🔄 CONTRAGOLPE'||t==='🌹 ESPINAS')act.push(String(m).split(':')[0]);_s(t,m,c);};
-      PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv,c.id]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';${cob ? `{const l=${JSON.stringify(LOS52)};const mz=()=>shuffle([...l]).slice(0,28).concat([35,36,41,42,44,45,51,55,58,60,129,140]);DECKS.push({id:'prueba',name:'P',cardIds:mz()},{id:'prueba2',name:'P2',cardIds:mz()});globalThis.pel=[];const _c=DAL_EFECTOS.combate;DAL_EFECTOS.combate=(v,a,b,c,d,...x)=>{[[a,b],[c,d]].forEach(q=>{const z=G.board[q[0]][q[1]].piece;if(z&&z.type==='monster')pel.push([z.player,z.card.id]);});return _c(v,a,b,c,d,...x);};}` : ''}{const _i=initGame;initGame=(d,a,o)=>_i(d,a,{...o,mazoRival:'${cob ? 'prueba2' : rival}'});}startBattle('${mazo}');`);
+      PLAYER.reglaSacrificios='${process.env.REGLA || 'nueva'}';globalThis.inv=[];globalThis.trabada=[0,0];const _mk=makeMonsterPiece;makeMonsterPiece=(p,c,m)=>{inv.push([p,sacRequired(c),c.lv,c.id]);return _mk(p,c,m);};const _ai=doAITurn;doAITurn=()=>{trabada[1]++;if(!G.p2Hand.some(c=>c.type==='monster'&&sacRequired(c)<=G.p2Mons.length))trabada[0]++;_ai();};PLAYER.starterDeckId='${mazo}';PLAYER.dificultad='${dif}';${cob ? `{const l=${JSON.stringify(LOS52)};const mz=()=>shuffle([...l]).slice(0,28).concat([35,36,41,42,44,45,51,55,58,60,129,140]);DECKS.push({id:'prueba',name:'P',cardIds:mz()},{id:'prueba2',name:'P2',cardIds:mz()});globalThis.pel=[];const _c=DAL_EFECTOS.combate;DAL_EFECTOS.combate=(v,a,b,c,d,...x)=>{[[a,b],[c,d]].forEach(q=>{const z=G.board[q[0]][q[1]].piece;if(z&&z.type==='monster')pel.push([z.player,z.card.id]);});return _c(v,a,b,c,d,...x);};}` : ''}${NIVELES ? `initCampaignState();CAMPAIGN_STATE[${rival}]='unlocked';startCampaignLevel(${rival});` : `{const _i=initGame;initGame=(d,a,o)=>_i(d,a,{...o,mazoRival:'${cob ? 'prueba2' : rival}'});}startBattle('${mazo}');`}`);
     let t = 0;
     while (!j.ej('fin') && t++ < 120) {
       if (j.ej("G.turn==='p1'&&!G.finPendiente")) j.ej('turnoBot()');
@@ -69,4 +71,4 @@ MAZOS.forEach((mazo, k) => {
 });
 const total = Object.values(cruces).reduce((s, c) => s + c[1], 0);
 res.turnos = +(res.turnos / total).toFixed(1);
-console.log(JSON.stringify({ ia: dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', cruces, uso, errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));
+console.log(JSON.stringify({ ia: NIVELES ? 'campaña' : dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', cruces, uso, errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));

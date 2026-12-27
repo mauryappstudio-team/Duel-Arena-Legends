@@ -24,5 +24,6 @@ Portada, cuatro reinos con baraja inicial, tableros 7×7, duelos contra la IA en
 - El progreso se guarda en cada dispositivo; no hay cuentas ni sincronización.
 - Los sobres de reino usan una imagen provisional.
 - 50 cartas y tres hábitats están reservados para próximas temporadas.
-- Sin hacer: fragmentos, mapa del mundo, ligas nuevas, música por territorio y tráiler.
+- Los fragmentos del Sello y los mazos propios de la campaña (orden 935) son posteriores a la 0.9.2 y no están en ella.
+- Sin hacer: mapa del mundo, ligas nuevas, música por territorio y tráiler.
 - Las compras reales no existen en esta versión.

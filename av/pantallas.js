@@ -417,6 +417,8 @@
         rewards.push(`<span class="avp-curr avp-curr-card">${icon('card')}+${rw.cards} ${esc(rm.label)}</span>`);
       }
 
+      if (isBoss && root.DAL_CAMPANA) rewards.push(`<span class="dal-frag">${done ? 'Fragmento obtenido' : 'Fragmento del Sello'}</span>`);
+
       const actionBtn = locked
         ? `<button type="button" class="avp-btn avp-btn-muted" disabled>${icon('lock')}<span>Bloqueado</span></button>`
         : `<button type="button" class="avp-btn ${done ? 'avp-btn-emerald' : 'avp-btn-gold'}" onclick="startCampaignLevel(${lv.id})">${done ? icon('sword') : icon(isBoss ? 'boss' : 'sword')}<span>${done ? 'Repetir' : isBoss ? 'Desafiar Jefe' : 'Batallar'}</span></button>`;
@@ -454,6 +456,7 @@
           <span class="avp-map-badge">${icon('trophy')}<span>Progreso global ${totalDone}/50</span></span>
         </div>
       </div>
+      ${root.DAL_CAMPANA ? root.DAL_CAMPANA.panel() : ''}
       <div class="avp-world-strip" role="tablist" aria-label="Territorios de campaña">${stripHtml}</div>
       <section class="avp-territory" style="--t-col:${wc.col};">
         <div class="avp-territory-hd">
