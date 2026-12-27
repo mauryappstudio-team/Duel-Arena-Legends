@@ -53,3 +53,7 @@ test('la ventana no aparece si ya empezó otro duelo', () => {
   assert.equal(j.ej("document.getElementById('govlay').classList.contains('show')"), false);
   j.ej("endGame('p1')"); j.avanzar(1000); assert.equal(j.ej("document.getElementById('govlay').classList.contains('show')"), true); assert.deepEqual(j.errores, []);
 });
+test('a un punto de la siguiente liga, el texto va en singular', () => {
+  const j = mesa(); j.ej("PLAYER.rankPts=299;startBattle('reino_fuego')");
+  assert.match(j.ej("DAL_FIN.html(DAL_FIN.resumen('p2',DAL_FIN.foto()))"), /Falta 1 pt para Bronce II/);
+});

@@ -69,7 +69,7 @@
         ${avisos.length ? `<ul class="fin-avisos">${avisos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         ${r.cartas.length ? `<h3>Cartas obtenidas</h3><div class="fin-cartas">${r.cartas.map(carta).join('')}</div>` : ''}
         <div class="fin-liga" style="--liga:${r.liga.color}"><div><b>${esc(r.liga.nombre)}</b><span id="goXp">${r.puntos ? `${signo(r.puntos)} pts` : 'Sin cambios'}</span></div>
-          <i><u style="width:${r.liga.pct}%"></u></i><small>${r.liga.sig ? `Faltan ${r.liga.faltan.toLocaleString('es-CL')} pts para ${esc(r.liga.sig)}` : 'Liga más alta'}</small></div>
+          <i><u style="width:${r.liga.pct}%"></u></i><small>${r.liga.sig ? `${r.liga.faltan === 1 ? 'Falta 1 pt' : `Faltan ${r.liga.faltan.toLocaleString('es-CL')} pts`} para ${esc(r.liga.sig)}` : 'Liga más alta'}</small></div>
         <div class="fin-extra">${r.monedas > 0 ? `<span class="fin-mon">${signo(r.monedas)} monedas</span>` : ''}${r.gemas > 0 ? `<span class="fin-gem">${signo(r.gemas)} gemas</span>` : ''}${r.xp > 0 ? `<span>${signo(r.xp)} XP del pase</span>` : ''}</div></div>
       <div class="fin-bot">${r.acciones.map((x, i) => `<button type="button" class="${i ? 'fin-sec' : 'fin-pri'}" data-fin="${i}">${esc(x.txt)}</button>`).join('')}</div>`;
   }

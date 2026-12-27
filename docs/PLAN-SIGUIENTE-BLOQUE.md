@@ -8,7 +8,7 @@ Plan de la orden 20261227-933, punto 7. Cada entrega va en su propia rama y PR, 
 | 2 | Mapa del mundo: los cuatro reinos y la ruta entre territorios | Stitch (diseño), Gemini (fondo) | Se lee en 360 px y muestra dónde sigue la aventura | Pendiente. Hoy hay un mapa de campaña con 10 puntos |
 | 3 | Progresión: fragmentos del Sello como avance visible | Código | Un fragmento por jefe, sin dar ventaja en el duelo | **Hecha** en la orden 935 (`docs/ORDEN-935.md`); vista en pantalla en la 936 |
 | 4 | Campañas: que cada rival use un mazo acorde a su nombre | Código y simulador | Dificultad creciente medida con `simular.js` | **Hecha** en la orden 935: 50 mazos en `juego/campana.js` |
-| 5 | Pantallas pendientes: sobres de reino, clasificación, clan y fin de duelo | Stitch y Antigravity | Revisadas en computador y celular | Pendiente |
+| 5 | Pantallas pendientes: sobres de reino, clasificación, clan y fin de duelo | Stitch y Antigravity | Revisadas en computador y celular | Fin de duelo **hecho** (`docs/FIN-DE-DUELO.md`); faltan sobres de reino, clasificación y clan |
 | 6 | Música: un tema por reino y uno para el jefe final | Flow Music, créditos incluidos | Bucle sin corte, −16 LUFS, menos de 1 MB por tema | Pendiente |
 | 7 | Efectos de sonido por reino y por trampa | Código (`av/sfx.js`) | Se distinguen sin mirar | **Hecha** en la orden 936 (`docs/ORDEN-936.md`): 12 sonidos de reino y 48 de trampa; falta escucharlos |
 | 8 | Tráiler | Guion y montaje con imágenes del juego y FFmpeg | 30–45 s, vertical y horizontal, sin publicar | Pendiente. Usar video de Flow/Veo requiere que Mauricio lo autorice en una sesión |
