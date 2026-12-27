@@ -355,9 +355,10 @@
       selectedWorldIdx = pickDefaultWorld(worlds, eng.campState, rank.id);
     }
 
-    // Rutas SVG conectando los 10 territorios sobre el mapa
+    // Solo los tramos que llegan al territorio elegido y salen de él: los diez a la vez cruzan todo el mapa
     const lineSegments = [];
     for (let i = 0; i < worlds.length - 1; i++) {
+      if (i !== selectedWorldIdx && i + 1 !== selectedWorldIdx) continue;
       const a = WORLD_COORDS[i] || { x: 10 + i * 8, y: 50 };
       const b = WORLD_COORDS[i + 1] || { x: 18 + i * 8, y: 50 };
       const segUnlocked = rank.id >= worlds[i + 1].unlockRank;
