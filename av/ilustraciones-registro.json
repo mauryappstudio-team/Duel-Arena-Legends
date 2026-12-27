@@ -379,6 +379,116 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261226/carta_90.png",
    "sha256": "a5d2d6cf8c39e756dcb8ae775c2fb70d7305dc779077c7136dd85b0cde519f97"
+  },
+  "110": {
+   "nombre": "Tritón Joven",
+   "archivo": "c110",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_110.png",
+   "sha256": "1b50937dd3fb34d3967bd2088b7078066b42462011bb51cddcdf4f53a99794de"
+  },
+  "17": {
+   "nombre": "Mago del Hielo",
+   "archivo": "c17",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_17.png",
+   "sha256": "4c6218392d37ae31d63ab8aadae077620479dbeacbbbb9d8fa017fcadbff2bde"
+  },
+  "203": {
+   "nombre": "Arponero Abisal",
+   "archivo": "c203",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_203.png",
+   "sha256": "09afe581e15d82e6eb8c064575a45a068b26a22c742b9508faceacce64a4c05a"
+  },
+  "210": {
+   "nombre": "Ciervo de Musgo",
+   "archivo": "c210",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_210.png",
+   "sha256": "1428de748be273b08587fbe785c8a1109e224a27c276cce2df08ed06d6d1727c"
+  },
+  "211": {
+   "nombre": "Cazadora de Zarzas",
+   "archivo": "c211",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_211.png",
+   "sha256": "ba48a3ca69d6cb57a971b48763a96db75b889a26cbd8f3c1d1dc61d24f40b744"
+  },
+  "212": {
+   "nombre": "Guardabosques",
+   "archivo": "c212",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_212.png",
+   "sha256": "d965c8325930202a5cf4caed6e925a1eb5d4757c97939cd2933ec8589888fbca"
+  },
+  "75": {
+   "nombre": "Espíritu del Mar",
+   "archivo": "c75",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_75.png",
+   "sha256": "ce8bca7bb2a9302f3c4df37fd00ac7fbba92479c52b8cbca4150406c70b6d355"
+  },
+  "81": {
+   "nombre": "Oráculo Ancestral",
+   "archivo": "c81",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_81.png",
+   "sha256": "dd5e27ea4cb7994f049091125394da35c48307135cc9c6ffb114ad6f8d57deaa"
+  },
+  "85": {
+   "nombre": "Sirena Encantadora",
+   "archivo": "c85",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_85.png",
+   "sha256": "466ecd2235307c6d3cbc8adb1ce596a9a86d92b6b175ed4eb1fd3949f06b28d2"
+  },
+  "89": {
+   "nombre": "Mago de Trueno",
+   "archivo": "c89",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_89.png",
+   "sha256": "b1ba0af00d68331de205a1664cc8c1b0cc867867748ba083b6c35521e9f49f28"
+  },
+  "91": {
+   "nombre": "Dríada del Bosque",
+   "archivo": "c91",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-27",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261227/carta_91.png",
+   "sha256": "ac4df8a3ad1af4b396799669fdce4e87d3c1c21d3fa47d27d8863e1e36dc9e6b"
   }
  },
  "intentos": [
@@ -689,6 +799,79 @@
    "id": 178,
    "estado": "lista",
    "descripcion": "«Lagarto de Fuego», un lagarto ágil a cuatro patas de escamas rojas y ámbar con dibujos dorados como brasas y una cresta de pequeñas llamas a lo largo del lomo, mirada curiosa y boca cerrada, trepado de perfil sobre una roca volcánica con flores rojas, con un cielo violeta y naranja detrás."
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 85,
+   "estado": "lista",
+   "descripcion": "sirena guerrera adulta de unos treinta años, piel morena y cabello negro trenzado con caracolas, vestida con una coraza ornamentada de nácar y escamas doradas que cubre por completo torso, hombros y cuello, mangas largas de tela azul, cola de pez color violeta y oro, tocando una gran arpa de coral blanco sentada en una roca al atardecer mientras ondas musicales de luz rosada recorren el mar en calma"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 91,
+   "estado": "lista",
+   "descripcion": "dríada adulta guardiana del bosque con aspecto de árbol noble, piel de corteza clara, cabellera de hojas otoñales doradas y cobrizas, vestida con una túnica larga y cerrada de hojas verdes superpuestas que la cubre del cuello a los pies, con capa de musgo y mangas largas, haciendo brotar de sus manos un arroyo de luz curativa verde entre flores blancas en un claro soleado"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 203,
+   "estado": "lista",
+   "descripcion": "arponero adulto de las profundidades, hombre robusto de barba gris con pesada armadura de buzo fantástica de latón y cuero azul marino, sin casco, sosteniendo en alto un arpón de punta de cristal turquesa con una cuerda luminosa enrollada, de pie sobre el fondo marino iluminado por rayos de sol con algas y peces luminosos"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 211,
+   "estado": "rechazada",
+   "descripcion": "cazadora adulta de los zarzales, mujer de cabello corto castaño rojizo con armadura completa de cuero verde oscuro y capucha, protegida por hombreras de zarzas trenzadas con moras y rosas silvestres, agachada en postura atenta con una ballesta de madera viva, en un matorral de zarzas floridas con luz de mañana",
+   "motivo": "Gemini entregó dos opciones para un solo pedido; la opción B no se usa y se cuenta en el cupo"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 211,
+   "estado": "lista",
+   "descripcion": "opción A del mismo pedido (sin pedido nuevo): cazadora adulta de los zarzales con capucha y armadura de cuero verde, hombreras de zarzas con moras y rosas silvestres, agachada con una ballesta de madera viva"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 17,
+   "estado": "lista",
+   "descripcion": "mago del hielo, hombre adulto de barba corta plateada y piel oscura, con largo abrigo celeste bordado en plata y cuello de piel blanca, girando sobre una cumbre nevada mientras dibuja con ambas manos un gran anillo de copos geométricos y cristales de hielo flotantes, cielo lavanda de amanecer"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 75,
+   "estado": "lista",
+   "descripcion": "espíritu del mar, ser elemental amable formado enteramente de agua translúcida turquesa y espuma, con silueta de ballena etérea de largas aletas como velos que emerge en espiral de una ola, con perlas de luz dorada girando a su alrededor y sol brillante entre nubes"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 81,
+   "estado": "lista",
+   "descripcion": "oráculo ancestral, anciana sabia de cabello blanco recogido y túnica larga color terracota y oro, sentada con las piernas cruzadas sobre una losa de piedra flotante en lo alto de una montaña, rodeada de un círculo de espejos de cristal luminosos que reflejan constelaciones, cielo de mediodía azul"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 89,
+   "estado": "lista",
+   "descripcion": "maga del trueno, mujer adulta de cabello corto blanco erizado y piel aceitunada, con chaqueta larga índigo cerrada hasta el cuello con bordados amarillos y botas altas, de pie en un risco golpeando un gran tambor de bronce del que brotan relámpagos dorados, nubes gris perla luminosas"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 110,
+   "estado": "lista",
+   "descripcion": "tritón joven adulto de unos veinticinco años, con piel azul verdosa, cresta de aletas anaranjadas, chaleco cerrado de escamas y cuero marino que le cubre el torso, cola de pez verde esmeralda, nadando alegre y veloz con un pequeño escudo de concha espiral junto a dos tortugas marinas en aguas claras de arrecife"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 210,
+   "estado": "lista",
+   "descripcion": "ciervo de musgo, ciervo majestuoso de pie cuyo pelaje es musgo verde vivo con helechos y pequeñas setas, con astas de ramas floridas de cerezo blanco, protegiendo con un halo suave de luz verde a dos conejos a sus pies, junto a un arroyo del bosque con rayos de sol"
+  },
+  {
+   "fecha": "2026-12-27",
+   "id": 212,
+   "estado": "lista",
+   "descripcion": "guardabosques, hombre adulto corpulento de barba castaña y sombrero de ala ancha con una pluma, abrigo de lana ocre y capa de hojas, apoyado en un hacha de leñador y con un farol encendido en la mano, acompañado de un zorro rojo, en un puente de troncos cubierto de hiedra al amanecer"
   }
  ],
  "reservas": {
