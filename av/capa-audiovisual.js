@@ -203,7 +203,7 @@
       const nivel = minLp <= 1200 ? 2 : (minLp <= 2600 || (G.turnNum || 0) >= 8) ? 1 : 0;
       MUS && MUS.setIntensity(nivel);
       // Con pistas grabadas: al entrar en tensión crítica pasa a la variante oscura del combate
-      if (nivel === 2 && pistaNombre === 'battle' && !MUTED && !G.gameOver) tocarPista('battle2', true);
+      if (nivel === 2 && esCombate(pistaNombre) && !MUTED && !G.gameOver) tocarPista('battle2', true);
     } catch (e) { /* sin música */ }
   });
 
@@ -296,7 +296,10 @@
   // Se reproducen con <audio>; si un archivo falla, vuelve el secuenciador de av/musica.js.
   // ?pistas=0 desactiva las pistas grabadas.
   const PISTAS = { menu: 'av/musica/menu.m4a', battle: 'av/musica/combate_a.m4a', battle2: 'av/musica/combate_b.m4a',
-    victory: 'av/musica/victoria.m4a', defeat: 'av/musica/derrota.m4a' };
+    victory: 'av/musica/victoria.m4a', defeat: 'av/musica/derrota.m4a',
+    reino_oceano: 'av/musica/reino_oceano.m4a', reino_fuego: 'av/musica/reino_fuego.m4a',
+    reino_bosque: 'av/musica/reino_bosque.m4a', reino_montana: 'av/musica/reino_montana.m4a' };
+  const esCombate = (n) => n === 'battle' || /^reino_/.test(n || '');
   const PISTA_VOL = 0.5;
   const usarPistas = !/[?&]pistas=0\b/.test(location.search) && typeof Audio !== 'undefined';
   let pista = null, pistaNombre = null;
@@ -336,16 +339,24 @@
     try { initAudio(); } catch (e) { return; }
     if (MUTED) return;
     window.stopMusic();
-    const secuenciador = () => { if (!ensureMus()) return; MUS.setIntensity(0); MUS.play(name); };
+    const sint = esCombate(name) ? 'battle' : name; // el secuenciador no tiene temas de reino
+    const secuenciador = () => { if (!ensureMus()) return; MUS.setIntensity(0); MUS.play(sint); };
     if (tocarPista(name, true, secuenciador)) { try { musicPlaying = true; } catch (e) { /* noop */ } return; }
     if (!ensureMus()) return;
     MUS.setIntensity(0);
-    MUS.play(name);
+    MUS.play(sint);
     try { musicPlaying = true; } catch (e) { /* noop */ }
     if (AudioCtx.state === 'suspended') AudioCtx.resume().catch(() => {});
   }
   window.playMenuMusic = function () { startTrack('menu'); };
-  window.playBattleMusic = function () { startTrack('battle'); };
+  function temaActual() {
+    try {
+      const n = G._campaignLevel;
+      const w = n === undefined || n === null ? null : CAMPAIGN_WORLDS.find((x) => x.levels.some((l) => l.id === n));
+      return DAL_MUSICA.temaDuelo({ territorio: w ? w.id : null, zona: PLAYER.currentArena, reino: PLAYER.starterDeckId });
+    } catch (e) { return 'battle'; }
+  }
+  window.playBattleMusic = function () { startTrack(temaActual()); };
 
   const origSfx = window.sfx;
   // `cual` = { reino } o { trampa }: elige el sonido propio de av/sfx.js

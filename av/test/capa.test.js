@@ -93,12 +93,26 @@ test('index.html: catálogo, mazos, terrenos, zonas, divisiones y constantes id�
 test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos', () => {
   const capa = fs.readFileSync(path.join(raiz, 'av/capa-audiovisual.js'), 'utf8');
   const rutas = [...capa.matchAll(/'(av\/musica\/[a-z_]+\.m4a)'/g)].map((m) => m[1]);
-  assert.strictEqual(rutas.length, 5);
+  assert.strictEqual(rutas.length, 9);
   for (const r of rutas) {
     const buf = fs.readFileSync(path.join(raiz, r));
     assert.ok(buf.length > 100000, r + ' demasiado pequeño');
     assert.strictEqual(buf.slice(4, 8).toString('ascii'), 'ftyp', r + ' no es MP4/M4A');
   }
+});
+
+test('cada duelo usa el tema de su territorio, zona o reino, sin mirar el mazo rival', () => {
+  const t = MUSICA.temaDuelo;
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((territorio) => t({ territorio, zona: 'forest', reino: 'reino_fuego' })),
+    ['battle', 'reino_bosque', 'reino_fuego', 'reino_montana', 'reino_oceano', 'battle', 'battle', 'battle', 'reino_montana', 'battle']);
+  assert.strictEqual(t({ zona: 'ocean', reino: 'reino_fuego' }), 'reino_oceano');
+  assert.strictEqual(t({ zona: 'dark', reino: 'reino_fuego' }), 'battle');
+  for (const r of ['reino_oceano', 'reino_fuego', 'reino_bosque', 'reino_montana']) {
+    assert.strictEqual(t({ zona: 'mixed', reino: r }), r);
+    assert.ok(fs.statSync(path.join(raiz, 'av/musica', r + '.m4a')).size < 1e6, r + ' pesa menos de 1 MB');
+  }
+  assert.strictEqual(t({ zona: 'mixed', reino: null }), 'battle');
+  assert.strictEqual(t(), 'battle');
 });
 
 test('v0.5: la vitrina conserva las funciones del motor y marca los bocetos', () => {
