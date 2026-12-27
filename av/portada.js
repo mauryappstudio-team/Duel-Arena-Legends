@@ -41,7 +41,13 @@
     fondo: [1, 1], caballero: [1, 1], hechicera: [1, 1], logotipo: [1, 1], 'marco-temporada': [1, 1],
     estandartes: [2, 1], criaturas: [2, 1], 'iconos-1': [2, 2], 'iconos-2': [2, 2], 'iconos-3': [3, 3], 'boton-y-barra': [1, 2],
   };
-  // Para activar una pieza aprobada: agregar aquí su id y su archivo a sw.js.
+  // Tamaño de cada archivo: reserva el lugar exacto antes de que la imagen cargue,
+  // así la portada no se reacomoda. Si un archivo cambia de proporción, actualizarlo.
+  const MEDIDAS = {
+    fondo: [756, 1344], caballero: [830, 1057], hechicera: [829, 994], logotipo: [1168, 593], 'marco-temporada': [1244, 357],
+    estandartes: [1012, 790], criaturas: [1202, 661], 'iconos-1': [826, 762], 'iconos-2': [790, 770], 'iconos-3': [780, 756], 'boton-y-barra': [672, 620],
+  };
+  // Para activar una pieza aprobada: agregar aquí su id, su medida y su archivo a sw.js.
   const PIEZAS_LISTAS = Object.keys(PIEZAS);
 
   // Los ocho accesos, en el orden de la referencia. icono: [hoja, celda]
@@ -56,7 +62,7 @@
     { ir: 'shop', txt: 'Tienda', glifo: 'tienda', icono: ['iconos-2', 3] },
   ];
 
-  const API = { TEMPORADAS, ESLOGAN, MAPA, TERRENO, NAV, PIEZAS, PIEZAS_LISTAS, ACCESOS, duelista };
+  const API = { TEMPORADAS, ESLOGAN, MAPA, TERRENO, NAV, PIEZAS, MEDIDAS, PIEZAS_LISTAS, ACCESOS, duelista };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 
   /** Duelista original de perfil, mirando a la derecha, con un celular en la mano. */
@@ -125,22 +131,34 @@
   const COL_A = { pelo: ['#4a3a6e', '#17122a'], brilloPelo: '#8fb8ff', piel: ['#ffe3c8', '#eeb48c', '#a8674c'], ropa: ['#4f9dff', '#1f4fb8', '#0d1f52'], oro: '#f2ca50', luz: '#5cc8ff', ojo: '#1f6fd0' };
   const COL_B = { pelo: ['#f0703a', '#7a1f1a'], brilloPelo: '#ffd9a0', piel: ['#ffdcbc', '#dc9a70', '#8a4a38'], ropa: ['#ff6a4a', '#b0243a', '#4a0c26'], oro: '#f2ca50', luz: '#ffb347', ojo: '#b0541a', largo: true };
 
-  // Lugar reservado para una pieza: muestra el respaldo hasta que la imagen carga
+  // Lugar reservado para una pieza. El respaldo se ve si la pieza no está en
+  // PIEZAS_LISTAS o si su archivo no se puede cargar.
   const lugar = (pieza, celda) => `data-pieza="${pieza}" data-celda="${celda || 0}"`;
   const hueco = (cls, pieza, celda, respaldo) => `<span class="pt-hueco ${cls}" ${lugar(pieza, celda)}>${respaldo ? `<span class="pt-respaldo">${respaldo}</span>` : ''}</span>`;
+  // Cada imagen se pide una vez; después se coloca al instante
+  const imagenes = {};
+  function vestir(id) {
+    const im = imagenes[id];
+    if (im.estado === 'falla') return;
+    const [cols, filas] = PIEZAS[id]; const [an, al] = im.estado === 'lista' ? [im.img.naturalWidth, im.img.naturalHeight] : MEDIDAS[id];
+    document.querySelectorAll(`[data-pieza="${id}"]`).forEach((el) => {
+      const n = Number(el.dataset.celda); const c = n % cols; const f = Math.floor(n / cols);
+      el.style.backgroundSize = `${cols * 100}% ${filas * 100}%`;
+      el.style.backgroundPosition = `${cols > 1 ? (c * 100) / (cols - 1) : 0}% ${filas > 1 ? (f * 100) / (filas - 1) : 0}%`;
+      el.style.setProperty('--prop', (an / cols) / (al / filas));
+      if (im.estado === 'lista') el.style.backgroundImage = `url("${im.img.src}")`;
+      el.classList.add('lista');
+    });
+  }
   function ponerPiezas() {
     PIEZAS_LISTAS.forEach((id) => {
-      const [cols, filas] = PIEZAS[id];
-      const img = new Image();
-      img.onload = () => document.querySelectorAll(`[data-pieza="${id}"]`).forEach((el) => {
-        const n = Number(el.dataset.celda); const c = n % cols; const f = Math.floor(n / cols);
-        el.style.backgroundImage = `url("${img.src}")`;
-        el.style.backgroundSize = `${cols * 100}% ${filas * 100}%`;
-        el.style.backgroundPosition = `${cols > 1 ? (c * 100) / (cols - 1) : 0}% ${filas > 1 ? (f * 100) / (filas - 1) : 0}%`;
-        el.style.setProperty('--prop', (img.naturalWidth / cols) / (img.naturalHeight / filas));
-        el.classList.add('lista');
-      });
-      img.src = `av/portada-img/${id}.webp`;
+      if (!imagenes[id]) {
+        const img = new Image(); imagenes[id] = { img, estado: 'pidiendo' };
+        img.onload = () => { imagenes[id].estado = 'lista'; vestir(id); };
+        img.onerror = () => { imagenes[id].estado = 'falla'; document.querySelectorAll(`[data-pieza="${id}"]`).forEach((el) => el.classList.remove('lista')); };
+        img.src = `av/portada-img/${id}.webp`;
+      }
+      vestir(id);
     });
   }
 
@@ -193,6 +211,7 @@
     else startBattle(deck.id);
   }
 
+  let pintada = '';
   function pintarPortada() {
     const scr = $id('scr-title');
     const temp = TEMPORADAS[BP_SEASON] || TEMPORADAS[1];
@@ -201,7 +220,7 @@
     const mision = av.some((a) => a.ir === 'dailymissions');
     let caja = $id('ptPortada');
     if (!caja) { caja = document.createElement('div'); caja.id = 'ptPortada'; scr.appendChild(caja); scr.classList.add('pt-activa'); }
-    caja.innerHTML = `
+    const nueva = `
       <div class="pt-fondo" ${lugar('fondo')}></div>
       <header class="pt-cab">
         <button type="button" class="pt-perfil" onclick="goTo('ajustes')" aria-label="Perfil de ${esc(PLAYER.nombre)}">
@@ -231,6 +250,9 @@
       <div class="pt-atajos">${ACCESOS.map((x) => `
         <button type="button" data-ir="${x.ir}">${hueco('pt-i', x.icono[0], x.icono[1], I[x.glifo])}<span>${x.txt}</span>${x.ir === 'dailymissions' && mision ? '<em aria-label="Hay novedades">!</em>' : ''}</button>`).join('')}
       </div>`;
+    // Solo se reconstruye si cambió algo de lo que muestra
+    if (nueva === pintada) return;
+    pintada = nueva; caja.innerHTML = nueva;
     $id('ptRapido').onclick = duelar;
     caja.querySelector('.pt-atajos').onclick = (e) => {
       const b = e.target.closest('[data-ir]');

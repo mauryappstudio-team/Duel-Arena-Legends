@@ -33,7 +33,7 @@ globalThis.turnoBot=()=>{
   while(sigue()){
     const s=ver().yo.mons.map(m=>[m,G.p1Mons.find(x=>x.r===m.r&&x.c===m.c)]).filter(([m,x])=>m.puede&&!usados.has(x)).map(([m,x])=>({x,d:DAL_IA.decidirMonstruo(ver(),m,1)})).sort((a,b)=>b.d.p-a.d.p)[0];
     if(!s)break; usados.add(s.x); const pz=G.board[s.x.r][s.x.c].piece;
-    if(s.d.tipo==='atacar'){revelarPieza(pz);pz.mode='atk';s.x.mode='atk';combat(s.x.r,s.x.c,s.d.r,s.d.c);if(sigue()&&G.p1Mons.includes(s.x)&&!s.x.acted)usados.delete(s.x);}
+    if(s.d.tipo==='atacar'){revelarPieza(pz);pz.mode='atk';s.x.mode='atk';combat(s.x.r,s.x.c,s.d.r,s.d.c,false,s.d.camino);if(sigue()&&G.p1Mons.includes(s.x)&&!s.x.acted)usados.delete(s.x);}
     else{if(s.d.modo!==pz.mode){if(s.d.modo==='def')ponerEnDefensa(pz);else{pz.mode='atk';revelarPieza(pz);}s.x.mode=s.d.modo;}
       if(s.d.tipo==='mover'){G.highlights=[{r:s.d.r,c:s.d.c,type:'hl-move',reveal:s.d.dos,caminos:[s.d.camino]}];movePiece(s.x.r,s.x.c,s.d.r,s.d.c);}}
   }

@@ -6,8 +6,10 @@
  *
  *  MOVIMIENTO  1 paso; hasta 2 si el monstruo EMPIEZA en su hábitat. Cada
  *              paso es ortogonal y toda casilla intermedia debe estar libre.
- *  ATAQUE      solo las 4 casillas ortogonales contiguas. El hábitat no
- *              aumenta el alcance.
+ *  ATAQUE      un rival en la 1.ª casilla; si el monstruo EMPIEZA en su
+ *              hábitat, también en la 2.ª. Para llegar a la 2.ª avanza por una
+ *              casilla intermedia libre (puede doblar). Nunca en diagonal ni a
+ *              una 3.ª. Las magias que dan pasos no aumentan el alcance.
  *  EXCEPCIONES solo las que escribe la carta (ver ESPECIAL).
  *
  *  Tablero t = { ocup, ids, terreno }, con clave = fila*7 + columna:
@@ -159,8 +161,13 @@
     return [...out.values()];
   }
 
-  /** Casillas con un rival al que la pieza puede atacar: [{ r, c, lejos }] */
-  function ataques(t, r, c, card, dueno) {
+  /**
+   * Casillas con un rival al que la pieza puede atacar: [{ r, c, lejos, caminos }]
+   * caminos: solo a dos casillas; cada uno es [intermedia, objetivo].
+   * lejos: ataque a distancia de una carta especial; el atacante no avanza.
+   * op.quieto: no puede dar pasos (ya se movió o está frenada), alcance 1.
+   */
+  function ataques(t, r, c, card, dueno, op = {}) {
     const enemigo = dueno === 'yo' ? 'rival' : 'yo';
     const id = card && card.type === 'monster' ? ef(card) : 0;
     const es = (a, b) => dentro(a, b) && t.ocup[clave(a, b)] === enemigo;
@@ -181,7 +188,20 @@
         return;
       }
     });
-    return out;
+    if (op.quieto || !enHabitat(card, t.terreno[clave(r, c)]) || frenado(t, r, c, dueno)) return out;
+    const muro = (a, b) => ORTO.some(([x, y]) => es(a + x, b + y) && t.ids[clave(a + x, b + y)] === ESPECIAL.muro);
+    const dos = new Map();
+    ORTO.forEach(([x, y]) => {
+      const a = r + x; const b = c + y; const k = clave(a, b);
+      if (!dentro(a, b) || t.ocup[k] || k === t.bloqueo || muro(a, b)) return;
+      ORTO.forEach(([z, w]) => {
+        const f = a + z; const g = b + w; const q = clave(f, g);
+        if (!es(f, g) || protegido(f, g) || out.some((o) => o.r === f && o.c === g)) return;
+        const camino = [{ r: a, c: b }, { r: f, c: g }];
+        if (dos.has(q)) dos.get(q).caminos.push(camino); else dos.set(q, { r: f, c: g, lejos: false, caminos: [camino] });
+      });
+    });
+    return out.concat([...dos.values()]);
   }
 
   /** ¿La carta permite mover y atacar en el mismo turno? */

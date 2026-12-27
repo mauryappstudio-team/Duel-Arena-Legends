@@ -25,6 +25,10 @@ html.av-on .pt-t-mixto{--tx:url("pantallas-img/mapa-campana.webp")}
 @media(max-width:380px){#ptPortada .pt-mas{display:none}}
 html.av-on #scr-title.pt-activa{position:fixed;inset:0;height:auto;min-height:0;background:radial-gradient(120% 60% at 50% 38%,#4b4fc4 0%,#2a2a80 38%,var(--pt-noche) 82%) !important;display:none}
 html.av-on #scr-title.pt-activa.active{display:flex}
+/* La portada se desplaza por dentro (#ptPortada). Su marco no: una barra que
+   aparece y desaparece cambiaba el ancho y hacía temblar todo. */
+html.av-on #scr-title.pt-activa{overflow:hidden !important}
+html.av-on #scr-title.pt-activa>#titlePfx{display:none}
 html.av-on #scr-title.pt-activa>.home-content,html.av-on #scr-title.pt-activa>.home-bg{display:none !important}
 #ptPortada{position:relative;z-index:2;flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;overflow-y:auto;scrollbar-width:none;
   display:flex;flex-direction:column;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px calc(var(--pt-nav) + 14px + env(safe-area-inset-bottom));box-sizing:border-box;color:var(--pt-txt)}

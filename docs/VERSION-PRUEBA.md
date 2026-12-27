@@ -1,9 +1,9 @@
-# Duel Arena Legends: versión de prueba 0.9.0
+# Duel Arena Legends: versión de prueba 0.9.1
 
-Rama `claude/reinos-etapa-1-20261224` (PR 25). La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
+Rama `claude/orden-20261227-932-claude-code`, sobre `claude/reinos-etapa-1-20261224` (PR 25). Cambios: `docs/ORDEN-932.md`. La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
 
 ## Cómo se prepara
-1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.0-prueba` copia lo guardado en git y activa el perfil de prueba.
+1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.1-prueba` copia lo guardado en git y activa el perfil de prueba.
 2. `scripts/pruebas-firebase.json` se copia como `<carpeta>/firebase.json`.
 3. Desde esa carpeta: `firebase hosting:channel:deploy prueba --project duel-arena-pruebas --account <cuenta del estudio> --expires 30d`.
 
@@ -19,7 +19,7 @@ Cada perfil guarda en su propia clave. En el código fuente el perfil de prueba 
 Portada, cuatro reinos con baraja inicial, tableros 7×7, duelos contra la IA en tres dificultades, 224 cartas con ficha, cinco rarezas, álbum, varios mazos por jugador, tienda con sobres simulados y probabilidades, campaña de 10 mundos, misiones diarias, pase de 50 niveles, ligas, zonas, tutorial, música y efectos.
 
 ## Parcial o pendiente
-- 42 de 224 cartas tienen ilustración definitiva; el resto usa un dibujo provisional.
+- 64 de 224 cartas tienen ilustración definitiva; el resto usa un dibujo provisional.
 - Clan es solo informativo y el ranking es local: no hay partidas ni clasificación en línea.
 - El progreso se guarda en cada dispositivo; no hay cuentas ni sincronización.
 - Los sobres de reino usan una imagen provisional.

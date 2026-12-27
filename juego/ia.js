@@ -85,12 +85,12 @@
   // Mover y atacar son acciones distintas: solo cuenta el movimiento de las
   // cartas que pueden hacer ambas cosas.
   function alcanza(t, e, celda) {
-    const da = (r, c, tt) => R.ataques(tt, r, c, e.card, 'rival').some((x) => x.r === celda.r && x.c === celda.c);
-    if (da(e.r, e.c, t)) return true;
+    const da = (r, c, tt, quieto) => R.ataques(tt, r, c, e.card, 'rival', { quieto }).some((x) => x.r === celda.r && x.c === celda.c);
+    if (da(e.r, e.c, t, e.lento)) return true;
     if (e.lento || !R.actuaDosVeces(e.card, R.enHabitat(e.card, t.terreno[clave(e.r, e.c)]))) return false;
     return R.movimientos(t, e.r, e.c, e.card, 'rival').some((m) => {
       const oc = { ...t.ocup }; delete oc[clave(e.r, e.c)]; oc[clave(m.r, m.c)] = 'rival';
-      return da(m.r, m.c, { ...t, ocup: oc });
+      return da(m.r, m.c, { ...t, ocup: oc }, true);
     });
   }
 
@@ -281,7 +281,7 @@
   }
   function objetivos(v, m) {
     if (m.sinAtaque) return [];
-    return R.ataques(con(v), m.r, m.c, m.card, 'yo')
+    return R.ataques(con(v), m.r, m.c, m.card, 'yo', { quieto: m.lento || m.movio })
       .map((x) => {
         if (v.rival.pos.r === x.r && v.rival.pos.c === x.c) return { ...x, tipo: 'avatar' };
         const e = v.rival.visibles.find((y) => y.r === x.r && y.c === x.c);
@@ -296,6 +296,7 @@
     const peligroAvatar = costoAmenaza(v, v.yo.pos);
     const valor = Math.max(m.card.atk, m.card.def);
     const ops = [];
+    const roces = (k) => k.reduce((s, p) => s + v.rival.ocultas.filter((o) => o.sabe !== 'spell' && dist(o, p) === 1).length, 0);
     objetivos(v, m).forEach((o) => {
       let p;
       if (o.tipo === 'avatar') p = m.atk >= v.rival.lp ? 1e7 : 900 + m.atk;
@@ -306,7 +307,9 @@
         else if (mio === suyo) p = o.e.atk - valor + (amenazaAvatar ? 2000 : 0);
         else p = m.atk - Math.min(suyo, 9999) - valor;
       } else p = (m.atk - DEF_OCULTA) * 0.5 + (dist(o, v.yo.pos) <= 1 ? 250 : 0) + (o.sabe === 'spell' ? 300 : o.sabe === 'trap' ? -400 : 0);
-      ops.push({ tipo: 'atacar', r: o.r, c: o.c, p });
+      // Entre rutas al mismo objetivo, la que roza menos cartas ocultas
+      const camino = o.caminos && mejor(o.caminos, (k) => -roces(k.slice(0, -1)));
+      ops.push({ tipo: 'atacar', r: o.r, c: o.c, camino, p });
     });
 
     const vencibles = v.rival.visibles.filter((e) => { const [x, y] = duelo(m, e); return x > y; });
@@ -320,7 +323,6 @@
     // una carta oculta a 2; si no, también los guardianes avanzan.
     const acecho = v.rival.visibles.some((e) => !e.congelado && dist(e, v.yo.pos) <= 4) || v.rival.ocultas.some((o) => dist(o, v.yo.pos) <= 2);
     const defensor = acecho && (m.card.def > m.card.atk || (v.yo.lp <= 1200 && guardias.some((g) => g.r === m.r && g.c === m.c)));
-    const roces = (k) => k.reduce((s, p) => s + v.rival.ocultas.filter((o) => o.sabe !== 'spell' && dist(o, p) === 1).length, 0);
     const celdas = [{ r: m.r, c: m.c, quieto: true, roce: 0 }]
       .concat(R.movimientos(con(v), m.r, m.c, m.card, 'yo', { quieto: m.lento || m.movio, extra: v.yo.extra + (v.yo.marea && m.card.habitat === 'ocean' ? 1 : 0) }).map((x) => {
         // Entre rutas iguales, la que roza menos cartas ocultas

@@ -69,6 +69,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    TÍTULO
 ══════════════════════════════ */
 #scr-title{background:radial-gradient(ellipse at 50% 30%,#1a0800,#06030f 70%);align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#titlePfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
 .tp{position:absolute;border-radius:50%;animation:tpFloat linear infinite;pointer-events:none;}
 .title-wrap{position:relative;z-index:2;text-align:center;padding:20px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .t-sword{font-size:clamp(50px,13vw,80px);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 28px rgba(255,120,0,.9));display:block;margin-bottom:6px;}
@@ -4656,6 +4657,7 @@ function onCellClick(r, c) {
     if(hl && hl.ruta){
       const {fr, fc, hl:destino} = G.ruta;
       G.ruta = null;
+      if(destino.type==='hl-atk'){ lanzarAtaque(fr, fc, destino.r, destino.c, destino.caminos.find(k=>k[0].r===r && k[0].c===c)); return; }
       G.highlights = [destino];
       movePiece(fr, fc, destino.r, destino.c, destino.caminos.find(k=>k.length>1 && k[0].r===r && k[0].c===c));
       return;
@@ -4666,24 +4668,8 @@ function onCellClick(r, c) {
       return;
     }
     if(hl && hl.type==='hl-atk'){
-      // Animación de rayo de ataque
-      const atkPiece = G.board[G.selected.r][G.selected.c].piece;
-      const atkColor = atkPiece?.card?.type==='monster' ? '#ff4400' : '#7b2fff';
-      const {r:ar, c:ac} = G.selected, partida = G;
-      spawnAttackRay(ar, ac, r, c, atkColor);
-      setTimeout(()=>{
-        // El reloj pudo terminar el turno durante la animación
-        if(G!==partida || G.gameOver || G.turn!=='p1') return;
-        const attackingPiece = G.board[ar][ac].piece;
-        if(attackingPiece!==atkPiece) return;
-        if(attackingPiece && attackingPiece.facedown){
-          if(DAL_REGLAS.ef(attackingPiece.card)!==71){
-            revelarPieza(attackingPiece);
-            setBlog('🎴 REVELADO',`¡${attackingPiece.card?.name||'Carta'} se revela al atacar!`,'bb-info');
-          }
-        }
-        combat(ar, ac, r, c);
-      }, 220);
+      if(pedirRuta(G.selected.r, G.selected.c, hl)) return;
+      lanzarAtaque(G.selected.r, G.selected.c, r, c, hl.caminos && hl.caminos[0]);
       return;
     }
 
@@ -4751,6 +4737,24 @@ function onCellClick(r, c) {
   }
 }
 
+// Ataque del jugador: rayo y, al terminar, combate. `camino`: por dónde avanza
+// si el objetivo está a dos casillas.
+function lanzarAtaque(ar, ac, r, c, camino) {
+  const atkPiece = G.board[ar][ac].piece, partida = G;
+  spawnAttackRay(ar, ac, r, c, atkPiece?.card?.type==='monster' ? '#ff4400' : '#7b2fff');
+  setTimeout(()=>{
+    // El reloj pudo terminar el turno durante la animación, o hubo un doble toque
+    if(G!==partida || G.gameOver || G.turn!=='p1') return;
+    const attackingPiece = G.board[ar][ac].piece;
+    if(!attackingPiece || attackingPiece!==atkPiece || attackingPiece.acted) return;
+    if(attackingPiece.facedown && DAL_REGLAS.ef(attackingPiece.card)!==71){
+      revelarPieza(attackingPiece);
+      setBlog('🎴 REVELADO',`¡${attackingPiece.card?.name||'Carta'} se revela al atacar!`,'bb-info');
+    }
+    combat(ar, ac, r, c, false, camino);
+  }, 220);
+}
+
 function selectPiece(r, c) {
   G.selected = {r, c};
   const piece = G.board[r][c].piece;
@@ -4789,18 +4793,19 @@ function getMoves(r, c, piece) {
   const mov = DAL_REGLAS.movimientos(t, r, c, card, 'yo', {quieto: piece.slowed>0 || piece.movio, extra: pasosExtra(piece)})
     .map(m=>({r:m.r, c:m.c, type:'hl-move', reveal:!!piece.facedown && m.revela, caminos:m.caminos}));
   if(piece.type==='facedown' || piece.ataco || piece.sinAtacar>0) return mov;
-  return mov.concat(DAL_REGLAS.ataques(t, r, c, card, 'yo').map(a=>({r:a.r, c:a.c, type:'hl-atk', reveal:!!piece.facedown})));
+  return mov.concat(DAL_REGLAS.ataques(t, r, c, card, 'yo', {quieto: piece.slowed>0 || piece.movio}).map(a=>({r:a.r, c:a.c, type:'hl-atk', reveal:!!piece.facedown, caminos:a.caminos})));
 }
 
 // ══════════════════════════════════════════════════
 //  MOVIMIENTO DE PIEZAS
 // ══════════════════════════════════════════════════
 // Cartas boca abajo del rival que tocan un camino: para avisar al jugador
-function ocultasJunto(player, camino) {
+function ocultasJunto(player, camino, salvo) {
   const rival = player==='p1' ? 'p2' : 'p1';
   const vistas = new Set();
   camino.forEach(p=>DAL_REGLAS.ORTO.forEach(([a,b])=>{
     const x = G.board[p.r+a]?.[p.c+b]?.piece;
+    if(salvo && salvo.r===p.r+a && salvo.c===p.c+b) return;
     if(x && x.player===rival && (x.type==='facedown' || x.facedown)) vistas.add((p.r+a)+','+(p.c+b));
   }));
   return vistas.size;
@@ -4809,7 +4814,8 @@ function ocultasJunto(player, camino) {
 // Recorre el camino casilla por casilla. En cada una se comprueban las trampas
 // rivales; si una detiene al monstruo, pierde los pasos que le quedaban.
 // Devuelve los pasos que dio.
-function recorrerCamino(player, mon, piece, camino, revela) {
+function recorrerCamino(player, ...resto) { return DAL_TRAMPAS.enAccion(player, ()=>recorrer(player, ...resto)); }
+function recorrer(player, mon, piece, camino, revela) {
   let dados = 0;
   const pasos = [];
   // Pixie Traviesa cambia de sitio con un aliado contiguo
@@ -4841,9 +4847,10 @@ function recorrerCamino(player, mon, piece, camino, revela) {
 
 // Un camino con dos rutas junto a cartas ocultas: el jugador elige por dónde pasar
 function pedirRuta(fr, fc, hl) {
-  const utiles = hl.caminos.filter(k=>k.length>1);
+  const utiles = (hl.caminos||[]).filter(k=>k.length>1);
   if(utiles.length<2) return false;
-  if(!utiles.some(k=>ocultasJunto('p1', k.slice(0,-1)))) return false;
+  // La carta oculta atacada toca todas las rutas: no cuenta para elegir
+  if(!utiles.some(k=>ocultasJunto('p1', k.slice(0,-1), hl.type==='hl-atk' && hl))) return false;
   G.ruta = {fr, fc, hl};
   const medias = new Map(utiles.map(k=>[k[0].r+','+k[0].c, k[0]]));
   if(medias.size<2){ G.ruta=null; return false; }
@@ -4910,10 +4917,55 @@ function checkAdjacentTraps(r, c, player) { return DAL_TRAMPAS.alAcercarse(playe
 // ══════════════════════════════════════════════════
 //  COMBATE
 // ══════════════════════════════════════════════════
-function combat(fr, fc, tr, tc, desviado) {
+// Un ataque completo (avance, trampas, combate y ocupación) es una sola acción
+function accionAtaque(v, fr, fc, f) {
+  const x = G.board[fr][fc];
+  return DAL_TRAMPAS.enAccion(v, f, {sinCerca: cruzaSinTrampas(x.piece && x.piece.card, x.terrain)});
+}
+// Común a jugador e IA: si el objetivo está a dos casillas, avanza a la
+// intermedia y comprueba sus trampas. Devuelve la casilla desde la que golpea y
+// el terreno de salida, o null si una trampa anuló el ataque.
+function avanzarParaAtacar(v, fr, fc, tr, tc, camino) {
+  const piece = G.board[fr][fc].piece, blanco = G.board[tr][tc].piece, salida = G.board[fr][fc].terrain;
+  if(piece.type!=='monster') return {r:fr, c:fc, salida};
+  if(!camino){
+    const a = DAL_REGLAS.ataques(DAL_REGLAS.tablero(G,v), fr, fc, piece.card, 'yo', {quieto: piece.slowed>0 || piece.movio}).find(x=>x.r===tr && x.c===tc);
+    camino = a && a.caminos && a.caminos[0];
+  }
+  if(!camino || camino.length<2) return {r:fr, c:fc, salida};
+  const mon = G[v+'Mons'].find(m=>m.r===fr && m.c===fc), {r, c} = camino[0];
+  piece.movio = true; // el paso ya dado no se repite este turno
+  recorrerCamino(v, mon, piece, [camino[0]], false);
+  if(G.gameOver || DAL_TRAMPAS.frenada() || piece.frozen>0 || G.board[r][c].piece!==piece || G.board[tr][tc].piece!==blanco) return null;
+  return {r, c, salida};
+}
+// Un ataque anulado gasta la oportunidad de atacar de ese turno
+function anularAtaque(v, piece) {
+  if(piece.type!=='monster') return;
+  piece.ataco = piece.acted = true;
+  const m = G[v+'Mons'].find(x=>G.board[x.r][x.c].piece===piece);
+  if(m) m.acted = true;
+}
+
+function combat(fr, fc, ...resto) { return accionAtaque('p1', fr, fc, ()=>combatir(fr, fc, ...resto)); }
+function combatir(fr, fc, tr, tc, desviado, camino, salida) {
   const attacker = G.board[fr][fc].piece;
   const defender = G.board[tr][tc].piece;
   if(!attacker||!defender) return;
+  const anulado = () => {
+    if(G.gameOver) return;
+    anularAtaque('p1', attacker);
+    clearHighlights(); G.selected=null; showBtn('btnCancel',false);
+    renderBoard(); updateHUD();
+    terminarAvatar(attacker);
+  };
+  if(!desviado){
+    const p = avanzarParaAtacar('p1', fr, fc, tr, tc, camino);
+    if(!p){ anulado(); return; }
+    fr = p.r; fc = p.c; salida = p.salida;
+  }
+  // Un ataque desviado o contra una carta de campo no pasa por antesDeAtaque
+  if((desviado || defender.type==='facedown') && DAL_TRAMPAS.alObjetivo('p1',fr,fc,tr,tc)){ anulado(); return; }
 
   // ── Atacar carta BOCA ABAJO rival ────────────────
   // El jugador ataca una carta boca abajo del rival → se revela
@@ -4925,13 +4977,7 @@ function combat(fr, fc, tr, tc, desviado) {
     if(defender.card.type==='trap'){
       // Es trampa → se activa contra el atacante
       setBlog('🪤 ¡TRAMPA!',`¡${defender.card.name} era una trampa!`,'bb-trap');
-      if(DAL_TRAMPAS.atacarTrampa('p1',fr,fc,tr,tc)){
-        if(G.gameOver) return;
-        clearHighlights(); G.selected=null; showBtn('btnCancel',false);
-        renderBoard(); updateHUD();
-        terminarAvatar(attacker);
-        return;
-      }
+      if(DAL_TRAMPAS.atacarTrampa('p1',fr,fc,tr,tc)){ anulado(); return; }
       DAL_EFECTOS.rompioOculta('p1',attacker);
       if(G.p2LP<=0){ endGame('p1'); return; }
       avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
@@ -4954,18 +5000,13 @@ function combat(fr, fc, tr, tc, desviado) {
   // ── Pre-combate: trampas del rival ────────────────
   const tramp = desviado ? null : DAL_TRAMPAS.antesDeAtaque('p1',fr,fc,tr,tc);
   if(tramp){
-    if(G.gameOver) return;
-    if(tramp.redir){ combat(fr,fc,tramp.redir.r,tramp.redir.c,true); return; }
-    const m=G.p1Mons.find(x=>G.board[x.r][x.c].piece===attacker);
-    if(m){ m.acted=true; attacker.acted=true; }
-    clearHighlights(); G.selected=null; showBtn('btnCancel',false);
-    renderBoard(); updateHUD();
-    terminarAvatar(attacker);
+    if(tramp.redir && !G.gameOver){ combatir(fr,fc,tramp.redir.r,tramp.redir.c,true,null,salida); return; }
+    anulado();
     return;
   }
 
   // Mismo combate y mismos efectos para el jugador y la IA: juego/efectos.js
-  if(DAL_EFECTOS.combate('p1',fr,fc,tr,tc,desviado)) return;
+  if(DAL_EFECTOS.combate('p1',fr,fc,tr,tc,desviado,salida)) return;
 
   clearHighlights();
   G.selected=null;
@@ -5905,7 +5946,7 @@ function aiMoveMon(mon, d){
     // Ninja Sombrío ataca sin mostrar su carta
     if(!(piece.facedown && DAL_REGLAS.ef(piece.card)===71)){ revelarPieza(piece); piece.mode='atk'; mon.mode='atk'; }
     piece.acted=true; piece.ataco=true;
-    aiCombat(mon.r,mon.c,d.r,d.c);
+    aiCombat(mon.r,mon.c,d.r,d.c,false,d.camino);
     return !G.gameOver && G.p2Mons.includes(mon) && !mon.acted ? 'sigue' : true;
   }
   if(d.modo!==piece.mode && !(piece.cristal && piece.sinAtacar>0)){
@@ -5923,17 +5964,25 @@ function aiMoveMon(mon, d){
   return true;
 }
 
-function aiCombat(fr,fc,tr,tc,desviado){
+function aiCombat(fr, fc, ...resto) { return accionAtaque('p2', fr, fc, ()=>aiCombatir(fr, fc, ...resto)); }
+function aiCombatir(fr,fc,tr,tc,desviado,camino,salida){
   const attacker=G.board[fr][fc].piece;
   const defender=G.board[tr][tc].piece;
   if(!attacker||!defender) return;
+  const anulado = () => { if(G.gameOver) return; anularAtaque('p2', attacker); renderBoard(); updateHUD(); };
+  if(!desviado){
+    const p = avanzarParaAtacar('p2', fr, fc, tr, tc, camino);
+    if(!p){ anulado(); return; }
+    fr = p.r; fc = p.c; salida = p.salida;
+  }
+  if((desviado || defender.type==='facedown') && DAL_TRAMPAS.alObjetivo('p2',fr,fc,tr,tc)){ anulado(); return; }
 
   // ── Pre-combate: trampas del jugador ────────────
   // 1) Trampa exactamente en la casilla del defensor
   if(defender.type==='facedown'){
     if(defender.card.type==='trap'){
       // Se activa contra el atacante; si no corresponde, se destruye y él avanza
-      if(DAL_TRAMPAS.atacarTrampa('p2',fr,fc,tr,tc)){ if(!G.gameOver){ renderBoard(); updateHUD(); } return; }
+      if(DAL_TRAMPAS.atacarTrampa('p2',fr,fc,tr,tc)){ anulado(); return; }
     } else {
     // Era una magia: se destruye sin efecto y el atacante ocupa la casilla
     setBlog('✨ SEÑUELO',`El rival atacó tu ${defender.card.name}: se destruye sin efecto.`,'bb-magic');
@@ -5954,13 +6003,12 @@ function aiCombat(fr,fc,tr,tc,desviado){
   // 2) Trampas del jugador que responden al ataque
   const tramp = desviado ? null : DAL_TRAMPAS.antesDeAtaque('p2',fr,fc,tr,tc);
   if(tramp){
-    if(G.gameOver) return;
-    if(tramp.redir){ aiCombat(fr,fc,tramp.redir.r,tramp.redir.c,true); return; }
-    renderBoard(); updateHUD();
+    if(tramp.redir && !G.gameOver){ aiCombatir(fr,fc,tramp.redir.r,tramp.redir.c,true,null,salida); return; }
+    anulado();
     return;
   }
 
-  DAL_EFECTOS.combate('p2',fr,fc,tr,tc,desviado);
+  DAL_EFECTOS.combate('p2',fr,fc,tr,tc,desviado,salida);
   updateHUD();
 }
 
@@ -7176,6 +7224,9 @@ function spawnParticles(){
   const c=$('titlePfx'); if(!c) return;
   const cols=['#ff6600','#ffcc00','#ff9900','#ff3300'];
   setInterval(()=>{
+    // La portada ilustrada las tapa por completo; fuera del inicio tampoco se ven
+    const scr=$('scr-title');
+    if(document.hidden || !scr.classList.contains('active') || scr.classList.contains('pt-activa')) return;
     const p=document.createElement('div');
     const sz=3+Math.random()*9;
     const col=cols[Math.floor(Math.random()*cols.length)];
@@ -7445,7 +7496,7 @@ const TUTORIAL_STEPS = [
   {
     ico: '🌿',
     title: 'Terrenos y Hábitat',
-    text: 'Cada casilla tiene un terreno (Pradera, Bosque, Volcán...). Si un monstruo está en su hábitat natural, gana +20% ATK y DEF y puede moverse más lejos.',
+    text: 'Cada casilla tiene un terreno (Pradera, Bosque, Volcán...). Si un monstruo está en su hábitat natural, gana +20% ATK y DEF y puede moverse o atacar hasta 2 casillas, sin diagonales.',
     action: 'Toca "Siguiente" para continuar',
     highlight: 'board',
     waitForAction: false,

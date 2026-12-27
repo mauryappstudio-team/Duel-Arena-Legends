@@ -159,6 +159,226 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261223/carta_182.png",
    "sha256": "99caecc9973147f41f54b5048b86da4d9b7b4e52389bb7705bd8859554d6dd5f"
+  },
+  "10": {
+   "nombre": "Guerrero de Hielo",
+   "archivo": "c10",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_10.png",
+   "sha256": "48a5f3171fca1a5af10807008d9849ddfb2ecc957129bc28b986e70caf523ba3"
+  },
+  "117": {
+   "nombre": "Perro de las Nieves",
+   "archivo": "c117",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_117.png",
+   "sha256": "d896b5d68251790cf806f2d514f1f16ab003892f77cf997347079fdb0ccedb75"
+  },
+  "13": {
+   "nombre": "Elfo Arquero",
+   "archivo": "c13",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_13.png",
+   "sha256": "2668697439acabfd88395706dc27d712f5d957a434c3c520e11ef130a59231bc"
+  },
+  "172": {
+   "nombre": "Soldado de Hielo",
+   "archivo": "c172",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_172.png",
+   "sha256": "a658014afe6fb8f42f98452456b437ce5ba7c76f2cec9731d418ba95954e2cd5"
+  },
+  "18": {
+   "nombre": "Grifo Dorado",
+   "archivo": "c18",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_18.png",
+   "sha256": "276650210aaee3b0da7b84414d7176f6e9d7a70a700754c7b00513c35b48787f"
+  },
+  "180": {
+   "nombre": "Oso Polar",
+   "archivo": "c180",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_180.png",
+   "sha256": "276d8d752d1f4402fb119ef5f0599335d9a896931da721c4094207ad238a68c5"
+  },
+  "19": {
+   "nombre": "Serpiente Venenosa",
+   "archivo": "c19",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_19.png",
+   "sha256": "3be81f641ba7fe61804d0c6ba3d420b37882351d106e8ffbd603d8d26a4636bd"
+  },
+  "26": {
+   "nombre": "Duende Veloz",
+   "archivo": "c26",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_26.png",
+   "sha256": "710a49fb5be83cd1a00d89df6b3e863b4e833511587e3508151d83ed82da52c5"
+  },
+  "27": {
+   "nombre": "Tortuga Arcana",
+   "archivo": "c27",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_27.png",
+   "sha256": "0b18e1a2ea4ad506a1ae53ff0757e96d8fb89ea71174a2445be01c574d643916"
+  },
+  "83": {
+   "nombre": "Araña Tejedora",
+   "archivo": "c83",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_83.png",
+   "sha256": "c2335fb4cff9021bea2aa7653fecbfa8a08bfd4f1b439ab2c612b7c2ad1335e2"
+  },
+  "88": {
+   "nombre": "Oso Berserker",
+   "archivo": "c88",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_88.png",
+   "sha256": "e0ef0bfe8065c5ad5f6374f0c2950d6c8967670c99c4dac1a52e109ee5b562c1"
+  },
+  "94": {
+   "nombre": "Cóndor de Tormenta",
+   "archivo": "c94",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-25",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261225/carta_94.png",
+   "sha256": "60c3c8fd974c5a3f58231093b1e24a5d964c7716a097f82804c922a339c3f361"
+  },
+  "100": {
+   "nombre": "Guerrera Amazona",
+   "archivo": "c100",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_100.png",
+   "sha256": "2a12672fcbc2140ab4c602234811f1b20ae751893437d8818321cf93a272eb6d"
+  },
+  "112": {
+   "nombre": "Aprendiz de Fuego",
+   "archivo": "c112",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_112.png",
+   "sha256": "145d86bc27055d9f12ffe35d3c3e39ad837a135e6f6b17a35b1699b46d6a6550"
+  },
+  "115": {
+   "nombre": "Monje Errante",
+   "archivo": "c115",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_115.png",
+   "sha256": "7ea23e550c9e12d29979d9014dbf2087b9706b9d3320ab6068ad73e7b308e1ef"
+  },
+  "119": {
+   "nombre": "Pez Espada",
+   "archivo": "c119",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_119.png",
+   "sha256": "f6e45da7ad7806153ff240245d0fe4c1d37e0bd1198de18f846220b91ebc6313"
+  },
+  "120": {
+   "nombre": "Minero de Obsidiana",
+   "archivo": "c120",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_120.png",
+   "sha256": "6e95ad321bd5c790fe67c789caee75b50c9266cac5a94cbec290249107d5edb2"
+  },
+  "156": {
+   "nombre": "Dragón Marino",
+   "archivo": "c156",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_156.png",
+   "sha256": "d35e1180c3adeec205e8098e5e98c39288ec085cd9e52729b8486ba75440e93e"
+  },
+  "158": {
+   "nombre": "Medusa Glacial",
+   "archivo": "c158",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_158.png",
+   "sha256": "e479867635267185e319dfa10282c6c8758168a721b98bff5fbc0b6c6a87472d"
+  },
+  "177": {
+   "nombre": "Cantor del Viento",
+   "archivo": "c177",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_177.png",
+   "sha256": "3ac0bbbf59858bccede3644c54b06655d060e70b2df808b8c070d7139f913153"
+  },
+  "178": {
+   "nombre": "Lagarto de Fuego",
+   "archivo": "c178",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_178.png",
+   "sha256": "25c999a298d2624b469fcddf1147956189bc3cc1b28ee94c3294f28d91f3e9fc"
+  },
+  "90": {
+   "nombre": "Guerrero del Océano",
+   "archivo": "c90",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-26",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261226/carta_90.png",
+   "sha256": "a5d2d6cf8c39e756dcb8ae775c2fb70d7305dc779077c7136dd85b0cde519f97"
   }
  },
  "intentos": [
@@ -323,6 +543,152 @@
    "id": "estandartes",
    "estado": "lista",
    "descripcion": "portada: Dos estandartes verticales de tela separados, uno al lado del otro: el izquierdo azul con un emblema de león plateado, el derecho rojo con un emblema de dragón dorado, bordes dorados y punta triangular. Sin texto. Sobre un fondo liso de color verde puro #00FF00, uniforme, sin sombras ni degradados en el fondo y sin ningún verde en el objeto."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 13,
+   "estado": "lista",
+   "descripcion": "«Elfo Arquero», un elfo adulto de cabello plateado trenzado con túnica verde y armadura ligera de cuero con hojas doradas, que tensa un gran arco de madera viva con una flecha de luz verde, de pie sobre una rama gigante en un bosque soleado."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 18,
+   "estado": "lista",
+   "descripcion": "«Grifo Dorado», un grifo majestuoso con cabeza y alas de águila de plumas doradas y cuerpo de león color miel, en pleno vuelo ágil de lado con las alas abiertas, sobre cumbres nevadas y un cielo azul brillante."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 10,
+   "estado": "lista",
+   "descripcion": "«Guerrero de Hielo», un guerrero adulto de barba blanca con armadura completa de hielo cristalino celeste y capa de piel plateada, que clava en el suelo un gran martillo de hielo del que brotan cristales, con una aurora boreal turquesa y lavanda detrás."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 26,
+   "estado": "lista",
+   "descripcion": "«Duende Veloz», un duende adulto pequeño y simpático de piel verde clara, orejas largas y sonrisa traviesa, con chaleco rojo, bufanda amarilla al viento y botas aladas, corriendo a toda velocidad por un sendero del bosque y dejando una estela de luz y hojas."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 27,
+   "estado": "lista",
+   "descripcion": "«Tortuga Arcana», una tortuga marina gigante y serena con un caparazón como fortaleza de cristal turquesa y coral, cubierto de espirales mágicas brillantes, que proyecta un muro curvo de luz azul en un mar claro de aguas soleadas."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 88,
+   "estado": "lista",
+   "descripcion": "«Oso Berserker», un enorme oso pardo erguido sobre dos patas con hombreras de bronce y pinturas azules brillantes en el pelaje, boca cerrada y mirada valiente, rodeado de un aura anaranjada de fuerza, en un claro de bosque otoñal."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 94,
+   "estado": "lista",
+   "descripcion": "«Cóndor de Tormenta», un cóndor andino colosal de plumas negro azuladas con collar blanco y puntas de las alas hechas de relámpagos azules, planeando visto desde abajo en diagonal entre nubes gris perla abiertas por rayos de sol, sobre una cordillera."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 117,
+   "estado": "lista",
+   "descripcion": "«Perro de las Nieves», un perro de trineo robusto y noble de pelaje espeso blanco y gris y ojos azules, con un arnés de cuero rojo, sentado atento sobre la nieve al amanecer rosado, con pinos nevados al fondo."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 172,
+   "estado": "lista",
+   "descripcion": "«Soldado de Hielo», una soldado adulta de infantería con casco abierto y armadura de acero azul escarchado sobre abrigo grueso, en guardia con un escudo redondo de hielo y una lanza corta, ante la muralla de una fortaleza nevada bajo un cielo celeste claro."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 19,
+   "estado": "lista",
+   "descripcion": "«Serpiente Venenosa», una gran serpiente elegante de escamas verde esmeralda y violeta con brillo de joya, boca cerrada y mirada astuta, enroscada en un tronco con musgo entre flores moradas luminosas y gotas de néctar verde brillante, en una selva con rayos de sol."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 83,
+   "estado": "lista",
+   "descripcion": "«Araña Tejedora», una araña mágica estilizada y amable de cuerpo aterciopelado azul y dorado con ojos grandes brillantes como gemas, que teje entre dos árboles una gran telaraña de hilos de luz plateada en forma de mandala con gotas de rocío, en un bosque al amanecer."
+  },
+  {
+   "fecha": "2026-12-25",
+   "id": 180,
+   "estado": "lista",
+   "descripcion": "«Oso Polar», un oso polar imponente y tranquilo que camina a cuatro patas sobre una cresta de hielo, con pelaje blanco de reflejos dorados y un tenue escudo de escarcha brillante alrededor, montañas azules y un sol bajo de color durazno detrás."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 85,
+   "estado": "rechazada",
+   "descripcion": "«Sirena Encantadora», una sirena adulta de cabello coral largo con cola de escamas turquesa y nácar y una coraza cerrada de conchas y perlas de cuello alto con mangas de algas, sentada en una roca tocando un arpa de caracola de la que salen ondas de luz dorada, con el mar en calma al atardecer.",
+   "motivo": "Escote visible y parecido con una sirena de franquicia conocida (pelo rojizo y cola turquesa)"
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 90,
+   "estado": "lista",
+   "descripcion": "«Guerrero del Océano», un guerrero adulto de piel morena y barba corta con armadura completa de coral rojo y nácar, con un escudo de concha gigante y un sable curvo hecho de agua, avanzando sobre la cresta de una gran ola turquesa bajo un cielo azul brillante."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 91,
+   "estado": "rechazada",
+   "descripcion": "«Dríada del Bosque», una guardiana adulta del bosque con cuerpo de corteza clara cubierto por un vestido largo de hojas y musgo, cabello de ramas floridas de cerezo blanco y rosa, que sostiene entre las manos una semilla de luz verde sanadora, junto a un arroyo con mariposas y rayos de sol.",
+   "motivo": "Ropa reveladora: vientre descubierto y abertura alta en el vestido"
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 100,
+   "estado": "lista",
+   "descripcion": "«Guerrera Amazona», una guerrera adulta de piel oscura y trenzas largas con armadura completa de bronce y cuero sobre túnica y pantalón verdes y una capa de plumas de guacamayo, de pie y serena sobre una roca ante una gran cascada de la selva, con una lanza larga plantada en el suelo que brilla con energía dorada."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 112,
+   "estado": "lista",
+   "descripcion": "«Aprendiz de Fuego», un hechicero principiante adulto de unos treinta años con barba corta pelirroja, anteojos redondos y túnica granate con borde dorado algo chamuscada, que mira asombrado la pequeña ave de fuego que acaba de crear sobre un libro abierto de páginas sin escritura, en una terraza de piedra ante un volcán lejano al atardecer."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 115,
+   "estado": "lista",
+   "descripcion": "«Monje Errante», un caminante adulto de cabeza rapada y barba gris con ropas de viaje color azafrán y azul, sombrero de paja a la espalda y bastón largo de madera, que salta con agilidad en diagonal entre dos pilares de roca de una montaña alta sobre un mar de nubes blancas a la luz del mediodía."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 119,
+   "estado": "lista",
+   "descripcion": "«Pez Espada», un gran pez espada de lomo azul cobalto y vientre plateado con aleta dorsal en forma de vela iridiscente y pico brillante como una hoja de luz, que salta en línea recta fuera del mar con un estallido de espuma y gotas, bajo un sol radiante con un arcoíris."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 120,
+   "estado": "lista",
+   "descripcion": "«Minero de Obsidiana», un minero adulto robusto y bajo de barba negra trenzada y sonrisa orgullosa, con casco con lámpara de cristal, delantal de cuero y brazales de cobre, que alza un pico ante una pared de obsidiana violeta brillante de la que saltan chispas doradas, en una gruta amplia iluminada por un río de lava lejano."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 156,
+   "estado": "lista",
+   "descripcion": "«Dragón Marino», un dragón marino esbelto de escamas azul zafiro y vientre color perla, con aletas anaranjadas como abanicos en lugar de alas y bigotes largos, boca cerrada y mirada noble, nadando en espiral bajo el agua entre arrecifes de coral de colores y bancos de peces dorados con rayos de sol."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 158,
+   "estado": "lista",
+   "descripcion": "«Medusa Glacial», una medusa marina gigante y majestuosa con la campana de hielo cristalino facetado celeste y lavanda y largos tentáculos ondulantes como cintas de escarcha con luz interior, flotando en aguas polares azul profundo bajo un techo de hielo iluminado por el sol, con copos brillantes alrededor."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 177,
+   "estado": "lista",
+   "descripcion": "«Cantor del Viento», un ave cantora mágica de plumaje blanco, celeste y amarillo con larga cola de cintas y cresta elegante, posada en la punta de una roca de montaña con el pico abierto cantando, mientras de su canto nacen remolinos de viento plateado que arrastran pétalos y hojas sobre valles verdes."
+  },
+  {
+   "fecha": "2026-12-26",
+   "id": 178,
+   "estado": "lista",
+   "descripcion": "«Lagarto de Fuego», un lagarto ágil a cuatro patas de escamas rojas y ámbar con dibujos dorados como brasas y una cresta de pequeñas llamas a lo largo del lomo, mirada curiosa y boca cerrada, trepado de perfil sobre una roca volcánica con flores rojas, con un cielo violeta y naranja detrás."
   }
  ],
  "reservas": {
