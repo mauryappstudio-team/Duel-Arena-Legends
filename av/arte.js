@@ -289,6 +289,8 @@
     182: 'c182',
   });
   // rutina-diaria: fin
+  // Cartas nuevas (201 en adelante): la rutina guarda su imagen, pero no conoce juego/cartas.js; se activan aquí al integrar.
+  Object.assign(REAL, { 203: 'c203', 210: 'c210', 211: 'c211', 212: 'c212' });
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
   // Muestra de dirección artística familiar (2026-12-20), pendiente de aprobación de Mauricio.
