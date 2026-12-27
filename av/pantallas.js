@@ -37,7 +37,7 @@
     { x: 60, y: 14, biome: 'ice',      col: '#7CD4FF' }, // 4. Tundra Helada
     { x: 24, y: 19, biome: 'ocean',    col: '#3FA7FF' }, // 5. Abismo Marino
     { x: 84, y: 17, biome: 'machine',  col: '#D8B36A' }, // 6. Ciudadela Mecánica
-    { x: 74, y: 54, biome: 'desert',   col: '#E8A838' }, // 7. Desierto Maldito
+    { x: 70, y: 51, biome: 'desert',   col: '#E8A838' }, // 7. Desierto Maldito
     { x: 60, y: 75, biome: 'grave',    col: '#B57BFF' }, // 8. Cementerio Eterno
     { x: 56, y: 45, biome: 'chaos',    col: '#F04E6E' }, // 9. Montañas del Caos
     { x: 63, y: 90, biome: 'dark',     col: '#A855F7' }, // 10. Reino de la Oscuridad

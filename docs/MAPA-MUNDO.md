@@ -9,3 +9,7 @@ Entrega 2 del plan (`PLAN-SIGUIENTE-BLOQUE.md`). La pantalla de campaña usa aho
 - **Revisado:** 360×740, 800×360 y 1366×768, sin errores ni desborde. No se probó en un teléfono físico.
 
 El mapa anterior (`mapa-campana.webp`) se conserva: la portada lo sigue usando.
+
+**Revisión independiente (Antigravity, 27/12):** detectó que los territorios 3 y 7 se tapaban en teléfono acostado. Corregido, con una prueba que mide la separación. Sus otros avisos no se confirmaron: `mapa-campana.webp` sigue en uso en la portada y ningún territorio se sale del mapa.
+
+**Equilibrio:** 600 duelos simulados en Google Colab sobre `810ad0c`: la IA gana el 30 % en Fácil, el 48 % en Normal y el 60 % en Difícil; ninguno quedó sin terminar.
