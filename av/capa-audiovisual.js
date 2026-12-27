@@ -298,7 +298,9 @@
   const PISTAS = { menu: 'av/musica/menu.m4a', battle: 'av/musica/combate_a.m4a', battle2: 'av/musica/combate_b.m4a',
     victory: 'av/musica/victoria.m4a', defeat: 'av/musica/derrota.m4a',
     reino_oceano: 'av/musica/reino_oceano.m4a', reino_fuego: 'av/musica/reino_fuego.m4a',
-    reino_bosque: 'av/musica/reino_bosque.m4a', reino_montana: 'av/musica/reino_montana.m4a' };
+    reino_bosque: 'av/musica/reino_bosque.m4a', reino_montana: 'av/musica/reino_montana.m4a',
+    jefe_final: 'av/musica/jefe_final.m4a' };
+  // El tema del jefe final queda fuera: suena entero, sin pasar a la pista de tensión
   const esCombate = (n) => n === 'battle' || /^reino_/.test(n || '');
   const PISTA_VOL = 0.5;
   const usarPistas = !/[?&]pistas=0\b/.test(location.search) && typeof Audio !== 'undefined';
@@ -339,7 +341,7 @@
     try { initAudio(); } catch (e) { return; }
     if (MUTED) return;
     window.stopMusic();
-    const sint = esCombate(name) ? 'battle' : name; // el secuenciador no tiene temas de reino
+    const sint = esCombate(name) || name === 'jefe_final' ? 'battle' : name; // el secuenciador no tiene estos temas
     const secuenciador = () => { if (!ensureMus()) return; MUS.setIntensity(0); MUS.play(sint); };
     if (tocarPista(name, true, secuenciador)) { try { musicPlaying = true; } catch (e) { /* noop */ } return; }
     if (!ensureMus()) return;
@@ -353,7 +355,8 @@
     try {
       const n = G._campaignLevel;
       const w = n === undefined || n === null ? null : CAMPAIGN_WORLDS.find((x) => x.levels.some((l) => l.id === n));
-      return DAL_MUSICA.temaDuelo({ territorio: w ? w.id : null, zona: PLAYER.currentArena, reino: PLAYER.starterDeckId });
+      return DAL_MUSICA.temaDuelo({ territorio: w ? w.id : null, zona: PLAYER.currentArena, reino: PLAYER.starterDeckId,
+        jefeFinal: !!w && n === CAMPAIGN_WORLDS.at(-1).levels.at(-1).id });
     } catch (e) { return 'battle'; }
   }
   window.playBattleMusic = function () { startTrack(temaActual()); };

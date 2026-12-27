@@ -174,7 +174,8 @@
   const TEMA_TERRITORIO = { 1: 'reino_bosque', 2: 'reino_fuego', 3: 'reino_montana', 4: 'reino_oceano', 8: 'reino_montana' };
   const TEMA_ZONA = { forest: 'reino_bosque', volcano: 'reino_fuego', ocean: 'reino_oceano', mountain: 'reino_montana', ice: 'reino_montana' };
   const REINOS = ['reino_oceano', 'reino_fuego', 'reino_bosque', 'reino_montana'];
-  function temaDuelo({ territorio = null, zona = null, reino = null } = {}) {
+  function temaDuelo({ territorio = null, zona = null, reino = null, jefeFinal = false } = {}) {
+    if (jefeFinal) return 'jefe_final';
     if (territorio !== null) return TEMA_TERRITORIO[territorio] || 'battle';
     if (zona && zona !== 'mixed') return TEMA_ZONA[zona] || 'battle';
     return REINOS.includes(reino) ? reino : 'battle';

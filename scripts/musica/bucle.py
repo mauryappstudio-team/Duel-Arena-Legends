@@ -1,4 +1,5 @@
 # Busca el mejor empalme final->inicio y deja un bucle con fundido cruzado
+# Uso: bucle.py entrada.wav salida.wav segundos_mínimos [último inicio admitido, 20]
 import sys,wave,numpy as np
 ent,sal=sys.argv[1:3]
 w=wave.open(ent); sr=w.getframerate(); assert w.getsampwidth()==2
@@ -13,7 +14,7 @@ rms=np.sqrt((c[np.minimum(pos+k,len(m))]-c[np.maximum(pos-k,0)])/(2*k))
 F-=F.mean(0); W=80                                # contexto de 2 s a cada lado
 def v(i): a=F[i-W:i+W].ravel(); return a/(np.linalg.norm(a)+1e-9)
 ref=np.median(rms)
-ss=[i for i in range(W,int(20*40)) if rms[i]>.6*ref]
+ss=[i for i in range(W,int(float(sys.argv[4] if len(sys.argv)>4 else 20)*40)) if rms[i]>.6*ref]
 es=[i for i in range(max(int(62*40),W),n-W) if rms[i]>.6*ref]
 A=np.stack([v(i) for i in ss]); B=np.stack([v(i) for i in es]); C=A@B.T
 for i,q in enumerate(ss): C[i,[j for j,z in enumerate(es) if z-q<int(float(sys.argv[3])*40)]]=-1

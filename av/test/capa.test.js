@@ -93,7 +93,7 @@ test('index.html: catálogo, mazos, terrenos, zonas, divisiones y constantes id�
 test('v0.3: pistas de Lyria referenciadas por la capa existen y son m4a válidos', () => {
   const capa = fs.readFileSync(path.join(raiz, 'av/capa-audiovisual.js'), 'utf8');
   const rutas = [...capa.matchAll(/'(av\/musica\/[a-z_]+\.m4a)'/g)].map((m) => m[1]);
-  assert.strictEqual(rutas.length, 9);
+  assert.strictEqual(rutas.length, 10);
   for (const r of rutas) {
     const buf = fs.readFileSync(path.join(raiz, r));
     assert.ok(buf.length > 100000, r + ' demasiado pequeño');
@@ -113,6 +113,8 @@ test('cada duelo usa el tema de su territorio, zona o reino, sin mirar el mazo r
   }
   assert.strictEqual(t({ zona: 'mixed', reino: null }), 'battle');
   assert.strictEqual(t(), 'battle');
+  assert.strictEqual(t({ territorio: 9, zona: 'dark', jefeFinal: true }), 'jefe_final');
+  assert.ok(fs.statSync(path.join(raiz, 'av/musica/jefe_final.m4a')).size < 1e6);
 });
 
 test('v0.5: la vitrina conserva las funciones del motor y marca los bocetos', () => {
