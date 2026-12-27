@@ -37,28 +37,40 @@
   const monDe = (p, r, c) => mons(p.player).find((m) => m.r === r && m.c === c);
   const vecinas = (r, c) => CARD4.map(([a, b]) => [r + a, c + b]).filter(([a, b]) => en(a, b));
   const libres = (r, c) => vecinas(r, c).filter(([a, b]) => !pieza(a, b));
+  const H = () => root.DAL_HISTORIAL;
   const est = () => (G.trampas = G.trampas || { sinMover: {}, anulado: {}, espejo: {}, niebla: {}, ultima: {}, temporales: [] });
   const clave = (card) => (card.special || 'id' + card.id);
 
   // ── LP ──────────────────────────────────────────────────────────────
-  // Único punto por el que pasa el daño que otras cartas pueden devolver
+  // Único lugar del juego que escribe LP durante un duelo: así cada cambio queda
+  // una sola vez en el historial. info: { clase, por, efecto, formula, bruto }
+  function ponerLP(j, valor, info) {
+    const antes = G[j + 'LP'];
+    G[j + 'LP'] = valor;
+    H().lp(j, antes, valor, info);
+    return valor - antes;
+  }
+  // Todo daño pasa por aquí: es el que otras cartas pueden devolver.
+  // op: { combate, rebote, r, c } y, para el historial, { clase, por, efecto, formula }
   function quitarLP(j, n, op = {}) {
     if (!(n > 0)) return 0;
     const e = est();
     if (!op.rebote && e.espejo[j]) {
-      e.espejo[j] = false;
+      const por = e.espejo[j]; e.espejo[j] = false;
+      H().ev('efecto', { texto: `Espejo de Daño evita ${n} de daño y lo devuelve`, carta: por });
       setBlog('🪞 ESPEJO DE DAÑO', `¡${n} de daño devueltos a quien los causó!`, 'bb-trap');
-      quitarLP(otro(j), n, { rebote: true });
+      quitarLP(otro(j), n, { rebote: true, clase: 'reflejado', por, formula: `${n} de daño devuelto` });
       return 0;
     }
-    G[j + 'LP'] = Math.max(0, G[j + 'LP'] - n);
+    ponerLP(j, Math.max(0, G[j + 'LP'] - n), { clase: op.clase || (op.combate ? 'combate' : 'efecto'), por: op.por, efecto: op.efecto, formula: op.formula, bruto: n });
     const p = op.r === undefined ? G[j + 'Pos'] : op;
     spawnDmgFx(p.r, p.c, n, j);
     // Si este golpe ya dejó a j en 0, el duelo terminó: su trampa no responde
     if (op.combate && !op.rebote && G[j + 'LP'] > 0) {
       const f = campo(j).find((x) => x.card.special === 'reflect');
-      if (f && puede(j) && consumir(f, j, 'Devuelve el daño del combate')) {
-        quitarLP(otro(j), n, { rebote: true });
+      const s = f && puede(j) && H().ev('trampa', { carta: H().carta(j, f.card, f.r, f.c), condicion: f.card.effect });
+      if (s && H().con(s, () => consumir(f, j, 'Devuelve el daño del combate'))) {
+        H().con(s, () => quitarLP(otro(j), n, { rebote: true, clase: 'reflejado', formula: `${n} de daño recibido` }));
         setBlog('🔄 CONTRAGOLPE', `¡${n} de daño también para el rival!`, 'bb-trap');
       }
     }
@@ -159,10 +171,10 @@
     fakeTrap: { en: 'cerca', para: 1, frena: 1, hacer: (x) => { est().sinMover[x.v] = 'ahora'; mons(x.v).forEach((m) => inmovilizar(pieza(m.r, m.c), m, 0)); return '¡era falsa! Pero el rival pierde su movimiento de este turno'; } },
     interrupt: { en: 'cerca', hacer: (x) => { est().sinMover[x.v] = est().sinMover[x.v] || 'proximo'; return '¡el rival no moverá monstruos en su próximo turno!'; } },
     masterTrap: { en: 'cerca', hacer: (x) => { est().anulado[x.v] = G.turn === x.v ? 2 : 1; return '¡magias y trampas rivales anuladas hasta el fin de su próximo turno!'; } },
-    dmgMirror: { en: 'cerca', hacer: (x) => { est().espejo[x.o] = true; return '¡el próximo daño se devolverá!'; } },
+    dmgMirror: { en: 'cerca', hacer: (x) => { est().espejo[x.o] = H().carta(x.o, x.card); return '¡el próximo daño se devolverá!'; } },
     fog: { en: 'cerca', hacer: (x) => { campo(x.o).forEach((f) => { f.revealed = false; }); est().niebla[x.o] = G.turn === x.v ? 2 : 1; return '¡las cartas boca abajo no se pueden revelar!'; } },
     echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; sfx('trap', { trampa: clave(k) }); const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
-    devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] > 0 && G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
+    devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] > 0 && G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; ponerLP(x.v, Math.min(START_LP, G[x.v + 'LP'] + 1500), { bruto: 1500 }); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
 
     bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && ef(x.p.card) !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
     lightBarrier: { en: 'ataque', frena: 1, hacer: () => '¡ataque negado!' },
@@ -202,9 +214,10 @@
     const neg = puede(v) && campo(v).find((k) => (T[clave(k.card)] || {}).tambienTrampa);
     if (neg) {
       sfx('trap', { trampa: clave(neg.card) });
+      const s = H().ev('trampa', { carta: H().carta(v, neg.card, neg.r, neg.c), condicion: neg.card.effect, resultado: `Niega ${f.card.name}` });
       G.board[neg.r][neg.c].piece = null;
       G[v + 'Field'] = campo(v).filter((k) => k !== neg); G[v + 'Grave'].push(neg.card);
-      if (neg.card.special === 'timeLoop') { G[o + 'Deck'].push(f.card); quitarLP(o, 500); } else G[o + 'Grave'].push(f.card);
+      if (neg.card.special === 'timeLoop') { G[o + 'Deck'].push(f.card); H().con(s, () => quitarLP(o, 500)); } else G[o + 'Grave'].push(f.card);
       setBlog('🪤 NEGADA', `¡${neg.card.name} niega ${f.card.name}!`, 'bb-trap');
       return false;
     }
@@ -223,8 +236,12 @@
   // Devuelve { frena, redir }
   function activar(f, x) {
     const d = T[clave(f.card)];
-    if (!consumir(f, x.o, f.card.effect)) { terminado(); return { frena: G.gameOver }; }
-    const msg = d.hacer(x);
+    const s = H().ev('trampa', { carta: H().carta(x.o, f.card, f.r, f.c), objetivo: H().pieza(x.p, x.pr, x.pc), condicion: f.card.effect });
+    return H().con(s, () => resolverTrampa(f, x, d, s));
+  }
+  function resolverTrampa(f, x, d, s) {
+    if (!consumir(f, x.o, f.card.effect)) { s.resultado = 'Negada: no tiene efecto'; terminado(); return { frena: G.gameOver }; }
+    const msg = d.hacer(x); s.resultado = msg;
     if (f.card.special !== 'echo' && d.en === 'cerca') est().ultima[x.o] = f.card;
     // Brujo del Pantano
     if (x.m && pieza(x.m.r, x.m.c) === x.p && mons(x.o).some((m) => ef(m.card) === 77)) cambiar(x.p, x.m, 'atk', -600);
@@ -331,8 +348,9 @@
     const f = campo(o).find((k) => k.card.special === 'thorns');
     const p = pieza(r, c);
     if (!f || !puede(o) || !p || p.type !== 'monster' || inmune(p, r, c, f.card)) return;
-    if (!consumir(f, o, f.card.effect)) return;
-    danar(r, c, caida.def, f.card);
+    const s = H().ev('trampa', { carta: H().carta(o, f.card, f.r, f.c), objetivo: H().pieza(p, r, c), condicion: f.card.effect });
+    if (!H().con(s, () => consumir(f, o, f.card.effect))) return;
+    H().con(s, () => danar(r, c, caida.def, f.card));
     setBlog('🌹 ESPINAS', `${f.card.name}: ¡${caida.def} de daño al atacante!`, 'bb-trap');
   }
 
@@ -347,9 +365,10 @@
     spawnTrapFX(f.r, f.c); sfx('trap', { trampa: clave(f.card) });
     if (j === 'p1') showRivalCardActivation(f.card, f.card.effect, null);
     const mano = G[j + 'Hand'];
+    const s = H().ev('trampa', { carta: H().carta(o, f.card, f.r, f.c), condicion: f.card.effect, resultado: `Anula la magia ${card.name}` });
     if (f.card.special !== 'mirror') {
       mano.splice(mano.indexOf(card), 1);
-      if (f.card.special === 'timeLoop') { G[j + 'Deck'].push(card); quitarLP(j, 500); } else G[j + 'Grave'].push(card);
+      if (f.card.special === 'timeLoop') { G[j + 'Deck'].push(card); H().con(s, () => quitarLP(j, 500)); } else G[j + 'Grave'].push(card);
     }
     setBlog('🪤 TRAMPA', `${f.card.name}: ¡${card.name} no tiene efecto!`, 'bb-trap');
     updateHUD(); terminado();
@@ -358,7 +377,8 @@
 
   // Araña Tejedora
   function alColocar(j, card) {
-    if (card.type === 'trap' && mons(j).some((m) => ef(m.card) === 83)) { quitarLP(otro(j), 200); setBlog('🕷️ ARAÑA', '¡200 LP perdidos al colocar una trampa!', 'bb-trap'); terminado(); }
+    const a = card.type === 'trap' && mons(j).find((m) => ef(m.card) === 83);
+    if (a) { quitarLP(otro(j), 200, { por: H().pieza(pieza(a.r, a.c), a.r, a.c), efecto: 'Al colocar una trampa' }); setBlog('🕷️ ARAÑA', '¡200 LP perdidos al colocar una trampa!', 'bb-trap'); terminado(); }
   }
 
   // Efectos vigentes de una pieza, para mostrarlos sobre el tablero:
@@ -420,6 +440,6 @@
     });
   }
 
-  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, alObjetivo, enAccion, frenada, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, revelarUna, inmovilizar, sinMover, finTurno };
+  root.DAL_TRAMPAS = { T, clave, ponerLP, quitarLP, alAcercarse, alObjetivo, enAccion, frenada, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, revelarUna, inmovilizar, sinMover, finTurno };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DAL_TRAMPAS;
 })(typeof window !== 'undefined' ? window : globalThis);

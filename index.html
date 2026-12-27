@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="juego/historia.css">
 <link rel="stylesheet" href="juego/campana.css">
 <link rel="stylesheet" href="juego/fin.css">
+<link rel="stylesheet" href="juego/historial.css">
 <link rel="stylesheet" href="juego/clasificacion.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1691,8 +1692,11 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 
   <!-- LOG + INFO COMPACTO (1 sola línea) -->
   <div style="display:flex;align-items:center;gap:4px;padding:2px 6px;background:rgba(0,0,0,.9);border-top:1px solid rgba(255,255,255,.05);flex-shrink:0;min-height:20px;">
+    <button id="histBtn" onclick="DAL_HISTORIAL.abrir()" aria-label="Historial del duelo" title="Historial del duelo">📜</button>
+    <div class="blog-linea">
     <div class="blog-badge bb-info" id="blogBadge" style="font-size:7px;padding:1px 5px;">ℹ</div>
     <div id="blogTxt" style="font-size:9px;color:rgba(255,255,255,.65);font-style:italic;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+    </div>
     <!-- Botones de acción inline -->
     <button class="act-btn act-skip"   id="btnSkipPhase" onclick="skipPhase()"       style="display:none;font-size:8px;padding:2px 8px;">Saltar</button>
     <button class="act-btn act-cancel" id="btnCancel"    onclick="cancelSelection()" style="display:none;font-size:8px;padding:2px 8px;">✕</button>
@@ -1954,6 +1958,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <script src="juego/reinos.js"></script>
 <script src="juego/ficha.js"></script>
 <script src="juego/ia.js"></script>
+<script src="juego/historial.js"></script>
 <script src="juego/trampas.js"></script>
 <script src="juego/efectos.js"></script>
 <script src="juego/magias.js"></script>
@@ -2031,7 +2036,8 @@ const BOARD_SIZE   = 7;
 const START_LP     = 4000;
 const START_HAND   = 5;
 
-// Hábitats por tipo de terreno
+// Hábitat habitual de cada tipo, como referencia: las reglas usan el campo
+// `habitat` de cada carta (juego/reglas.js)
 const HABITAT = {
   warrior:  'prairie',
   beast:    'forest',
@@ -2662,6 +2668,9 @@ function initGame(deckId, arenaId, opciones = {}) {
   G.board[6][3].piece = makeAvatarPiece('p1');
   G.board[0][3].piece = makeAvatarPiece('p2');
 
+  const nivel = opciones.nivel===undefined ? null : CAMPAIGN_WORLDS.flatMap(w=>w.levels).find(l=>l.id===opciones.nivel);
+  DAL_HISTORIAL.iniciar({rival: nivel ? nivel.name : 'Duelo rápido', dificultad: G.difficulty, zona: arenaId});
+  DAL_HISTORIAL.ev('turno');
   return G;
 }
 
@@ -3300,7 +3309,7 @@ function startCampaignLevel(levelId) {
   // El nivel viaja dentro de initGame(): antes se escribía en G y initGame lo borraba
   initGame(PLAYER.starterDeckId,world.arenaId,{dificultad:level.diff,nivel:levelId,recompensa:level.reward,mazoRival:DAL_CAMPANA.mazo(levelId)});
   marcarDificultad();
-  G.p2LP=level.lp;
+  G.p2LP=level.lp; DAL_HISTORIAL.reiniciarLP();
   goTo('battle'); updateHUD(); renderBoard(); renderHand();
   updatePhaseUI(); setPhase('avatar');
   setBlog('⚔ CAMPAÑA',`${level.name} · ${level.desc}`,'bb-info');
@@ -3696,13 +3705,8 @@ function cardRarClass(card) {
 // Mismo cálculo para el jugador y la IA (juego/reglas.js)
 function sacRequired(card) { return DAL_REGLAS.sacrificios(card, G.regla || PLAYER.reglaSacrificios); }
 
-function inHabitat(card, terrain) {
-  if(!card || !terrain) return false;
-  // Primero: usa el campo habitat de la carta si existe
-  if(card.habitat) return card.habitat === terrain.id;
-  // Fallback: usa el mapa por monType
-  return card.monType && HABITAT[card.monType] === terrain.id;
-}
+// Una sola definición de hábitat para lo que se ve, se mueve y ataca: juego/reglas.js
+function inHabitat(card, terrain) { return DAL_REGLAS.enHabitat(card, terrain); }
 
 // ══════════════════════════════════════════════════
 //  NAVEGACIÓN
@@ -4245,6 +4249,7 @@ function endTurn() {
   DAL_TRAMPAS.finTurno('p1');
   if(G.gameOver) return;
   G.turn='p2';
+  DAL_HISTORIAL.ev('turno'); DAL_HISTORIAL.guardarCurso();
   iniciarReloj('p2');
   G.aiThinking=true;
   $('aiBar').style.display='block';
@@ -4260,7 +4265,7 @@ function endTurn() {
 }
 
 function cancelSelection() {
-  G.terrenoPend=null;
+  G.terrenoPend=null; G.ruta=null;
   // Cancelar teletransporte si está activo
   if(G.teleportPending){
     G.teleportPending=false;
@@ -4483,6 +4488,7 @@ function renderBoard() {
       const hl = G.highlights.find(h=>h.r===r&&h.c===c);
       if(G.selected && G.selected.r===r && G.selected.c===c) el.classList.add('hl-sel');
       else if(hl) el.classList.add(hl.type);
+      else if(G.ruta && G.ruta.hl.r===r && G.ruta.hl.c===c) el.classList.add(G.ruta.hl.type);
 
       // Render piece
       const piece = cellData.piece;
@@ -4671,6 +4677,14 @@ function onCellClick(r, c) {
       return;
     }
 
+    // Tocar otra vez el objetivo: ir por la ruta que toca menos cartas ocultas
+    if(G.ruta && G.ruta.hl.r===r && G.ruta.hl.c===c){
+      const {fr, fc, hl:destino} = G.ruta, k = rutaTranquila(destino);
+      G.ruta = null;
+      if(destino.type==='hl-atk'){ lanzarAtaque(fr, fc, r, c, k); return; }
+      G.highlights = [destino]; movePiece(fr, fc, r, c, k);
+      return;
+    }
     if(hl && hl.ruta){
       const {fr, fc, hl:destino} = G.ruta;
       G.ruta = null;
@@ -4848,6 +4862,7 @@ function recorrer(player, mon, piece, camino, revela) {
   for(const p of camino){
     // Casilla que la carta sobrevuela o atraviesa: no se detiene en ella
     if(G.board[p.r][p.c].piece) continue;
+    DAL_HISTORIAL.ev('mueve', {carta:DAL_HISTORIAL.pieza(piece), desde:{r:mon.r,c:mon.c}, hasta:{r:p.r,c:p.c}});
     G.board[mon.r][mon.c].piece = null;
     G.board[p.r][p.c].piece = piece;
     mon.r = p.r; mon.c = p.c;
@@ -4863,6 +4878,10 @@ function recorrer(player, mon, piece, camino, revela) {
 }
 
 // Un camino con dos rutas junto a cartas ocultas: el jugador elige por dónde pasar
+function rutaTranquila(hl) {
+  const n = k => ocultasJunto('p1', k.slice(0,-1), hl.type==='hl-atk' && hl);
+  return hl.caminos.filter(k=>k.length>1).sort((a,b)=>n(a)-n(b))[0];
+}
 function pedirRuta(fr, fc, hl) {
   const utiles = (hl.caminos||[]).filter(k=>k.length>1);
   if(utiles.length<2) return false;
@@ -4873,8 +4892,9 @@ function pedirRuta(fr, fc, hl) {
   if(medias.size<2){ G.ruta=null; return false; }
   G.highlights = [...medias.values()].map(m=>({r:m.r, c:m.c, type:'hl-move', ruta:true}));
   renderBoard();
-  setBlog('🧭 RUTA','Hay cartas ocultas cerca. ¿Por qué casilla quieres pasar?','bb-info');
-  setCtx('Toca la primera casilla del camino');
+  setBlog('🧭 RUTA','Toca otra vez el objetivo, o elige una casilla verde.','bb-info');
+  setCtx('Casilla verde: por ahí · Objetivo: ruta con menos cartas ocultas');
+  showToast(hl.type==='hl-atk'?'Toca otra vez para atacar':'Toca otra vez para mover','#ffd700');
   return true;
 }
 
@@ -4885,6 +4905,7 @@ function movePiece(fr, fc, tr, tc, camino) {
   camino = camino || (hl && hl.caminos && hl.caminos[0]) || [{r:tr,c:tc}];
 
   if(piece.type==='avatar'){
+    DAL_HISTORIAL.ev('mueve', {carta:DAL_HISTORIAL.pieza(piece), desde:{r:fr,c:fc}, hasta:{r:tr,c:tc}});
     G.board[tr][tc].piece = piece;
     G.board[fr][fc].piece = null;
     sfx('avatar');
@@ -4905,6 +4926,7 @@ function movePiece(fr, fc, tr, tc, camino) {
   if(piece.type==='facedown'){
     // Carta de campo boca abajo
     const field = G.p1Field.find(f=>f.r===fr&&f.c===fc);
+    DAL_HISTORIAL.ev('mueve', {carta:DAL_HISTORIAL.pieza(piece), desde:{r:fr,c:fc}, hasta:{r:tr,c:tc}});
     G.board[tr][tc].piece = piece;
     G.board[fr][fc].piece = null;
     piece.acted = true;
@@ -4935,10 +4957,13 @@ function checkAdjacentTraps(r, c, player) { return DAL_TRAMPAS.alAcercarse(playe
 //  COMBATE
 // ══════════════════════════════════════════════════
 // Un ataque completo (avance, trampas, combate y ocupación) es una sola acción
-function accionAtaque(v, fr, fc, f) {
+function accionAtaque(v, fr, fc, tr, tc, f) {
   if(G.gameOver) return; // un duelo terminado no admite más combates
-  const x = G.board[fr][fc];
-  return DAL_TRAMPAS.enAccion(v, f, {sinCerca: cruzaSinTrampas(x.piece && x.piece.card, x.terrain)});
+  const x = G.board[fr][fc], H = DAL_HISTORIAL;
+  if(!x.piece || !G.board[tr][tc].piece) return;
+  const s = H.ev('ataque', {carta:H.pieza(x.piece, fr, fc), desde:{r:fr,c:fc}, objetivo:H.pieza(G.board[tr][tc].piece, tr, tc)});
+  try { return H.con(s, ()=>DAL_TRAMPAS.enAccion(v, f, {sinCerca: cruzaSinTrampas(x.piece.card, x.terrain)})); }
+  finally { if(!s.resultado) s.resultado = 'Anulado antes del combate'; }
 }
 // Común a jugador e IA: si el objetivo está a dos casillas, avanza a la
 // intermedia y comprueba sus trampas. Devuelve la casilla desde la que golpea y
@@ -4957,6 +4982,7 @@ function avanzarParaAtacar(v, fr, fc, tr, tc, camino) {
   if(G.gameOver || DAL_TRAMPAS.frenada() || piece.frozen>0 || G.board[r][c].piece!==piece || G.board[tr][tc].piece!==blanco) return null;
   return {r, c, salida};
 }
+function resultadoAtaque(txt) { const s = DAL_HISTORIAL.abierto('ataque'); if(s) s.resultado = txt; }
 // Un ataque anulado gasta la oportunidad de atacar de ese turno
 function anularAtaque(v, piece) {
   if(piece.type!=='monster') return;
@@ -4965,7 +4991,7 @@ function anularAtaque(v, piece) {
   if(m) m.acted = true;
 }
 
-function combat(fr, fc, ...resto) { return accionAtaque('p1', fr, fc, ()=>combatir(fr, fc, ...resto)); }
+function combat(fr, fc, tr, tc, ...resto) { return accionAtaque('p1', fr, fc, tr, tc, ()=>combatir(fr, fc, tr, tc, ...resto)); }
 function combatir(fr, fc, tr, tc, desviado, camino, salida) {
   const attacker = G.board[fr][fc].piece;
   const defender = G.board[tr][tc].piece;
@@ -4996,6 +5022,7 @@ function combatir(fr, fc, tr, tc, desviado, camino, salida) {
       // Es trampa → se activa contra el atacante
       setBlog('🪤 ¡TRAMPA!',`¡${defender.card.name} era una trampa!`,'bb-trap');
       if(DAL_TRAMPAS.atacarTrampa('p1',fr,fc,tr,tc)){ anulado(); return; }
+      resultadoAtaque('Destruye una trampa que no se activó');
       DAL_EFECTOS.rompioOculta('p1',attacker);
       if(G.p2LP<=0){ endGame('p1'); return; }
       avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
@@ -5004,6 +5031,7 @@ function combatir(fr, fc, tr, tc, desviado, camino, salida) {
       // Es magia colocada como señuelo → se destruye sin efecto
       setBlog('✨ SEÑUELO',`¡Era una carta de magia! ${defender.card.name} destruida.`,'bb-magic');
       destroyPiece('p2',tr,tc);
+      resultadoAtaque('Destruye una magia puesta como señuelo');
       DAL_EFECTOS.rompioOculta('p1',attacker);
       if(G.p2LP<=0){ endGame('p1'); return; }
       avanzarSobreSenuelo(attacker,fr,fc,tr,tc);
@@ -5088,6 +5116,7 @@ function destroyPiece(player, r, c) {
   const piece = G.board[r][c].piece;
   if(!piece) return;
 
+  if(piece.card) DAL_HISTORIAL.ev('destruida', {carta:DAL_HISTORIAL.carta(player,piece.card,r,c)});
   // Animación de destrucción
   const board=$('gameBoard');
   if(board){
@@ -5108,9 +5137,7 @@ function destroyPiece(player, r, c) {
 
   // Efecto: Bomba Mágica (id:55)
   if(piece.card && piece.card.id===55 && piece.type==='facedown'){
-    const dmgTarget = player==='p1' ? 'p2' : 'p1';
-    if(dmgTarget==='p2'){ G.p2LP=Math.max(0,G.p2LP-200); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,200,'p2'); }
-    else                { G.p1LP=Math.max(0,G.p1LP-200); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,200,'p1'); }
+    DAL_TRAMPAS.quitarLP(player==='p1' ? 'p2' : 'p1', 200, {por:DAL_HISTORIAL.carta(player,piece.card,r,c), efecto:'Al ser destruida boca abajo'});
     setBlog('💣 BOMBA','¡Bomba Mágica explota: 200 daño!','bb-trap');
     sfx('destroy');
   }
@@ -5542,6 +5569,7 @@ function tryPlaceCard(r, c) {
     }, 50);
 
     setBlog('⭐ INVOCACIÓN',bySacrifice?`¡${card.name} invocado por sacrificio! Puede actuar este turno.`:`¡${card.name} invocado! Actúa desde tu próximo turno.`,'bb-ok');
+    DAL_HISTORIAL.ev('invoca', {carta:DAL_HISTORIAL.pieza(piece,r,c), modo:mode, ...(bySacrifice?{resultado:'Con sacrificio'}:{})});
     trackMission('summons');
     if(bySacrifice) trackMission('sacs');
     sfx('summon',{reino:card.habitat});
@@ -5556,6 +5584,7 @@ function tryPlaceCard(r, c) {
     // Magias/trampas NO consumen el turno de invocación de monstruo
     // ni avanzan automáticamente de fase — el jugador puede seguir colocando más
     setBlog('🪤 CAMPO',`${card.name} colocada boca abajo. Puedes seguir jugando cartas.`,'bb-trap');
+    DAL_HISTORIAL.ev('coloca', {carta:DAL_HISTORIAL.pieza(piece,r,c)});
     DAL_TRAMPAS.alColocar('p1',card);
     if(G.gameOver) return;
   }
@@ -5639,58 +5668,43 @@ function placeCardOnField(handIdx) {
 
 // Aplicar efectos de turno persistentes (veneno, quake recovery, freeze)
 function applyTurnEffects() {
-  // ── Veneno ──────────────────────────────────────────
-  if(G.p2Poison){ G.p2LP=Math.max(0,G.p2LP-G.p2Poison); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,G.p2Poison,'p2'); setBlog('🐍 VENENO',`Veneno: ${G.p2Poison} daño al rival.`,'bb-atk'); }
-  if(G.p1Poison){ G.p1LP=Math.max(0,G.p1LP-G.p1Poison); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,G.p1Poison,'p1'); setBlog('🐍 VENENO PROPIO',`Veneno: ${G.p1Poison} daño.`,'bb-atk'); }
-
-  G.p1Mons.forEach(m=>{
-    // id:3 Rey Lich → drena 300 LP/turno
-    if(m.card.id===3){ G.p2LP=Math.max(0,G.p2LP-300); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,300,'p2'); setBlog('💀 LICH','Rey Lich drena 300 LP.','bb-atk'); }
-    // id:66 Titán Solar → 200 daño a cada monstruo rival
-    if(m.card.id===66){ G.p2Mons.forEach(em=>{ spawnDmgFx(em.r,em.c,200,'p2'); }); G.p2LP=Math.max(0,G.p2LP-200*Math.max(1,G.p2Mons.length)); setBlog('☀️ TITÁN SOLAR','200 daño a todos los monstruos rivales.','bb-atk'); }
-    // id:73 Lich Menor → 150 LP × no-muertos aliados
-    if(m.card.id===73){ const cnt=G.p1Mons.filter(x=>x.card.monType==='zombie').length; if(cnt>0){ G.p2LP=Math.max(0,G.p2LP-150*cnt); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,150*cnt,'p2'); setBlog('💀 LICH MENOR',`${150*cnt} daño (${cnt} no-muertos).`,'bb-atk'); } }
-    // id:91 Dríada del Bosque → +150 LP en hábitat
-    // id:91 Dríada del Bosque → +50 LP en hábitat, máx 6 turnos (300 total)
-    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; DAL_EFECTOS.curar('p1',50); setBlog('🌿 DRÍADA',`+50 LP (${m._driadaTurns}/6 turnos).`,'bb-ok'); } }
-    // id:75 Espíritu del Mar → +200 LP en océano
-    // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos (300 total)
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; DAL_EFECTOS.curar('p1',50); setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); } }
-    // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
-    if(m.card.id===82){ 
-      if((m._trollTurns||0)<3){
-        m._trollTurns=(m._trollTurns||0)+1;
-        m.card.atk+=150; m.card.def+=150;
-        const p=G.board[m.r]?.[m.c]?.piece;
-        if(p&&p.card){ p.card.atk=m.card.atk; p.card.def=m.card.def; }
-        setBlog('🧌 TROLL',`+150 ATK/DEF (turno ${m._trollTurns}/3)·Total: ${m.card.atk} ATK`,'bb-ok');
-      }
-    }
-    // id:83 Araña Tejedora → 200 LP al colocar trampa (se hace en tryPlaceCard)
-    // id:99 Murciélago Vampiro → recupera LP al atacar (en combat)
+  // Mismo código para los dos. Primero los del jugador, después los del rival
+  const H = DAL_HISTORIAL, quitar = DAL_TRAMPAS.quitarLP;
+  ['p2','p1'].forEach(v=>{
+    const n = G[v+'Poison']; if(!n) return;
+    quitar(v, n, {por:(G.venenos||{})[v+'Poison'], efecto:'Veneno al inicio del turno', formula: n>200 ? `200 × ${n/200} venenos` : ''});
+    setBlog(v==='p2'?'🐍 VENENO':'🐍 VENENO PROPIO', v==='p2'?`Veneno: ${n} daño al rival.`:`Veneno: ${n} daño.`, 'bb-atk');
   });
-
-  // Mismos efectos pasivos de turno, pero para monstruos del rival (IA)
-  G.p2Mons.forEach(m=>{
-    // id:3 Rey Lich → drena 300 LP/turno
-    if(m.card.id===3){ G.p1LP=Math.max(0,G.p1LP-300); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,300,'p1'); setBlog('💀 LICH RIVAL','El Rey Lich del rival te drena 300 LP.','bb-atk'); }
-    // id:66 Titán Solar → 200 daño a cada monstruo aliado
-    if(m.card.id===66){ G.p1Mons.forEach(em=>{ spawnDmgFx(em.r,em.c,200,'p1'); }); G.p1LP=Math.max(0,G.p1LP-200*Math.max(1,G.p1Mons.length)); setBlog('☀️ TITÁN SOLAR RIVAL','El Titán Solar rival inflige 200 daño a tus monstruos.','bb-atk'); }
-    // id:73 Lich Menor → 150 LP × no-muertos del rival
-    if(m.card.id===73){ const cnt=G.p2Mons.filter(x=>x.card.monType==='zombie').length; if(cnt>0){ G.p1LP=Math.max(0,G.p1LP-150*cnt); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,150*cnt,'p1'); setBlog('💀 LICH MENOR RIVAL',`${150*cnt} daño (${cnt} no-muertos rivales).`,'bb-atk'); } }
-    // id:91 Dríada del Bosque → +50 LP en hábitat, máx 6 turnos
-    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; DAL_EFECTOS.curar('p2',50); } }
-    // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; DAL_EFECTOS.curar('p2',50); } }
-    // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
-    if(m.card.id===82){
-      if((m._trollTurns||0)<3){
+  ['p1','p2'].forEach(j=>{
+    const o = j==='p1' ? 'p2' : 'p1', mio = j==='p1';
+    G[j+'Mons'].forEach(m=>{
+      const id = m.card.id, celda = G.board[m.r]?.[m.c], por = H.pieza(celda?.piece, m.r, m.c), efecto = 'Inicio de turno';
+      // Rey Lich: 300 LP por turno
+      if(id===3){ quitar(o, 300, {por, efecto}); setBlog(mio?'💀 LICH':'💀 LICH RIVAL', mio?'Rey Lich drena 300 LP.':'El Rey Lich del rival te drena 300 LP.', 'bb-atk'); }
+      // Titán Solar: 200 por cada monstruo contrario; sin monstruos no hace daño
+      if(id===66 && G[o+'Mons'].length){
+        const n = G[o+'Mons'].length;
+        G[o+'Mons'].forEach(em=>spawnDmgFx(em.r,em.c,200,o));
+        quitar(o, 200*n, {por, efecto, formula:`200 × ${n} ${n===1?'monstruo':'monstruos'}`});
+        setBlog(mio?'☀️ TITÁN SOLAR':'☀️ TITÁN SOLAR RIVAL', mio?'200 daño a todos los monstruos rivales.':'El Titán Solar rival inflige 200 daño a tus monstruos.', 'bb-atk');
+      }
+      // Lich Menor: 150 LP por cada no-muerto aliado
+      if(id===73){
+        const n = G[j+'Mons'].filter(x=>x.card.monType==='zombie').length;
+        if(n>0){ quitar(o, 150*n, {por, efecto, formula:`150 × ${n} no-muertos`}); setBlog(mio?'💀 LICH MENOR':'💀 LICH MENOR RIVAL', `${150*n} daño (${n} no-muertos${mio?'':' rivales'}).`, 'bb-atk'); }
+      }
+      // Dríada del Bosque en su hábitat y Espíritu del Mar en océano: +50 LP, máx. 6 turnos
+      if(id===91 && inHabitat(m.card, celda?.terrain) && (m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; DAL_EFECTOS.curar(j,50,por,efecto); if(mio) setBlog('🌿 DRÍADA',`+50 LP (${m._driadaTurns}/6 turnos).`,'bb-ok'); }
+      if(id===75 && celda?.terrain?.id==='ocean' && (m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; DAL_EFECTOS.curar(j,50,por,efecto); if(mio) setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); }
+      // Troll de Montaña: +150 ATK/DEF por turno, máx. 3 turnos (+450)
+      if(id===82 && (m._trollTurns||0)<3){
         m._trollTurns=(m._trollTurns||0)+1;
         m.card.atk+=150; m.card.def+=150;
-        const p=G.board[m.r]?.[m.c]?.piece;
+        const p=celda?.piece;
         if(p&&p.card){ p.card.atk=m.card.atk; p.card.def=m.card.def; }
+        if(mio) setBlog('🧌 TROLL',`+150 ATK/DEF (turno ${m._trollTurns}/3)·Total: ${m.card.atk} ATK`,'bb-ok');
       }
-    }
+    });
   });
 
   // Descongelar monstruos
@@ -5773,6 +5787,7 @@ function aiMoveAvatar(d){
   if(!d || d.tipo==='quieto') return;
   const pos = G.p2Pos;
   const avanzar = () => {
+    DAL_HISTORIAL.ev('mueve', {carta:DAL_HISTORIAL.pieza(G.board[pos.r][pos.c].piece), desde:{...pos}, hasta:{r:d.r,c:d.c}});
     G.board[d.r][d.c].piece = G.board[pos.r][pos.c].piece;
     G.board[pos.r][pos.c].piece = null;
     G.p2Pos = {r:d.r, c:d.c};
@@ -5783,8 +5798,9 @@ function aiMoveAvatar(d){
   if(!tp || tp.player!=='p1') return;
   // decidirAvatar solo propone el avatar o monstruos visibles a los que supera
   if(tp.type!=='avatar' && tp.type!=='monster') return;
-  if(DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c)) return;
-  DAL_EFECTOS.combate('p2',pos.r,pos.c,d.r,d.c);
+  accionAtaque('p2', pos.r, pos.c, d.r, d.c, ()=>{
+    if(!DAL_TRAMPAS.antesDeAtaque('p2',pos.r,pos.c,d.r,d.c)) DAL_EFECTOS.combate('p2',pos.r,pos.c,d.r,d.c);
+  });
 }
 
 // ── Invocar monstruo (IA) ─────────────────────────
@@ -5806,6 +5822,7 @@ function aiSummon(d){
   piece.justSummoned=sac.length>0;
   G.p2Mons.push({card,r,c,mode:modo,acted:!sac.length,frozen:false});
   G.p2Hand.splice(G.p2Hand.indexOf(card),1);
+  DAL_HISTORIAL.ev('invoca', {carta:DAL_HISTORIAL.pieza(piece,r,c), modo, ...(sac.length?{resultado:'Con sacrificio'}:{})});
   const como = sac.length?'sacrifica e invoca':'invoca';
   setBlog('🎮 IA', modo==='atk'?`¡Rival ${como} ${card.name} en Ataque!`:`Rival ${como} una carta boca abajo.`,'bb-info');
   sfx('summon',{reino:piece.facedown?null:card.habitat}); // boca abajo no delata su reino
@@ -5954,6 +5971,7 @@ function aiPlaceField({card, r, c}){
   G.p2Hand.splice(G.p2Hand.indexOf(card),1);
   setBlog('🎮 IA','Rival coloca carta boca abajo.','bb-info');
   sfx('trap');
+  DAL_HISTORIAL.ev('coloca', {carta:DAL_HISTORIAL.pieza(G.board[r][c].piece,r,c)});
   DAL_TRAMPAS.alColocar('p2',card);
 }
 
@@ -5985,7 +6003,7 @@ function aiMoveMon(mon, d){
   return true;
 }
 
-function aiCombat(fr, fc, ...resto) { return accionAtaque('p2', fr, fc, ()=>aiCombatir(fr, fc, ...resto)); }
+function aiCombat(fr, fc, tr, tc, ...resto) { return accionAtaque('p2', fr, fc, tr, tc, ()=>aiCombatir(fr, fc, tr, tc, ...resto)); }
 function aiCombatir(fr,fc,tr,tc,desviado,camino,salida){
   const attacker=G.board[fr][fc].piece;
   const defender=G.board[tr][tc].piece;
@@ -6004,10 +6022,12 @@ function aiCombatir(fr,fc,tr,tc,desviado,camino,salida){
     if(defender.card.type==='trap'){
       // Se activa contra el atacante; si no corresponde, se destruye y él avanza
       if(DAL_TRAMPAS.atacarTrampa('p2',fr,fc,tr,tc)){ anulado(); return; }
+      resultadoAtaque('Destruye una trampa que no se activó');
     } else {
     // Era una magia: se destruye sin efecto y el atacante ocupa la casilla
     setBlog('✨ SEÑUELO',`El rival atacó tu ${defender.card.name}: se destruye sin efecto.`,'bb-magic');
     destroyPiece('p1',tr,tc);
+    resultadoAtaque('Destruye una magia puesta como señuelo');
     sfx('destroy');
     }
     DAL_EFECTOS.rompioOculta('p2',attacker);
@@ -6051,6 +6071,7 @@ function endAITurn(){
   if(G.gameOver) return;
   G.turn='p1';
   G.turnNum++;
+  DAL_HISTORIAL.ev('turno'); DAL_HISTORIAL.guardarCurso();
   G.summoned=false;
   G.avatarMoved=false;
   G.aiThinking=false;
@@ -6090,6 +6111,7 @@ function endAITurn(){
 function endGame(winner){
   if(G.gameOver) return;
   const antes = DAL_FIN.foto(); // para mostrar qué cambió con este duelo
+  DAL_HISTORIAL.terminar(winner);
   G.gameOver=true;
   detenerReloj();
 

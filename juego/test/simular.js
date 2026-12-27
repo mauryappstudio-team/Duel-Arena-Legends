@@ -6,6 +6,7 @@
 // CAMBIO=reino_x:8>224,74>224 cambia una copia de cada carta por otra, para probar un mazo sin editarlo (varios reinos separados por ;)
 // SOLO=reino_x juega únicamente los enfrentamientos de ese reino, desde los dos lados
 // REGLA=anterior usa la tabla de sacrificios anterior (juego/reglas.js)
+// Cada duelo comprueba su historial: LP cuadrados, secuencia completa y nada sin fuente. DETALLE=1 resume el daño por origen
 // NIVELES=0,1,2 juega esos niveles de la campaña, con su mazo, dificultad, LP y zona (juego/test/campana-dificultad.js)
 const { crear } = require('./arnes.js');
 const [, , n = '20', dif = 'medium', yo = 'hard'] = process.argv;
@@ -42,7 +43,7 @@ globalThis.turnoBot=()=>{
   }
   if(sigue())endTurn();
 };`;
-const res = { ia: 0, jugador: 0, empate: 0, sinFin: 0, turnos: 0, porMazo: {} }; const errores = new Set(); const vistas = {}; const inv = { total: 0, porSacrificio: [0, 0, 0, 0], nivel4: 0, nivel6omas: 0 }; const trab = [0, 0];
+const res = { ia: 0, jugador: 0, empate: 0, sinFin: 0, turnos: 0, porMazo: {} }; const errores = new Set(); const vistas = {}; const dano = {}; let mayor = { neto: 0 }; const inv = { total: 0, porSacrificio: [0, 0, 0, 0], nivel4: 0, nivel6omas: 0 }; const trab = [0, 0];
 MAZOS.forEach((mazo, k) => {
   res.porMazo[mazo] = 0;
   const solo = process.env.SOLO; const cuantos = solo && mazo !== solo ? Math.floor(n / 3) : Number(n);
@@ -63,6 +64,21 @@ MAZOS.forEach((mazo, k) => {
     }
     j.ej('inv').forEach(([, n, lv]) => { inv.total++; inv.porSacrificio[n]++; if (lv === 4) inv.nivel4++; if (lv >= 6) inv.nivel6omas++; }); [0, 1].forEach((q) => { trab[q] += j.ej('trabada')[q]; });
     if (cob) { j.ej('inv').forEach(([p, , , id]) => { (uso[p][id] = uso[p][id] || [0, 0])[0]++; }); j.ej('pel').forEach(([p, id]) => { (uso[p][id] = uso[p][id] || [0, 0])[1]++; }); }
+    const h = JSON.parse(j.ej('JSON.stringify({h:G.hist,p1:G.p1LP,p2:G.p2LP})')); const lp = h.h && { ...h.h.inicio }; let sec = h.h ? h.h.recortados : 0;
+    if (h.h) {
+      h.h.eventos.forEach((e) => {
+        if (e.n !== ++sec) errores.add(`${mazo} #${i}: secuencia ${e.n}`);
+        if (!e.lp) return;
+        if (e.tipo === 'sin_fuente' || !e.carta) errores.add(`${mazo} #${i} turno ${e.turno}: LP sin fuente ${JSON.stringify(e)}`);
+        if (e.lp.antes !== lp[e.a]) errores.add(`${mazo} #${i}: LP ${e.lp.antes} y se esperaba ${lp[e.a]}`);
+        lp[e.a] = e.lp.despues;
+        if (e.signo > 0 || !e.carta) return;
+        const k = `${e.clase} · ${e.carta.nombre}`; const q = dano[k] = dano[k] || { veces: 0, total: 0, max: 0 }; q.veces++; q.total += e.neto; q.max = Math.max(q.max, e.bruto);
+        if (e.bruto > (mayor.bruto || 0) && !e.carta.avatar) mayor = { bruto: e.bruto, origen: k, formula: e.formula, duelo: `${mazo} #${i}`, turno: e.turno };
+      });
+      if (lp.p1 !== h.p1 || lp.p2 !== h.p2) errores.add(`${mazo} #${i}: el historial suma ${lp.p1}/${lp.p2} y el duelo terminó ${h.p1}/${h.p2}`);
+      if (j.ej('fin') && !h.h.final) errores.add(`${mazo} #${i}: historial sin cierre`);
+    }
     const f = j.ej('fin'); res[f === 'p2' ? 'ia' : f === 'p1' ? 'jugador' : f === 'draw' ? 'empate' : 'sinFin']++;
     if (f === 'p2') res.porMazo[mazo]++;
     const cr = cruces[mazo + '>' + rival] = cruces[mazo + '>' + rival] || [0, 0]; cr[0] += f === 'p1'; cr[1]++;
@@ -71,4 +87,4 @@ MAZOS.forEach((mazo, k) => {
 });
 const total = Object.values(cruces).reduce((s, c) => s + c[1], 0);
 res.turnos = +(res.turnos / total).toFixed(1);
-console.log(JSON.stringify({ ia: NIVELES ? 'campaña' : dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', cruces, uso, errores: [...errores].slice(0, 6), nErrores: errores.size, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));
+console.log(JSON.stringify({ ia: NIVELES ? 'campaña' : dif, jugador: yo, duelos: total, victoriasIA: (100 * res.ia / total).toFixed(0) + '%', ...res, invocacionesPorDuelo: +(inv.total / total).toFixed(1), inv, turnosIASinInvocacionPosible: (100 * trab[0] / trab[1]).toFixed(0) + '%', regla: process.env.REGLA || 'nueva', cruces, uso, errores: [...errores].slice(0, 6), nErrores: errores.size, mayor, dano: process.env.DETALLE ? Object.entries(dano).sort((a, b) => b[1].total - a[1].total) : undefined, activaciones: process.env.DETALLE ? vistas : Object.values(vistas).reduce((a, b) => a + b, 0) }));
