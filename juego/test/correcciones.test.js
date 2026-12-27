@@ -75,10 +75,10 @@ test('excepciones de movimiento solo en las cartas que las describen', () => {
 });
 
 // ── Ataques ─────────────────────────────────────────────────────────
-test('ataca solo a los cuatro contiguos: las diagonales están prohibidas', () => {
+test('rodeado, ataca solo a los cuatro contiguos: no salta ni ataca en diagonal', () => {
   const j = mesa(); j.ej(`poner('p1',${LISO},3,3,'atk')`); habitat(j, LISO, 3, 3);
   for (const [r, c] of [[2, 2], [2, 3], [2, 4], [3, 2], [3, 4], [4, 2], [4, 3], [4, 4], [1, 3], [3, 5]]) j.ej(`poner('p2',${LISO},${r},${c},'atk')`);
-  assert.deepEqual(destinos(j, 3, 3, 'hl-atk'), orto(3, 3), 'ni en diagonal ni a dos casillas, aunque esté en su hábitat');
+  assert.deepEqual(destinos(j, 3, 3, 'hl-atk'), orto(3, 3), 'las cuatro intermedias están ocupadas: no atraviesa piezas');
 });
 
 test('ninguna carta del catálogo ataca en diagonal; a distancia, solo 13, 94 y 119', () => {
@@ -188,9 +188,9 @@ test('la IA no puede invocar sin pagar los mismos sacrificios', () => {
 });
 
 // ── IA ──────────────────────────────────────────────────────────────
-test('la IA nunca ataca en diagonal ni a dos casillas, y sus caminos son ortogonales', () => {
+test('fuera de su hábitat la IA no ataca a dos casillas ni en diagonal, y sus caminos son ortogonales', () => {
   const j = mesa('hard');
-  j.ej(`poner('p2',${LISO},3,3,'atk');poner('p1',21,2,2,'atk');poner('p1',21,4,4,'atk')`); habitat(j, LISO, 3, 3);
+  j.ej(`poner('p2',${LISO},3,3,'atk');poner('p1',21,2,2,'atk');poner('p1',21,4,4,'atk')`);
   assert.deepEqual(plano(j, "DAL_IA.objetivos(DAL_IA.vista(G,inHabitat),DAL_IA.vista(G,inHabitat).yo.mons[0]).map(o=>o.r+','+o.c)"), []);
   const d = plano(j, 'DAL_IA.decidirMonstruo(DAL_IA.vista(G,inHabitat),DAL_IA.vista(G,inHabitat).yo.mons[0],()=>0)');
   assert.notEqual(d.tipo, 'atacar');

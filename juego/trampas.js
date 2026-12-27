@@ -6,7 +6,9 @@
  *    o = dueño de la trampa · v = quien la activa (su rival)
  *  CUÁNDO se activa cada una (campo `en`):
  *    cerca    un MONSTRUO rival entra o pasa por una de las 4 casillas contiguas
- *             (arriba, abajo, izquierda, derecha; nunca en diagonal), o la ataca
+ *             (arriba, abajo, izquierda, derecha; nunca en diagonal), o la ataca.
+ *             También si ataca a una carta que está en una de esas 4 casillas:
+ *             se activa antes del combate, aunque el atacante no la ocupe.
  *    ataque   un monstruo rival ataca, desde cualquier lugar del tablero
  *    directo  un monstruo rival ataca al avatar del dueño
  *    magia    el rival activa una magia (`tambienTrampa`: o una trampa)
@@ -17,6 +19,10 @@
  *  Daño a un monstruo: igual que Lluvia de Flechas; su dueño pierde esos LP y
  *  el monstruo se destruye si el daño supera el valor con el que resiste.
  *  Una trampa cuya condición no se cumple no se gasta.
+ *  ACCIÓN: un movimiento o un ataque completo (pasos, combate y avance). Solo
+ *  actúan las trampas que ya estaban al empezar, así una copia recién creada no
+ *  vuelve a golpear en la misma acción. `frena` anula el ataque; reducir ATK,
+ *  subir DEF o quitar LP no lo anulan: el combate sigue con los valores nuevos.
  * ══════════════════════════════════════════════════════════════════ */
 (function (root) {
   'use strict';
@@ -134,9 +140,9 @@
     id51: { en: 'cerca', monstruo: 1, hacer: (x) => `¡${danoTrampa(x.v, 500)} LP perdidos!` },
     id58: { en: 'cerca', monstruo: 1, hacer: (x) => { danar(x.pr, x.pc, 300, x.card); return '¡300 de daño al monstruo!'; } },
     id151: { en: 'cerca', monstruo: 1, frena: 1, hacer: (x) => { inmovilizar(x.p, x.m, 0); danar(x.pr, x.pc, 200, x.card); return '¡200 de daño y no puede atacar este turno!'; } },
-    id147: { en: 'cerca', hacer: (x) => { danoTrampa(x.v, 400); vecinas(x.r, x.c).forEach(([r, c]) => { const p = pieza(r, c); if (p && p.player === x.v) danar(r, c, 200, x.card); }); return '¡400 de daño y 200 a cada monstruo contiguo!'; } },
+    id147: { en: 'cerca', hacer: (x) => { danoTrampa(x.v, 400); cercanas(x).forEach(([r, c]) => { const p = pieza(r, c); if (p && p.player === x.v) danar(r, c, 200, x.card); }); return '¡400 de daño y 200 a cada monstruo contiguo!'; } },
     id150: { en: 'cerca', hacer: (x) => `¡${danoTrampa(x.v, mons(x.v).length >= 2 ? 600 : 300)} LP perdidos!` },
-    id197: { en: 'cerca', si: (x) => vecinas(x.r, x.c).some(([r, c]) => { const p = pieza(r, c); return p && p.type === 'monster' && p.player === x.v; }), hacer: (x) => { vecinas(x.r, x.c).forEach(([r, c]) => danar(r, c, 150, x.card)); return '¡150 de daño a los monstruos contiguos!'; } },
+    id197: { en: 'cerca', si: (x) => cercanas(x).some(([r, c]) => { const p = pieza(r, c); return p && p.type === 'monster' && p.player === x.v; }), hacer: (x) => { cercanas(x).forEach(([r, c]) => danar(r, c, 150, x.card)); return '¡150 de daño a los monstruos contiguos!'; } },
     id55: { en: 'nunca' },
     quake: { en: 'cerca', si: (x) => afectables(x.v, x.card).length > 0, hacer: (x) => { afectables(x.v, x.card).forEach((m) => cambiar(pieza(m.r, m.c), m, 'def', -m.card.def, { j: x.o, n: 1 })); return '¡DEF rival a 0 hasta el fin del próximo turno del dueño!'; } },
     judgment: { en: 'cerca', si: (x) => mons(x.v).length >= 3, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; danoTrampa(x.v, 400 * n); return `¡${n} monstruos destruidos y ${400 * n} de daño!`; } },
@@ -144,7 +150,7 @@
     multiTrap: { en: 'cerca', hacer: (x) => { const l = libres(x.r, x.c)[0]; return l && ponerCopia(x.o, x.card, l[0], l[1]) ? '¡aparece una copia en una casilla contigua!' : 'sin espacio para la copia'; } },
     darkVortex: { en: 'cerca', para: 1, si: (x) => afectables(x.v, x.card).length > 0, frena: 1, hacer: (x) => { afectables(x.v, x.card).forEach((m) => { const p = pieza(m.r, m.c); ponerEnDefensa(p); m.mode = 'def'; inmovilizar(p, m, 0); }); return '¡monstruos rivales en Defensa y sin acción este turno!'; } },
     iceStorm: { en: 'cerca', si: (x) => contiguosDe(x).length > 0, hacer: (x) => { const l = contiguosDe(x); l.forEach(([r, c]) => { const p = pieza(r, c); inmovilizar(p, monDe(p, r, c), 1); }); return `¡${l.length} congelados 1 turno!`; } },
-    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const r = x.pr + Math.sign(x.pr - x.r); const c = x.pc + Math.sign(x.pc - x.c); const ok = x.m && !quieta(x) && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
+    pushBack: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const d = x.previo || x; const r = x.pr + Math.sign(x.pr - d.r); const c = x.pc + Math.sign(x.pc - d.c); const ok = x.m && !quieta(x) && en(r, c) && !pieza(r, c); if (ok) trasladar(x.p, x.m, r, c); inmovilizar(x.p, x.m, 0); return ok ? '¡retrocede 1 casilla!' : '¡queda detenido!'; } },
     slip: { en: 'cerca', para: 1, monstruo: 1, frena: 1, hacer: (x) => { const l = libres(x.pr, x.pc); if (x.m && l.length && !quieta(x)) { const [r, c] = l[Math.floor(Math.random() * l.length)]; trasladar(x.p, x.m, r, c); } inmovilizar(x.p, x.m, 0); return '¡resbala y no puede atacar este turno!'; } },
     pit: { en: 'cerca', monstruo: 1, frena: 1, si: (x) => !quieta(x), hacer: (x) => { G.board[x.pr][x.pc].piece = null; G[x.v + 'Mons'] = mons(x.v).filter((m) => m !== x.m); G[x.v + 'Hand'].push(x.p.card); return `¡${x.p.card.name} vuelve a la mano de su dueño!`; } },
     fieldCollapse: { en: 'cerca', hacer: (x) => { let n = 0; vecinas(x.r, x.c).forEach(([r, c]) => { if (destruir(r, c, x.card)) n++; }); return `¡${n} cartas contiguas destruidas!`; } },
@@ -169,7 +175,9 @@
     negate1: { en: 'magia', tambienTrampa: 1 },
     timeLoop: { en: 'magia', tambienTrampa: 1 },
   };
-  const contiguosDe = (x) => vecinas(x.r, x.c).filter(([r, c]) => { const p = pieza(r, c); return p && p.type === 'monster' && p.player === x.v && !inmune(p, r, c, x.card); });
+  // Casillas contiguas a la trampa, y la del atacante si aún no ha llegado a ellas
+  const cercanas = (x) => { const l = vecinas(x.r, x.c); return x.previo && !l.some(([r, c]) => r === x.pr && c === x.pc) ? l.concat([[x.pr, x.pc]]) : l; };
+  const contiguosDe = (x) => cercanas(x).filter(([r, c]) => { const p = pieza(r, c); return p && p.type === 'monster' && p.player === x.v && !inmune(p, r, c, x.card); });
   // Señuelo: monstruo del dueño con mayor DEF, si no es ya el atacado
   function desvio(x) {
     const m = mons(x.o).slice().sort((a, b) => b.card.def - a.card.def)[0];
@@ -232,24 +240,55 @@
   // trampas al moverse, y nadie activa las suyas.
   function alAcercarse(v, r, c) {
     const p = pieza(r, c);
-    if (!p || p.player !== v || p.type !== 'monster') return false;
-    if (ef(p.card) === 28) return false; // Fantasma Menor
-    let para = false;
-    for (const [a, b] of vecinas(r, c)) {
+    if (!activaCerca(p, v)) return false;
+    return enAccion(v, () => rozar(v, p, r, c)) || G.gameOver || pieza(r, c) !== p || p.frozen > 0;
+  }
+  const activaCerca = (p, v) => !!p && p.player === v && p.type === 'monster' && ef(p.card) !== 28; // Fantasma Menor
+  // La pieza p de v, que está en (r,c), toca las 4 casillas contiguas a (r,c) o,
+  // si va a atacar, a la casilla `previo`, que no ocupa.
+  function rozar(v, p, r, c, previo) {
+    const acc = est().accion; let para = false;
+    if (acc.sinCerca) return false;
+    for (const [a, b] of vecinas(previo ? previo.r : r, previo ? previo.c : c)) {
       if (G.gameOver || pieza(r, c) !== p) return true;
       const f = campo(otro(v)).find((k) => k.r === a && k.c === b && k.card.type === 'trap');
-      if (!f || !puede(otro(v)) || (T[clave(f.card)] || {}).en !== 'cerca') continue;
+      if (!f || !acc.vivas.has(f) || !puede(otro(v)) || (T[clave(f.card)] || {}).en !== 'cerca') continue;
       const x = contexto(f, v, r, c);
+      if (previo) x.previo = previo;
       if (!sirve(x)) continue;
-      para = !!activar(f, x).para || para;
+      const res = activar(f, x);
+      if (res.frena) acc.frena = true;
+      if (res.frena && previo) return true; // ataque anulado: las demás no se gastan
+      para = !!res.para || para;
     }
-    return para || G.gameOver || pieza(r, c) !== p || p.frozen > 0;
+    return para;
+  }
+
+  // ── Acción en curso ─────────────────────────────────────────────────
+  // Ejecuta f como una sola acción de v; si ya hay una abierta, sigue en ella.
+  // op.sinCerca: las trampas de cercanía no la ven (Guerrero del Océano)
+  function enAccion(v, f, op = {}) {
+    const e = est();
+    if (e.accion) return f();
+    e.accion = { vivas: new Set(campo(otro(v))), frena: false, sinCerca: !!op.sinCerca };
+    try { return f(); } finally { e.accion = null; }
+  }
+  // ¿Una trampa ya anuló el ataque de esta acción?
+  const frenada = () => !!(est().accion && est().accion.frena);
+
+  // El monstruo de v en (fr,fc) va a atacar la casilla (tr,tc): trampas en cruz
+  // alrededor del objetivo. true: el ataque no continúa.
+  function alObjetivo(v, fr, fc, tr, tc) {
+    const p = pieza(fr, fc); const blanco = pieza(tr, tc);
+    if (!activaCerca(p, v)) return false;
+    return enAccion(v, () => rozar(v, p, fr, fc, { r: tr, c: tc }) && frenada()) || G.gameOver || pieza(fr, fc) !== p || pieza(tr, tc) !== blanco;
   }
 
   // Antes de resolver un ataque de v. Devuelve null (sigue), {fin} o {redir}
   function antesDeAtaque(v, fr, fc, tr, tc) {
     const p = pieza(fr, fc); const o = otro(v); const blanco = pieza(tr, tc);
     if (root.DAL_MAGIAS.bloquea(v)) return { fin: true }; // Escudo de Fuerza
+    if (alObjetivo(v, fr, fc, tr, tc)) return { fin: true };
     if (!puede(o)) return null;
     const directo = blanco.type === 'avatar';
     if (directo && G[o + 'Shield']) return null; // el escudo ya lo detiene
@@ -379,6 +418,6 @@
     });
   }
 
-  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, revelarUna, inmovilizar, sinMover, finTurno };
+  root.DAL_TRAMPAS = { T, clave, quitarLP, alAcercarse, alObjetivo, enAccion, frenada, antesDeAtaque, atacarTrampa, alMorir, frenarMagia, alColocar, cambiar, estados, revelarCampo, revelarUna, inmovilizar, sinMover, finTurno };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.DAL_TRAMPAS;
 })(typeof window !== 'undefined' ? window : globalThis);

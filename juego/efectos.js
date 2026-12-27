@@ -52,7 +52,7 @@
   function valorAtk(S, p, r, c, op = {}) {
     if (p.type === 'avatar') return 500;
     const k = p.card; const id = ef(k); const j = p.player; const o = otro(j);
-    const turno = op.turno || S.turn; const t = S.board[r][c].terrain; const base = k.atk;
+    const turno = op.turno || S.turn; const t = op.terreno || S.board[r][c].terrain; const base = k.atk;
     const cuenta = (f) => aliados(S, j, r, c, op, f);
     let v = base + (p.boosted || 0);
     if (op.ataca && R.enHabitat(k, t)) v += Math.floor(base * 0.2);
@@ -311,9 +311,11 @@
   // ── Combate ─────────────────────────────────────────────────────────
   // La pieza de v en (fr,fc) ataca a la de (tr,tc). Las trampas previas ya se
   // resolvieron. `desviado`: el ataque cambió de blanco y no hay avance.
-  function combate(v, fr, fc, tr, tc, desviado) {
+  // `salida`: terreno donde empezó el ataque; si avanzó una casilla para llegar,
+  // conserva los bonos del terreno del que salió.
+  function combate(v, fr, fc, tr, tc, desviado, salida) {
     enCombate++;
-    try { resolver(v, fr, fc, tr, tc, desviado); } finally { enCombate--; }
+    try { resolver(v, fr, fc, tr, tc, desviado, salida || G.board[fr][fc].terrain); } finally { enCombate--; }
     if (!enCombate) { const l = pendientes; pendientes = []; if (!G.gameOver) l.forEach((f) => f()); }
     return acabado();
   }
@@ -354,7 +356,7 @@
     if (id === 61) { const m = monEn(j, r, c); k.card.atk += 500; if (m && m.card !== k.card) m.card.atk = k.card.atk; avisa('🐲 HIDRA', `${nombre(k)} gana +500 ATK.`, 'bb-ok'); }
   }
 
-  function resolver(v, fr, fc, tr, tc, desviado) {
+  function resolver(v, fr, fc, tr, tc, desviado, salida) {
     const o = otro(v); const A = pieza(fr, fc); const D = pieza(tr, tc);
     const esMon = A.type === 'monster'; const ida = esMon ? ef(A.card) : 0;
     const estabaOculta = oculta(D); let avanzo = false; let mato = false;
@@ -362,14 +364,14 @@
     if (!(ida === 71 && A.facedown)) revelarPieza(A);
     revelarPieza(D);
     const quieto = desviado || Math.abs(fr - tr) + Math.abs(fc - tc) > 1;
-    const hab = esMon && R.enHabitat(A.card, G.board[fr][fc].terrain);
+    const hab = esMon && R.enHabitat(A.card, salida);
     const activo = (x) => { A.acted = x; const m = monDeA(); if (m) m.acted = x; };
     const donde = () => { for (let r = 0; r < R.N; r++) for (let c = 0; c < R.N; c++) if (pieza(r, c) === A) return { r, c }; return null; };
     const monDeA = () => { const d = donde(); return d && monEn(v, d.r, d.c); };
     if (esMon) { A.ataco = true; A.golpes = (A.golpes || 0) + 1; activo(true); }
     // El bono de arena sigue aplicándose solo cuando ataca el jugador
     const arena = (k, s) => (yo(v) && k ? getArenaCombatBonus(k, s) : 0);
-    let atk = esMon ? valorAtk(G, A, fr, fc, { ataca: true }) + arena(A.card, 'atk') : 500;
+    let atk = esMon ? valorAtk(G, A, fr, fc, { ataca: true, terreno: salida }) + arena(A.card, 'atk') : 500;
     const extra = (ida === 1 ? 300 : 0) + (ida === 15 ? 200 : 0) + (ida === 69 && hab ? 400 : 0);
     sfx('attack');
     const herir = (n) => { // daño de combate al rival
@@ -469,7 +471,7 @@
     }
     function seguir() {
       if (acabado() || !esMon || !donde()) return;
-      if (avanzo && !(ida === 90 && G.board[fr][fc].terrain.id === 'ocean')) checkAdjacentTraps(tr, tc, v);
+      if (avanzo && !(ida === 90 && salida.id === 'ocean')) checkAdjacentTraps(tr, tc, v);
       if (G.gameOver || !donde()) return;
       if (ida === 6 && A.golpes < 2) otraVez(true); // Caballero Oscuro
       else if (ida === 79 && mato) { otraVez(true); avisa('⚔️ VALKIRIA', `${nombre(A)} puede atacar nuevamente.`, 'bb-ok'); } else if (!A.movio && !(A.frozen > 0) && R.actuaDosVeces(A.card, hab)) activo(false); // aún puede moverse

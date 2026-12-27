@@ -15,7 +15,7 @@
   const TERRENO = { prairie: 'Pradera', forest: 'Bosque', mountain: 'Montaña', ocean: 'Océano', dark: 'Oscuridad', volcano: 'Volcán', earth: 'Tierra', ice: 'Hielo' };
 
   // ── Trampas: cuándo actúan (según juego/trampas.js) y cuánto duran ──
-  const ZONA = 'Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa.';
+  const ZONA = 'Un monstruo rival entra o pasa por una de las 4 casillas contiguas: arriba, abajo, izquierda o derecha. También si ataca la trampa o a una carta que esté en una de esas casillas, antes del combate.';
   const CUANDO_TRAMPA = {
     cerca: ZONA,
     ataque: 'Un monstruo rival ataca, desde cualquier casilla del tablero.',
@@ -141,9 +141,10 @@
     return d;
   }
   function alcanceTxt(card) {
-    if (card.id === R.ESPECIAL.golpeADos) return 'Casilla contigua, o un monstruo a 2 en línea recta';
-    if (R.ESPECIAL.tiroAvatar.includes(card.id)) return 'Casilla contigua, o el avatar rival en línea recta despejada';
-    return '1 casilla: arriba, abajo, izquierda o derecha';
+    const base = '1 casilla; hasta 2 si empieza en su hábitat, sin diagonales';
+    if (card.id === R.ESPECIAL.golpeADos) return base + '. En cualquier terreno, un monstruo a 2 en línea recta';
+    if (R.ESPECIAL.tiroAvatar.includes(card.id)) return base + '. En cualquier terreno, el avatar rival en línea recta despejada';
+    return base;
   }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);

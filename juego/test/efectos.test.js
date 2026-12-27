@@ -207,6 +207,7 @@ for (const v of ['p1', 'p2']) {
   t('Valkiria ataca otra vez, Sirena aturde y Fénix renace una sola vez', (m) => {
     m.pon(v, 79, 1, 1); m.pon(m.o, NORMAL, 1, 2); m.ataca(1, 1, 1, 2); eq(m.p(1, 2, 'acted'), false);
     m.pon(v, 1, 3, 1); m.pon(m.o, 85, 3, 2); m.ataca(3, 1, 3, 2); eq(m.p(3, 2, 'sinAtacar'), 2);
+    m.ej(`G.${m.o}LP=4000`); // el duelo no debe terminar antes del último ataque
     m.pon(v, 1, 5, 1); m.pon(m.o, 2, 5, 2); m.ataca(5, 1, 5, 2); eq(m.en(5, 2), m.o + ':2'); eq(m.p(5, 2, 'card.atk'), 1500); m.ataca(5, 1, 5, 2); eq(m.en(5, 2), v + ':1');
   });
   t('Todo monstruo puede atacar al avatar y a otro monstruo sin errores', (m) => {
