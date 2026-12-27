@@ -327,7 +327,7 @@
     const p = pieza(r, c); const m = monEn(j, r, c); const id = ef(p.card); const o = otro(j);
     if (id === 2 && !p._renacio) {
       p._renacio = true; p.card.atk = 1500; if (m) m.card.atk = 1500;
-      revelarPieza(p); sfx('summon'); avisa('🦅 FÉNIX', '¡Fénix Eterno renace con 1500 ATK!', 'bb-ok');
+      revelarPieza(p); sfx('summon', { reino: p.card.habitat }); avisa('🦅 FÉNIX', '¡Fénix Eterno renace con 1500 ATK!', 'bb-ok');
       return false;
     }
     mem().ultimo[j] = { id, name: p.card.name };
@@ -374,7 +374,7 @@
     const arena = (k, s) => (yo(v) && k ? getArenaCombatBonus(k, s) : 0);
     let atk = esMon ? valorAtk(G, A, fr, fc, { ataca: true, terreno: salida }) + arena(A.card, 'atk') : 500;
     const extra = (ida === 1 ? 300 : 0) + (ida === 15 ? 200 : 0) + (ida === 69 && hab ? 400 : 0);
-    sfx('attack');
+    sfx('attack', { reino: esMon && !A.facedown ? A.card.habitat : null }); // una carta oculta no delata su reino
     const herir = (n) => { // daño de combate al rival
       const hecho = T().quitarLP(o, n, { combate: true, r: tr, c: tc });
       if (yo(v) && hecho) trackMission('damage', hecho);
