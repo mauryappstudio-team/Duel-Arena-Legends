@@ -754,70 +754,7 @@
   function renderRankingUI() {
     enhanceHeaders();
     const el = document.getElementById('rankingContent');
-    if (!el) return;
-    const eng = getEngine();
-    const pts = eng.player.rankPts || 0;
-    const ranks = eng.ranks;
-    const rank = eng.getRank(pts);
-    const nextRank = ranks[Math.min(rank.id + 1, ranks.length - 1)] || rank;
-    const isMax = rank.id >= ranks.length - 1;
-    const progress = isMax ? 100 : Math.min(100, Math.max(0, Math.round(((pts - rank.minPts) / Math.max(1, nextRank.minPts - rank.minPts)) * 100)));
-    const wins = eng.player.wins || 0;
-    const losses = eng.player.losses || 0;
-    const wr = wins + losses > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
-
-    const ladderHtml = ranks.map((r) => {
-      const isCurrent = r.id === rank.id;
-      const isReached = pts >= r.minPts;
-      const pill = isCurrent
-        ? `<span class="avp-rk-pill is-cur">${icon('trophy')}<span>Actual</span></span>`
-        : isReached
-          ? `<span class="avp-rk-pill is-ok">${icon('check')}<span>Alcanzado</span></span>`
-          : `<span class="avp-rk-pill is-lock">${icon('lock')}<span>${r.minPts} pts</span></span>`;
-      return `<div class="avp-rk-row${isCurrent ? ' is-current' : ''}${!isReached ? ' is-locked' : ''}" style="--rk-col:${r.color};">
-        <div class="avp-rk-emblem-sm">${rankBadgeSvg(r)}</div>
-        <div>
-          <div class="avp-rk-name">${esc(r.name)}</div>
-          <div class="avp-rk-range">${r.minPts} – ${r.maxPts >= 99999 ? '∞' : r.maxPts} puntos</div>
-        </div>
-        ${pill}
-      </div>`;
-    }).join('');
-
-    el.innerHTML = `<div class="avp-wrap">
-      <section class="avp-rk-hero" style="--rk-col:${rank.color};">
-        <div class="avp-rk-emblem-lg">${rankBadgeSvg(rank)}</div>
-        <div>
-          <div class="avp-rk-title">${esc(rank.name)}</div>
-          <div class="avp-rk-pts">${icon('trophy')}<span>${pts.toLocaleString()} puntos</span></div>
-          ${!isMax
-            ? `<div style="margin-top:10px;">
-                <div style="display:flex;justify-content:space-between;font:600 11px/1.1 'Rajdhani',sans-serif;color:var(--avp-muted);">
-                  <span>${esc(rank.name)}</span>
-                  <span>Faltan ${Math.max(0, nextRank.minPts - pts)} pts para ${esc(nextRank.name)}</span>
-                </div>
-                <div class="avp-bar-track"><div class="avp-bar-fill" style="width:${progress}%;--bar-a:${rank.color};--bar-b:${nextRank.color};"></div></div>
-              </div>`
-            : `<div style="margin-top:10px;"><span class="avp-curr avp-curr-trophy">${icon('crown')}<span>Rango máximo alcanzado</span></span></div>`}
-        </div>
-        <div class="avp-rk-stats">
-          <div class="avp-stat-box"><div class="avp-stat-val" style="color:#6AF0A5;">${wins}</div><div class="avp-stat-lbl">Victorias</div></div>
-          <div class="avp-stat-box"><div class="avp-stat-val" style="color:#FF7B88;">${losses}</div><div class="avp-stat-lbl">Derrotas</div></div>
-          <div class="avp-stat-box"><div class="avp-stat-val" style="color:var(--avp-gold-hi);">${wr}%</div><div class="avp-stat-lbl">Ratio</div></div>
-        </div>
-      </section>
-
-      <div class="avp-sec-title">${icon('crown')}<span>Divisiones de la Liga (${ranks.length})</span></div>
-      <div class="avp-rk-grid">${ladderHtml}</div>
-
-      <div class="avp-sec-title">${icon('sword')}<span>Puntos por Batalla</span></div>
-      <div class="avp-pts-table">
-        <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Fácil</span><span class="avp-pts-val" style="color:#6AF0A5;">+24 pts</span></div>
-        <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Media</span><span class="avp-pts-val" style="color:#6AF0A5;">+30 pts</span></div>
-        <div class="avp-pts-item"><span class="avp-pts-lbl">Victoria · IA Difícil</span><span class="avp-pts-val" style="color:#6AF0A5;">+39 pts</span></div>
-        <div class="avp-pts-item"><span class="avp-pts-lbl">Derrota · Fácil / Media / Difícil</span><span class="avp-pts-val" style="color:#FF7B88;">-12 / -15 / -19 pts</span></div>
-      </div>
-    </div>`;
+    if (el) el.innerHTML = root.DAL_CLASIF.html(rankBadgeSvg); // contenido: juego/clasificacion.js
   }
 
   wrap('renderRanking', renderRankingUI);
