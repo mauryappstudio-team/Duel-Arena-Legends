@@ -133,7 +133,7 @@ html.av-on #campProgress{
   box-shadow: 0 12px 32px rgba(8,5,15,.85);
 }
 .avp-map-stage{
-  position: relative;width: 100%;aspect-ratio: 16 / 9;min-height: 200px;
+  position: relative;width: 100%;aspect-ratio: 728 / 1100;
   border-radius: 12px;overflow: hidden;background: #120b1d;
   border: 1px solid rgba(255,224,136,.28);
 }
@@ -188,6 +188,14 @@ html.av-on #campProgress{
   font: 700 11px/1.1 'Cinzel',serif;color: var(--avp-gold-hi);
 }
 .avp-map-badge svg{width: 13px;height: 13px;}
+
+/* Mapa vertical: en pantallas anchas va al lado del detalle */
+.avp-map-card{width: 100%;max-width: 480px;margin-inline: auto;box-sizing: border-box;}
+@media (min-width: 760px){
+  .avp-wrap-mapa{display: grid;grid-template-columns: minmax(260px,min(38%,440px)) minmax(0,1fr);gap: 14px;align-items: start;}
+  .avp-wrap-mapa > *{grid-column: 2;min-width: 0;}
+  .avp-wrap-mapa > .avp-map-card{grid-column: 1;grid-row: 1 / span 9;}
+}
 
 /* Selector rápido de los 10 territorios */
 .avp-world-strip{

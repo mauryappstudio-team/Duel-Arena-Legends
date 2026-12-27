@@ -76,3 +76,13 @@ test('desactivación con ?av=0 deja intactas las funciones originales', () => {
   vm.runInNewContext(jsSrc, sandbox);
   assert.strictEqual(sandbox.renderShop, origRenderShop);
 });
+
+test('los territorios del mapa no se tapan entre sí en teléfono acostado ni vertical', () => {
+  // Ancho y alto del mapa y diámetro del pin, medidos en 800×360 y 360×740
+  for (const [w, h, pin] of [[286, 432, 34], [330, 498, 27]]) {
+    PANTALLAS.WORLD_COORDS.forEach((a, i, l) => l.slice(i + 1).forEach((b, k) => {
+      const d = Math.hypot((a.x - b.x) * w / 100, (a.y - b.y) * h / 100);
+      assert.ok(d >= pin, `territorios ${i + 1} y ${i + k + 2}: ${d.toFixed(0)} px en un mapa de ${w} px`);
+    }));
+  }
+});

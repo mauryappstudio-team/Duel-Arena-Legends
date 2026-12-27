@@ -27,20 +27,20 @@
     premium: 'av/pantallas-img/sobre-premium.webp',
     legendary: 'av/pantallas-img/sobre-premium.webp',
   };
-  const MAP_IMG = 'av/pantallas-img/mapa-campana.webp';
+  const MAP_IMG = 'av/pantallas-img/mapa-mundo.webp';
 
-  // Coordenadas (%) de los 10 territorios sobre av/pantallas-img/mapa-campana.webp
+  // Coordenadas (%) de los 10 territorios sobre av/pantallas-img/mapa-mundo.webp (728×1100)
   const WORLD_COORDS = [
-    { x: 17, y: 34, biome: 'dawn',     col: '#F4B942' }, // 1. Tierras del Amanecer
-    { x: 39, y: 29, biome: 'forest',   col: '#55D67B' }, // 2. Bosque de las Sombras
-    { x: 59, y: 28, biome: 'volcano',  col: '#FF6B3D' }, // 3. Cráter de Fuego
-    { x: 81, y: 28, biome: 'ice',      col: '#7CD4FF' }, // 4. Tundra Helada
-    { x: 15, y: 72, biome: 'ocean',    col: '#3FA7FF' }, // 5. Abismo Marino
-    { x: 34, y: 60, biome: 'machine',  col: '#D8B36A' }, // 6. Ciudadela Mecánica
-    { x: 51, y: 57, biome: 'desert',   col: '#E8A838' }, // 7. Desierto Maldito
-    { x: 60, y: 79, biome: 'grave',    col: '#B57BFF' }, // 8. Cementerio Eterno
-    { x: 72, y: 52, biome: 'chaos',    col: '#F04E6E' }, // 9. Montañas del Caos
-    { x: 86, y: 72, biome: 'dark',     col: '#A855F7' }, // 10. Reino de la Oscuridad
+    { x: 45, y: 30, biome: 'dawn',     col: '#F4B942' }, // 1. Tierras del Amanecer
+    { x: 28, y: 62, biome: 'forest',   col: '#55D67B' }, // 2. Bosque de las Sombras
+    { x: 83, y: 61, biome: 'volcano',  col: '#FF6B3D' }, // 3. Cráter de Fuego
+    { x: 60, y: 14, biome: 'ice',      col: '#7CD4FF' }, // 4. Tundra Helada
+    { x: 24, y: 19, biome: 'ocean',    col: '#3FA7FF' }, // 5. Abismo Marino
+    { x: 84, y: 17, biome: 'machine',  col: '#D8B36A' }, // 6. Ciudadela Mecánica
+    { x: 70, y: 51, biome: 'desert',   col: '#E8A838' }, // 7. Desierto Maldito
+    { x: 60, y: 75, biome: 'grave',    col: '#B57BFF' }, // 8. Cementerio Eterno
+    { x: 56, y: 45, biome: 'chaos',    col: '#F04E6E' }, // 9. Montañas del Caos
+    { x: 63, y: 90, biome: 'dark',     col: '#A855F7' }, // 10. Reino de la Oscuridad
   ];
 
   // ── Iconografía SVG original (cero emojis como arte final) ──────────
@@ -355,9 +355,10 @@
       selectedWorldIdx = pickDefaultWorld(worlds, eng.campState, rank.id);
     }
 
-    // Rutas SVG conectando los 10 territorios sobre el mapa
+    // Solo los tramos que llegan al territorio elegido y salen de él: los diez a la vez cruzan todo el mapa
     const lineSegments = [];
     for (let i = 0; i < worlds.length - 1; i++) {
+      if (i !== selectedWorldIdx && i + 1 !== selectedWorldIdx) continue;
       const a = WORLD_COORDS[i] || { x: 10 + i * 8, y: 50 };
       const b = WORLD_COORDS[i + 1] || { x: 18 + i * 8, y: 50 };
       const segUnlocked = rank.id >= worlds[i + 1].unlockRank;
@@ -443,7 +444,7 @@
       </div>`;
     }).join('');
 
-    list.innerHTML = `<div class="avp-wrap">
+    list.innerHTML = `<div class="avp-wrap avp-wrap-mapa">
       <div class="avp-map-card">
         <div class="avp-map-stage">
           <img class="avp-map-img" src="${MAP_IMG}" alt="Mapa visual de los 10 territorios de campaña" decoding="async">
