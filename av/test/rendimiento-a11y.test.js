@@ -148,10 +148,11 @@ function loadCapaSandbox(reducedMotion) {
 }
 
 test('miniaturas 192x256 WebP: existen, pesan menos y ARTE.figure las usa manteniendo cardArt grande', () => {
+  const catalogo = require('../../juego/test/arnes.js').crear().ej('CARDS.map((c) => ({ ...c }))'); // incluye las cartas nuevas de juego/cartas.js
   const ids = Object.keys(ARTE.REAL).map(Number);
   assert.ok(ids.length >= 16);
   for (const id of ids) {
-    const c = CARDS.find((x) => x.id === id);
+    const c = catalogo.find((x) => x.id === id);
     assert.ok(c, `carta ${id} existe en catálogo`);
     const fullSrc = ARTE.realSrc(c);
     const minSrc = ARTE.realMinSrc(c);

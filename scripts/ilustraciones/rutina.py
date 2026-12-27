@@ -39,8 +39,8 @@ def guardar(r):
 def catalogo():
     js = r"""const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const i=h.indexOf('const CARDS = [');
 let d=0;const j=h.indexOf('[',i);for(let k=j;k<h.length;k++){if(h[k]==='[')d++;else if(h[k]===']'&&--d===0){
-const C=Function('return '+h.slice(j,k+1))();require('./scripts/ilustraciones/cartas_nuevas.json').forEach(n=>{if(!C.some(c=>c.id===n.id))C.push(n)});const R=require('./av/arte.js').REAL;
-console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.monType||'',rareza:c.rarity,nivel:c.lv||0,terreno:c.habitat||c.clan||'',efecto:c.effect||'',arte:R[c.id]||''}))));break}}"""
+const C=Function('return '+h.slice(j,k+1))();const J=new Set(C.map(c=>c.id));const G=fs.existsSync('av/ilustraciones-registro.json')?JSON.parse(fs.readFileSync('av/ilustraciones-registro.json','utf8')).cartas:{};require('./scripts/ilustraciones/cartas_nuevas.json').forEach(n=>{if(!C.some(c=>c.id===n.id))C.push(n)});const R=require('./av/arte.js').REAL;
+console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.monType||'',rareza:c.rarity,nivel:c.lv||0,terreno:c.habitat||c.clan||'',efecto:c.effect||'',arte:R[c.id]||(G[c.id]||{}).archivo||'',en_juego:J.has(c.id)}))));break}}"""
     s = subprocess.run(["node", "-e", js], cwd=RAIZ, capture_output=True, check=True).stdout
     return json.loads(s.decode("utf-8"))
 def usados(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada")
@@ -124,11 +124,13 @@ def procesar(bandeja):
             "reemplaza": C[cid]["arte"], "fecha": i["fecha"], "herramienta": "Gemini / Nano Banana", "original": os.path.relpath(orig, ORIGINALES).replace("\\", "/"), "sha256": sha}
         hechas.append((cid, base)); os.remove(f)
     guardar(r)
-    arch = {int(k): v["archivo"] for k, v in r["cartas"].items()}
+    # Las cartas que aún no están en index.html conservan su WebP, su registro y su línea en sw.js; el próximo «procesar» las activa en arte.js si el catálogo ya las incluye
+    arch = {int(k): v["archivo"] for k, v in r["cartas"].items() if C[int(k)]["en_juego"]}
+    print("a la espera del catálogo:", [int(k) for k in r["cartas"] if int(k) not in arch])
     bloque(os.path.join(RAIZ, "av", "arte.js"), "  // rutina-diaria: inicio (lo escribe scripts/ilustraciones/rutina.py)", "  // rutina-diaria: fin",
            "  Object.assign(REAL, {\n" + "".join(f"    {k}: '{v}',\n" for k, v in sorted(arch.items())) + "  });\n", "  const REAL_DIR = 'av/img/cartas/';")
     bloque(os.path.join(RAIZ, "sw.js"), "  // rutina-diaria: inicio (lo escribe scripts/ilustraciones/rutina.py)", "  // rutina-diaria: fin",
-           "".join(f"  './av/img/cartas/{v}.webp',\n  './av/img/cartas/min/{v}.webp',\n" for _, v in sorted(arch.items())), "  './av/img/terrenos/prairie.webp',")
+           "".join(f"  './av/img/cartas/{v}.webp',\n  './av/img/cartas/min/{v}.webp',\n" for v in (c["archivo"] for _, c in sorted(r["cartas"].items(), key=lambda x: int(x[0])))), "  './av/img/terrenos/prairie.webp',")
     subprocess.run(["node", "scripts/inventario_arte.js"], cwd=RAIZ, check=True)
     if hechas:
         hoja = Image.new("RGB", (300 * min(4, len(hechas)), 400 * ((len(hechas) + 3) // 4)))
@@ -212,7 +214,7 @@ def procesar_portada(bandeja):
 def estado():
     r = leer(); C = catalogo(); con = [c for c in C if c["arte"]]; de_hoy = [i for i in r["intentos"] if i["fecha"] == hoy()]
     print(json.dumps({"fecha": hoy(), "imagenes_usadas_hoy": usados(r), "maximo_diario": MAX_DIA,
-        "hoy": [{k: v for k, v in i.items() if k != "descripcion"} for i in de_hoy], "con_ilustracion": len(con), "pendientes": len(C) - len(con),
+        "hoy": [{k: v for k, v in i.items() if k != "descripcion"} for i in de_hoy], "con_ilustracion": len(con), "a_la_espera_del_catalogo": [c["id"] for c in con if not c["en_juego"]], "pendientes": len(C) - len(con),
         "mejoras_hechas": sum(1 for v in r["cartas"].values() if v["trabajo"] == "mejora"),
         "mejoras_pendientes": [i for i in MEJORAS if str(i) not in r["cartas"]], "muestras_en_aprobacion": EN_APROBACION}, ensure_ascii=False, indent=1))
 

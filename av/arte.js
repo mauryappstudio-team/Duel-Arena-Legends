@@ -244,6 +244,7 @@
   Object.assign(REAL, {
     10: 'c10',
     13: 'c13',
+    17: 'c17',
     18: 'c18',
     19: 'c19',
     26: 'c26',
@@ -255,12 +256,18 @@
     62: 'c62',
     66: 'c66',
     68: 'c68',
+    75: 'c75',
     80: 'c80v2',
+    81: 'c81',
     83: 'c83',
+    85: 'c85',
     88: 'c88',
+    89: 'c89',
     90: 'c90',
+    91: 'c91',
     94: 'c94',
     100: 'c100',
+    110: 'c110',
     112: 'c112',
     115: 'c115',
     117: 'c117',
@@ -282,6 +289,8 @@
     182: 'c182',
   });
   // rutina-diaria: fin
+  // Cartas nuevas (201 en adelante): la rutina guarda su imagen, pero no conoce juego/cartas.js; se activan aquí al integrar.
+  Object.assign(REAL, { 203: 'c203', 210: 'c210', 211: 'c211', 212: 'c212' });
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
   // Muestra de dirección artística familiar (2026-12-20), pendiente de aprobación de Mauricio.
