@@ -40,9 +40,9 @@ test('el duelo usa el mazo del rival y conserva dificultad, LP y mazo del jugado
   assert.deepEqual(j.errores, []);
 });
 test('solo el jefe da un fragmento, una vez, y se avisa al ganar', () => {
-  const j = mesa(); vencer(j, 3); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 0); assert.doesNotMatch(j.els.goSub.textContent, /fragmento/);
-  vencer(j, 4); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 1); assert.match(j.els.goSub.textContent, /Nuevo fragmento del Sello: 1 de 10/);
-  vencer(j, 4); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 1); assert.doesNotMatch(j.els.goSub.textContent, /fragmento/);
+  const j = mesa(); const aviso = () => j.ej("DAL_FIN.html(DAL_FIN.resumen('p1',DAL_FIN.foto()))"); vencer(j, 3); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 0); assert.doesNotMatch(aviso(), /Fragmento/);
+  vencer(j, 4); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 1); assert.match(aviso(), /Fragmento del Sello: 1 de 10/);
+  vencer(j, 4); assert.equal(j.ej('DAL_CAMPANA.reunidos()'), 1); assert.doesNotMatch(aviso(), /Fragmento/);
   assert.deepEqual(j.errores, []);
 });
 test('perder contra el jefe no da el fragmento', () => {

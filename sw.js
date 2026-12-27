@@ -1,7 +1,7 @@
 // Service worker mínimo — solo existe para que el juego cumpla los
 // requisitos de instalación como PWA (manifest + service worker) y pueda
 // abrirse una vez sin conexión. No sabe nada de la lógica del juego.
-const CACHE_NAME = 'dal-shell-v19';
+const CACHE_NAME = 'dal-shell-v20';
 const APP_SHELL = [
   './',
   './index.html',
@@ -37,6 +37,8 @@ const APP_SHELL = [
   './juego/campana.css',
   './juego/historia.js',
   './juego/historia.css',
+  './juego/fin.js',
+  './juego/fin.css',
   './av/portada-img/fondo.webp',
   './av/portada-img/caballero.webp',
   './av/portada-img/hechicera.webp',

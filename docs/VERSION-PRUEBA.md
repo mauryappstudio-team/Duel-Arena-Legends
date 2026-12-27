@@ -1,9 +1,9 @@
-# Duel Arena Legends: versión de prueba 0.9.3
+# Duel Arena Legends: versión de prueba 0.9.4
 
-Rama `claude/version-prueba-0.9.3`: reúne las órdenes 932, 933, 935 y 936 (PR 26 a 29) y las ilustraciones del 27/12 (PR 21). Cambios: `docs/ORDEN-932.md`, `ORDEN-933.md`, `ORDEN-935.md` y `ORDEN-936.md`. La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
+Rama `claude/fin-de-duelo-20261227`: añade la pantalla de fin de duelo (`docs/FIN-DE-DUELO.md`) a la 0.9.3, que reúne las órdenes 932, 933, 935 y 936 (PR 26 a 29) y las ilustraciones del 27/12 (PR 21). Cambios: `docs/ORDEN-932.md`, `ORDEN-933.md`, `ORDEN-935.md` y `ORDEN-936.md`. La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
 
 ## Cómo se prepara
-1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.3-prueba` copia lo guardado en git y activa el perfil de prueba.
+1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.4-prueba` copia lo guardado en git y activa el perfil de prueba.
 2. `scripts/pruebas-firebase.json` se copia como `<carpeta>/firebase.json`.
 3. Desde esa carpeta: `firebase hosting:channel:deploy prueba --project duel-arena-pruebas --account <cuenta del estudio> --expires 30d`.
 
