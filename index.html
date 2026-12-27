@@ -69,6 +69,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    TÍTULO
 ══════════════════════════════ */
 #scr-title{background:radial-gradient(ellipse at 50% 30%,#1a0800,#06030f 70%);align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#titlePfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
 .tp{position:absolute;border-radius:50%;animation:tpFloat linear infinite;pointer-events:none;}
 .title-wrap{position:relative;z-index:2;text-align:center;padding:20px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .t-sword{font-size:clamp(50px,13vw,80px);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 28px rgba(255,120,0,.9));display:block;margin-bottom:6px;}
@@ -7223,6 +7224,9 @@ function spawnParticles(){
   const c=$('titlePfx'); if(!c) return;
   const cols=['#ff6600','#ffcc00','#ff9900','#ff3300'];
   setInterval(()=>{
+    // La portada ilustrada las tapa por completo; fuera del inicio tampoco se ven
+    const scr=$('scr-title');
+    if(document.hidden || !scr.classList.contains('active') || scr.classList.contains('pt-activa')) return;
     const p=document.createElement('div');
     const sz=3+Math.random()*9;
     const col=cols[Math.floor(Math.random()*cols.length)];

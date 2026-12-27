@@ -9,7 +9,7 @@ const path = require('node:path');
 const P = require('../../av/portada.js');
 const out = process.argv[2] || 'docs/capturas/915';
 const url = process.env.DAL_URL || 'http://127.0.0.1:8790/index.html';
-const guardado = { starterDeckId: 'dragons', cardCopies: { 1: 2, 67: 1, 9: 1 }, coins: 32500, gems: 1240, wins: 14, losses: 6, rankPts: 720, tutorialDone: true };
+const guardado = { starterDeckId: 'dragons', cardCopies: Object.fromEntries(Array.from({ length: 224 }, (_, i) => [i + 1, 3])), coins: 32500, gems: 1240, wins: 14, losses: 6, rankPts: 720, tutorialDone: true };
 const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], logotipo: [1000, 500], 'marco-temporada': [1200, 300], estandartes: [600, 500], criaturas: [1000, 500], 'boton-y-barra': [1200, 500] };
 
 (async () => {
@@ -56,7 +56,7 @@ const TAM = { fondo: [900, 1600], caballero: [600, 900], hechicera: [600, 900], 
     }
     await p.locator('.pt-temp').tap(); ok(await activa(p) === 'battlepass', 'banner → pase de batalla');
     await p.evaluate(() => { PLAYER.dificultad = 'medium'; goTo('title'); });
-    await p.locator('#ptRapido').tap(); await p.waitForTimeout(400);
+    await p.locator('#ptRapido').tap(); await p.waitForFunction(() => document.querySelector('.screen.active').id === 'scr-battle', null, { timeout: 5000 });
     ok(await activa(p) === 'battle' && await p.evaluate(() => G.difficulty === 'medium' && G.board.length === 7 && G.board.every((f) => f.length === 7)), 'duelo rápido: empieza con la dificultad guardada en tablero 7×7');
     await p.context().close();
 
