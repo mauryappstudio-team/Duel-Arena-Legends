@@ -3890,15 +3890,16 @@ function checkDeckEmpty() {
 
   if(p1Empty || p2Empty){
     G.finPendiente = true;
+    const partida = G, cerrar = w => setTimeout(()=>{ if(G===partida) endGame(w); }, 1500);
     if(G.p1LP > G.p2LP){
       setBlog('🏆 FIN DE MAZO',`¡Tus cartas se agotaron! Ganas con ${G.p1LP} LP vs ${G.p2LP} LP.`,'bb-ok');
-      setTimeout(()=>endGame('p1'), 1500);
+      cerrar('p1');
     } else if(G.p2LP > G.p1LP){
       setBlog('💀 FIN DE MAZO',`Cartas agotadas. El rival gana con ${G.p2LP} LP vs ${G.p1LP} LP.`,'bb-atk');
-      setTimeout(()=>endGame('p2'), 1500);
+      cerrar('p2');
     } else {
       setBlog('🤝 EMPATE',`¡Ambos tienen ${G.p1LP} LP! Es un empate.`,'bb-info');
-      setTimeout(()=>endGame('draw'), 1500);
+      cerrar('draw');
     }
     return true;
   }
@@ -4919,6 +4920,7 @@ function checkAdjacentTraps(r, c, player) { return DAL_TRAMPAS.alAcercarse(playe
 // ══════════════════════════════════════════════════
 // Un ataque completo (avance, trampas, combate y ocupación) es una sola acción
 function accionAtaque(v, fr, fc, f) {
+  if(G.gameOver) return; // un duelo terminado no admite más combates
   const x = G.board[fr][fc];
   return DAL_TRAMPAS.enAccion(v, f, {sinCerca: cruzaSinTrampas(x.piece && x.piece.card, x.terrain)});
 }
@@ -5634,10 +5636,10 @@ function applyTurnEffects() {
     if(m.card.id===73){ const cnt=G.p1Mons.filter(x=>x.card.monType==='zombie').length; if(cnt>0){ G.p2LP=Math.max(0,G.p2LP-150*cnt); spawnDmgFx(G.p2Pos.r,G.p2Pos.c,150*cnt,'p2'); setBlog('💀 LICH MENOR',`${150*cnt} daño (${cnt} no-muertos).`,'bb-atk'); } }
     // id:91 Dríada del Bosque → +150 LP en hábitat
     // id:91 Dríada del Bosque → +50 LP en hábitat, máx 6 turnos (300 total)
-    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; G.p1LP=Math.min(4000,G.p1LP+50); setBlog('🌿 DRÍADA',`+50 LP (${m._driadaTurns}/6 turnos).`,'bb-ok'); } }
+    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; DAL_EFECTOS.curar('p1',50); setBlog('🌿 DRÍADA',`+50 LP (${m._driadaTurns}/6 turnos).`,'bb-ok'); } }
     // id:75 Espíritu del Mar → +200 LP en océano
     // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos (300 total)
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p1LP=Math.min(4000,G.p1LP+50); setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); } }
+    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; DAL_EFECTOS.curar('p1',50); setBlog('🌊 ESPÍRITU',`+50 LP (${m._espirituTurns}/6 turnos).`,'bb-ok'); } }
     // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
     if(m.card.id===82){ 
       if((m._trollTurns||0)<3){
@@ -5661,9 +5663,9 @@ function applyTurnEffects() {
     // id:73 Lich Menor → 150 LP × no-muertos del rival
     if(m.card.id===73){ const cnt=G.p2Mons.filter(x=>x.card.monType==='zombie').length; if(cnt>0){ G.p1LP=Math.max(0,G.p1LP-150*cnt); spawnDmgFx(G.p1Pos.r,G.p1Pos.c,150*cnt,'p1'); setBlog('💀 LICH MENOR RIVAL',`${150*cnt} daño (${cnt} no-muertos rivales).`,'bb-atk'); } }
     // id:91 Dríada del Bosque → +50 LP en hábitat, máx 6 turnos
-    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; G.p2LP=Math.min(4000,G.p2LP+50); } }
+    if(m.card.id===91){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(inHabitat(m.card,terrain)&&(m._driadaTurns||0)<6){ m._driadaTurns=(m._driadaTurns||0)+1; DAL_EFECTOS.curar('p2',50); } }
     // id:75 Espíritu del Mar → +50 LP en océano, máx 6 turnos
-    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; G.p2LP=Math.min(4000,G.p2LP+50); } }
+    if(m.card.id===75){ const terrain=G.board[m.r]?.[m.c]?.terrain; if(terrain?.id==='ocean'&&(m._espirituTurns||0)<6){ m._espirituTurns=(m._espirituTurns||0)+1; DAL_EFECTOS.curar('p2',50); } }
     // id:82 Troll de Montaña → +150 ATK/DEF por turno, máx 3 turnos (+450)
     if(m.card.id===82){
       if((m._trollTurns||0)<3){

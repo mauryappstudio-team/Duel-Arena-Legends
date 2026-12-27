@@ -54,7 +54,8 @@
     G[j + 'LP'] = Math.max(0, G[j + 'LP'] - n);
     const p = op.r === undefined ? G[j + 'Pos'] : op;
     spawnDmgFx(p.r, p.c, n, j);
-    if (op.combate && !op.rebote) {
+    // Si este golpe ya dejó a j en 0, el duelo terminó: su trampa no responde
+    if (op.combate && !op.rebote && G[j + 'LP'] > 0) {
       const f = campo(j).find((x) => x.card.special === 'reflect');
       if (f && puede(j) && consumir(f, j, 'Devuelve el daño del combate')) {
         quitarLP(otro(j), n, { rebote: true });
@@ -161,7 +162,7 @@
     dmgMirror: { en: 'cerca', hacer: (x) => { est().espejo[x.o] = true; return '¡el próximo daño se devolverá!'; } },
     fog: { en: 'cerca', hacer: (x) => { campo(x.o).forEach((f) => { f.revealed = false; }); est().niebla[x.o] = G.turn === x.v ? 2 : 1; return '¡las cartas boca abajo no se pueden revelar!'; } },
     echo: { en: 'cerca', si: (x) => { const k = est().ultima[x.o]; return !!k && sirve({ ...x, card: k }); }, hacer: (x) => { const k = est().ultima[x.o]; const d = T[clave(k)]; const msg = d.hacer({ ...x, card: k }); x.frenaEco = !!d.frena; x.paraEco = !!d.para; return `repite ${k.name}: ${msg}`; } },
-    devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
+    devilPact: { en: 'cerca', si: (x) => G[x.v + 'LP'] > 0 && G[x.v + 'LP'] < 500 && mons(x.v).length > 0, hacer: (x) => { const n = afectables(x.v, x.card).slice().filter((m) => destruir(m.r, m.c, x.card)).length; G[x.v + 'LP'] = Math.min(START_LP, G[x.v + 'LP'] + 1500); return `¡+1500 LP para el rival, que pierde ${n} monstruos!`; } },
 
     bottomless: { en: 'ataque', monstruo: 1, frena: 1, si: (x) => x.p.card.atk >= 1500 && ef(x.p.card) !== 65, hacer: (x) => { destruir(x.pr, x.pc, x.card); return '¡el atacante cae y es destruido!'; } },
     lightBarrier: { en: 'ataque', frena: 1, hacer: () => '¡ataque negado!' },

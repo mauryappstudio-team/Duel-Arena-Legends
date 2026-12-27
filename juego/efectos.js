@@ -102,7 +102,8 @@
     if (yo(j)) sfx('draw');
     return true;
   }
-  function curar(j, n) { const a = G[j + 'LP']; G[j + 'LP'] = Math.max(a, Math.min(START_LP, a + n)); return G[j + 'LP'] - a; }
+  // Con 0 LP el duelo ya está perdido: ninguna curación lo devuelve
+  function curar(j, n) { const a = G[j + 'LP']; if (a <= 0) return 0; G[j + 'LP'] = Math.max(a, Math.min(START_LP, a + n)); return G[j + 'LP'] - a; }
   // Mueve cualquier pieza, monstruo o carta de campo
   function llevar(p, r, c, nr, nc) {
     const reg = p.type === 'monster' ? monEn(p.player, r, c) : campo(p.player).find((f) => f.r === r && f.c === c);
