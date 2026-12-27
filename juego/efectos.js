@@ -26,8 +26,13 @@
   const monEn = (j, r, c) => mons(j).find((m) => m.r === r && m.c === c);
   const yo = (j) => j === 'p1';
   const T = () => root.DAL_TRAMPAS;
+  const H = () => root.DAL_HISTORIAL;
+  const ref = (p, r, c) => H().pieza(p, r, c);
   const mem = () => (G.efectos = G.efectos || { ultimo: {} });
-  const avisa = (t, m, cls = 'bb-info') => setBlog(t, m, cls);
+  // avisa: también queda en el historial. dice: solo en pantalla, cuando el
+  // historial ya lo registra como cambio de LP o como resultado del ataque.
+  const dice = (t, m, cls = 'bb-info') => setBlog(t, m, cls);
+  const avisa = (t, m, cls) => { H().ev('efecto', { texto: m }); dice(t, m, cls); };
   // El nombre de una carta oculta del rival no se dice nunca
   const nombre = (p) => (p.type === 'avatar' ? (yo(p.player) ? 'Tu avatar' : 'El avatar rival') : p.facedown && !yo(p.player) ? 'Un monstruo oculto' : p.card.name);
   // Turnos que debe durar un contador (baja al empezar el turno de p1) para
@@ -54,41 +59,45 @@
     const k = p.card; const id = ef(k); const j = p.player; const o = otro(j);
     const turno = op.turno || S.turn; const t = op.terreno || S.board[r][c].terrain; const base = k.atk;
     const cuenta = (f) => aliados(S, j, r, c, op, f);
-    let v = base + (p.boosted || 0);
-    if (op.ataca && R.enHabitat(k, t)) v += Math.floor(base * 0.2);
-    if (op.ataca && id === 12 && p.justSummoned) v += 500;
-    if (op.ataca && id === 74 && S.turnNum === 1 && yo(j)) v += 800;
-    if (id === 84 && S.turnNum === 1) v += base;
-    if (id === 20) v += 200 * cuenta((m) => m.card.monType === 'zombie');
-    if (id === 24) v += 100 * cuenta((m) => m.card.id === 24);
-    if (id === 96) v += 200 * cuenta((m) => m.card.monType === 'dragon');
-    if (id === 108 && cuenta((m) => m.card.id === 108)) v += 150;
-    if (cuenta((m) => ef(m.card) === 62)) v += 300;
-    if (id === 97 && turno !== j) v += 200;
-    if (id === 156 && t.id === 'ocean') v += 300;
-    if (id === 157 && S[o + 'LP'] > S[j + 'LP']) v += 200;
-    if (id === 159) v += 150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'mountain').length;
-    if (id === 178 && t.id === 'volcano') v += 200;
-    if (id === 212 && cuenta((m) => m.card.habitat === 'forest' && junto(m, r, c))) v += 150;
-    v += esmeralda(S, j, k, r, c, op);
+    const orig = op.partes ? (CARDS.find((x) => x.id === k.id) || k).atk : base;
+    let v = 0; const mas = (n, txt) => { v += n; if (op.partes && n) op.partes.push({ n, t: txt }); };
+    mas(orig, 'base'); mas(base - orig, 'cambios en la carta'); mas(p.boosted || 0, 'refuerzo del turno');
+    if (op.ataca && R.enHabitat(k, t)) mas(Math.floor(base * 0.2), 'hábitat');
+    if (op.ataca && id === 12 && p.justSummoned) mas(500, 'recién invocado');
+    if (op.ataca && id === 74 && S.turnNum === 1 && yo(j)) mas(800, 'primer turno');
+    if (id === 84 && S.turnNum === 1) mas(base, 'primer turno');
+    if (id === 20) mas(200 * cuenta((m) => m.card.monType === 'zombie'), 'no-muertos aliados');
+    if (id === 24) mas(100 * cuenta((m) => m.card.id === 24), 'manada');
+    if (id === 96) mas(200 * cuenta((m) => m.card.monType === 'dragon'), 'dragones aliados');
+    if (id === 108 && cuenta((m) => m.card.id === 108)) mas(150, 'pareja');
+    if (cuenta((m) => ef(m.card) === 62)) mas(300, 'aliado que refuerza');
+    if (id === 97 && turno !== j) mas(200, 'turno rival');
+    if (id === 156 && t.id === 'ocean') mas(300, 'en océano');
+    if (id === 157 && S[o + 'LP'] > S[j + 'LP']) mas(200, 'el rival tiene más LP');
+    if (id === 159) mas(150 * vecinas(r, c).filter(([a, b]) => S.board[a][b].terrain.id === 'mountain').length, 'montañas contiguas');
+    if (id === 178 && t.id === 'volcano') mas(200, 'en volcán');
+    if (id === 212 && cuenta((m) => m.card.habitat === 'forest' && junto(m, r, c))) mas(150, 'aliado de Bosque contiguo');
+    mas(esmeralda(S, j, k, r, c, op), 'Dragón Esmeralda');
     if (id === 100 && turno === j) {
       // Turno del rival inmediatamente anterior a este
       const ult = yo(j) ? S.turnNum - 1 : S.turnNum;
-      if (p.atacadaEn !== ult && (yo(j) ? p.desde <= ult : p.desde < ult)) v += 300;
+      if (p.atacadaEn !== ult && (yo(j) ? p.desde <= ult : p.desde < ult)) mas(300, 'no fue atacado');
     }
-    v -= 200 * S[o + 'Mons'].filter((m) => ef(m.card) === 168 && junto(m, r, c) && !(op.soloVistos && S.board[m.r][m.c].piece.facedown)).length;
+    mas(-200 * S[o + 'Mons'].filter((m) => ef(m.card) === 168 && junto(m, r, c) && !(op.soloVistos && S.board[m.r][m.c].piece.facedown)).length, 'rival contiguo que debilita');
     return Math.max(0, v);
   }
   function valorDef(S, p, r, c, op = {}) {
     const k = p.card; const id = ef(k); const j = p.player; const t = S.board[r][c].terrain; const turno = op.turno || S.turn;
-    let v = k.def + (R.enHabitat(k, t) ? Math.floor(k.def * 0.2) : 0);
-    if (id === 16 && turno !== j) v += 300;
-    if (id === 97 && turno !== j) v += 200;
-    if (id === 104 && vecinas(r, c).some(([a, b]) => S.board[a][b].terrain.id === 'earth')) v += 200;
-    if (id === 202 && t.id === 'ocean') v += 200;
-    v += 100 * aliados(S, j, r, c, op, (m) => ef(m.card) === 210 && junto(m, r, c) && S.board[m.r][m.c].terrain.id === 'forest');
-    v += esmeralda(S, j, k, r, c, op);
-    if (t.id === 'earth') v += 200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 98 && junto(m, r, c));
+    const orig = op.partes ? (CARDS.find((x) => x.id === k.id) || k).def : k.def;
+    let v = 0; const mas = (n, txt) => { v += n; if (op.partes && n) op.partes.push({ n, t: txt }); };
+    mas(orig, 'base'); mas(k.def - orig, 'cambios en la carta'); mas(R.enHabitat(k, t) ? Math.floor(k.def * 0.2) : 0, 'hábitat');
+    if (id === 16 && turno !== j) mas(300, 'turno rival');
+    if (id === 97 && turno !== j) mas(200, 'turno rival');
+    if (id === 104 && vecinas(r, c).some(([a, b]) => S.board[a][b].terrain.id === 'earth')) mas(200, 'junto a tierra');
+    if (id === 202 && t.id === 'ocean') mas(200, 'en océano');
+    mas(100 * aliados(S, j, r, c, op, (m) => ef(m.card) === 210 && junto(m, r, c) && S.board[m.r][m.c].terrain.id === 'forest'), 'aliado contiguo');
+    mas(esmeralda(S, j, k, r, c, op), 'Dragón Esmeralda');
+    if (t.id === 'earth') mas(200 * aliados(S, j, r, c, op, (m) => ef(m.card) === 98 && junto(m, r, c)), 'aliado contiguo');
     return Math.max(0, v);
   }
   const resiste = (S, p, r, c, op) => (p.mode === 'atk' ? valorAtk(S, p, r, c, op) : valorDef(S, p, r, c, op));
@@ -103,7 +112,7 @@
     return true;
   }
   // Con 0 LP el duelo ya está perdido: ninguna curación lo devuelve
-  function curar(j, n) { const a = G[j + 'LP']; if (a <= 0) return 0; G[j + 'LP'] = Math.max(a, Math.min(START_LP, a + n)); return G[j + 'LP'] - a; }
+  function curar(j, n, por, efecto) { const a = G[j + 'LP']; return a <= 0 ? 0 : T().ponerLP(j, Math.max(a, Math.min(START_LP, a + n)), { clase: 'curacion', por, efecto, bruto: n }); }
   // Mueve cualquier pieza, monstruo o carta de campo
   function llevar(p, r, c, nr, nc) {
     const reg = p.type === 'monster' ? monEn(p.player, r, c) : campo(p.player).find((f) => f.r === r && f.c === c);
@@ -143,9 +152,9 @@
   }
   // Daño de un efecto a un monstruo: su dueño pierde esos LP y se destruye
   // si el daño supera lo que resiste (igual que trampas y Lluvia de Flechas)
-  function golpear(p, r, c, n) {
+  function golpear(p, r, c, n, por) {
     const cae = n > resiste(G, p, r, c);
-    T().quitarLP(p.player, n, { r, c });
+    T().quitarLP(p.player, n, { r, c, por, efecto: 'Daño al monstruo que lo destruyó' });
     if (cae) destroyPiece(p.player, r, c);
   }
   function acabado() {
@@ -211,7 +220,7 @@
       mons(o).forEach((m) => { const q = pieza(m.r, m.c); if (q.facedown) q.asomada = true; });
       avisa('🔮 ORÁCULO', `${nombre(p)} ve todas las cartas boca abajo durante este turno.`, 'bb-magic');
     },
-    107: (j, p) => { avisa('✨ SACERDOTE', `${nombre(p)}: +${curar(j, 200)} LP.`, 'bb-ok'); },
+    107: (j, p, r, c) => { dice('✨ SACERDOTE', `${nombre(p)}: +${curar(j, 200, ref(p, r, c), 'Al ser invocado')} LP.`, 'bb-ok'); },
     160: (j) => { // Alquimista
       const mano = G[j + 'Hand']; const magias = mano.filter((k) => k.type === 'spell');
       if (!magias.length) return;
@@ -288,7 +297,7 @@
     delete p.card.ef;
     if (G.turn === j) { G.caidos = G.caidos || { p1: [], p2: [] }; G.caidos[j].push({ r, c }); } // Jinete Espectral
     if (id === 86) { G._bloqueo = { r, c, n: 2 }; avisa('🟤 BARRO', 'La casilla queda bloqueada hasta el fin del próximo turno.', 'bb-info'); }
-    if (id === 114) { T().quitarLP(o, 150); avisa('🐸 VENENO', 'Sapo Venenoso: 150 LP perdidos por veneno.', 'bb-atk'); }
+    if (id === 114) { T().quitarLP(o, 150, { por: H().carta(j, p.card, r, c), efecto: 'Al ser destruido' }); dice('🐸 VENENO', 'Sapo Venenoso: 150 LP perdidos por veneno.', 'bb-atk'); }
     if (id === 179) despues(() => { // Poltergeist
       const l = ocultasDe(o).filter((q) => movible(q.p)).map((q) => ({ ...q, d: vecinas(q.r, q.c).filter(([a, b]) => libre(a, b)) })).filter((q) => q.d.length);
       if (!l.length) return;
@@ -315,8 +324,12 @@
   // `salida`: terreno donde empezó el ataque; si avanzó una casilla para llegar,
   // conserva los bonos del terreno del que salió.
   function combate(v, fr, fc, tr, tc, desviado, salida) {
+    const A = pieza(fr, fc); const h = H(); const abierto = h.abierto('ataque');
+    const s = abierto || h.ev('ataque', { carta: ref(A, fr, fc), desde: { r: fr, c: fc } });
+    s.objetivo = ref(pieza(tr, tc), tr, tc); if (desviado) s.desviado = true;
+    const f = () => resolver(v, fr, fc, tr, tc, desviado, salida || G.board[fr][fc].terrain, s);
     enCombate++;
-    try { resolver(v, fr, fc, tr, tc, desviado, salida || G.board[fr][fc].terrain); } finally { enCombate--; }
+    try { if (abierto) f(); else h.con(s, f); } finally { enCombate--; }
     if (!enCombate) { const l = pendientes; pendientes = []; if (!G.gameOver) l.forEach((f) => f()); }
     return acabado();
   }
@@ -332,7 +345,7 @@
     }
     mem().ultimo[j] = { id, name: p.card.name };
     destroyPiece(j, r, c); sfx('destroy');
-    if (id === 22) T().quitarLP(o, 100);
+    if (id === 22) T().quitarLP(o, 100, { por: H().carta(j, p.card, r, c), efecto: 'Al ser destruido en combate' });
     if (id === 14) spawnFantasmaOnDeath(j, r, c);
     if (por && por.type === 'monster' && pieza(pr, pc) === por) {
       const n = alcanzaTurno(por.player);
@@ -341,7 +354,7 @@
       if (id === 10) { congelar(por, n); avisa('❄️ HIELO', `${nombre(por)} queda congelado en su próximo turno.`, 'bb-atk'); }
       if (id === 106) { por.sinAtacar = n; por.sinAtacarEn = G.turnNum; avisa('🟢 ESLIME', `${nombre(por)} no podrá atacar en su próximo turno.`, 'bb-atk'); }
       if (id === 162) { por.slowed = Math.max(por.slowed || 0, n); por.slowedEn = G.turnNum; avisa('🐍 BASILISCO', `${nombre(por)} no podrá moverse en su próximo turno.`, 'bb-atk'); }
-      if (id === 105) { avisa('⚡ PEZ ELÉCTRICO', `200 de daño a ${nombre(por)}.`, 'bb-atk'); golpear(por, pr, pc, 200); }
+      if (id === 105) { dice('⚡ PEZ ELÉCTRICO', `200 de daño a ${nombre(por)}.`, 'bb-atk'); golpear(por, pr, pc, 200, H().carta(j, p.card, r, c)); }
       alMatar(por, pr, pc);
     }
     copiar(o);
@@ -352,18 +365,19 @@
     if (pieza(r, c) !== k) return;
     const j = k.player; const id = ef(k.card);
     if (id === 7 && robar(j)) avisa('🧙 ARCANO', `${nombre(k)} roba 1 carta.`, 'bb-magic');
-    if (id === 19) { const p = otro(j) + 'Poison'; G[p] = (G[p] || 0) + 200; avisa('🐍 VENENO', 'Envenenado: -200 LP por turno.', 'bb-atk'); }
-    if (id === 206) { T().quitarLP(otro(j), 150); avisa('🦎 SALAMANDRA', `${nombre(k)}: el rival pierde 150 LP.`, 'bb-atk'); }
+    if (id === 19) { const p = otro(j) + 'Poison'; G[p] = (G[p] || 0) + 200; (G.venenos = G.venenos || {})[p] = ref(k, r, c); avisa('🐍 VENENO', 'Envenenado: -200 LP por turno.', 'bb-atk'); }
+    if (id === 206) { T().quitarLP(otro(j), 150, { por: ref(k, r, c), efecto: 'Al destruir un monstruo' }); dice('🦎 SALAMANDRA', `${nombre(k)}: el rival pierde 150 LP.`, 'bb-atk'); }
     if (id === 61) { const m = monEn(j, r, c); k.card.atk += 500; if (m && m.card !== k.card) m.card.atk = k.card.atk; avisa('🐲 HIDRA', `${nombre(k)} gana +500 ATK.`, 'bb-ok'); }
   }
 
-  function resolver(v, fr, fc, tr, tc, desviado, salida) {
+  function resolver(v, fr, fc, tr, tc, desviado, salida, suceso) {
     const o = otro(v); const A = pieza(fr, fc); const D = pieza(tr, tc);
     const esMon = A.type === 'monster'; const ida = esMon ? ef(A.card) : 0;
     const estabaOculta = oculta(D); let avanzo = false; let mato = false;
     // Ninja Sombrío ataca sin mostrar su carta
     if (!(ida === 71 && A.facedown)) revelarPieza(A);
     revelarPieza(D);
+    suceso.carta = ref(A, fr, fc); suceso.objetivo = ref(D, tr, tc);
     const quieto = desviado || Math.abs(fr - tr) + Math.abs(fc - tc) > 1;
     const hab = esMon && R.enHabitat(A.card, salida);
     const activo = (x) => { A.acted = x; const m = monDeA(); if (m) m.acted = x; };
@@ -372,23 +386,28 @@
     if (esMon) { A.ataco = true; A.golpes = (A.golpes || 0) + 1; activo(true); }
     // El bono de arena sigue aplicándose solo cuando ataca el jugador
     const arena = (k, s) => (yo(v) && k ? getArenaCombatBonus(k, s) : 0);
-    let atk = esMon ? valorAtk(G, A, fr, fc, { ataca: true, terreno: salida }) + arena(A.card, 'atk') : 500;
+    const partes = []; const zona = esMon ? arena(A.card, 'atk') : 0;
+    let atk = esMon ? valorAtk(G, A, fr, fc, { ataca: true, terreno: salida, partes }) + zona : 500;
+    if (!esMon) partes.push({ n: 500, t: 'avatar' }); if (zona) partes.push({ n: zona, t: 'zona de batalla' });
     const extra = (ida === 1 ? 300 : 0) + (ida === 15 ? 200 : 0) + (ida === 69 && hab ? 400 : 0);
+    suceso.atk = { partes, total: atk };
     sfx('attack', { reino: esMon && !A.facedown ? A.card.habitat : null }); // una carta oculta no delata su reino
-    const herir = (n) => { // daño de combate al rival
-      const hecho = T().quitarLP(o, n, { combate: true, r: tr, c: tc });
+    const herir = (n, formula) => { // daño de combate al rival
+      const hecho = T().quitarLP(o, n, { combate: true, r: tr, c: tc, clase: D.type === 'avatar' ? 'directo' : 'combate', por: suceso.carta, formula });
       if (yo(v) && hecho) trackMission('damage', hecho);
-      if (ida === 99 && hecho) avisa('🦇 VAMPIRO', `${nombre(A)} recupera ${curar(v, Math.floor(hecho / 2))} LP.`, 'bb-ok');
+      if (ida === 99 && hecho) dice('🦇 VAMPIRO', `${nombre(A)} recupera ${curar(v, Math.floor(hecho / 2), suceso.carta, 'Mitad del daño hecho')} LP.`, 'bb-ok');
     };
     const otraVez = (sinMover) => {
       if (!esMon || G.gameOver || !donde() || A.frozen > 0 || A.sinAtacar > 0) return;
       A.ataco = false; if (sinMover) A.movio = true; activo(false);
     };
 
+    const masEfecto = extra ? ` + ${extra} por su efecto` : '';
     if (D.type === 'avatar') {
-      if (G[o + 'Shield']) { G[o + 'Shield'] = false; avisa('🛡 BLOQUEADO', yo(v) ? 'El escudo arcano del rival bloqueó el ataque.' : 'Tu escudo bloqueó el ataque.', 'bb-magic'); } else {
-        avisa(yo(v) ? '⚔ ATAQUE DIRECTO' : '⚔ IA ATACA', `¡${nombre(A)} inflige ${atk + extra} de daño directo!`, 'bb-atk');
-        herir(atk + extra);
+      if (G[o + 'Shield']) { G[o + 'Shield'] = false; suceso.resultado = 'Bloqueado por el escudo'; dice('🛡 BLOQUEADO', yo(v) ? 'El escudo arcano del rival bloqueó el ataque.' : 'Tu escudo bloqueó el ataque.', 'bb-magic'); } else {
+        suceso.resultado = `Golpea al avatar: ${atk + extra}`;
+        dice(yo(v) ? '⚔ ATAQUE DIRECTO' : '⚔ IA ATACA', `¡${nombre(A)} inflige ${atk + extra} de daño directo!`, 'bb-atk');
+        herir(atk + extra, `${atk} ATK${masEfecto}`);
       }
       seguir(); return;
     }
@@ -401,10 +420,13 @@
     function valor(x) { return x.p.facedown ? 0 : resiste(G, x.p, x.r, x.c); }
     if (ida === 17) { T().cambiar(D, md, 'atk', -400, { j: v, n: 1 }); }
     if (ida === 166) { T().cambiar(D, md, 'def', -300); avisa('🌋 COLOSO', `${nombre(D)} pierde 300 DEF permanente.`, 'bb-atk'); }
-    let def = resiste(G, D, tr, tc) + arena(D.card, D.mode);
-    if (esMon && caza(A.card, D.card)) atk *= 2;
-    if (esMon && caza(D.card, A.card)) def *= 2;
-    if (idd === 4 && atk < 2000) atk = Math.floor(atk * 0.5);
+    const pd = []; const za = arena(D.card, D.mode);
+    let def = resiste(G, D, tr, tc, { partes: pd }) + za; if (za) pd.push({ n: za, t: 'zona de batalla' });
+    const nota = (l, antes, n, t) => { if (n !== antes) l.push({ n: n - antes, t }); return n; };
+    if (esMon && caza(A.card, D.card)) atk = nota(partes, atk, atk * 2, 'doble contra dragones');
+    if (esMon && caza(D.card, A.card)) def = nota(pd, def, def * 2, 'doble contra dragones');
+    if (idd === 4 && atk < 2000) atk = nota(partes, atk, Math.floor(atk * 0.5), 'mitad por el efecto del defensor');
+    suceso.atk.total = atk; suceso.def = { dato: D.mode === 'atk' ? 'ATK del defensor' : 'DEF del defensor', partes: pd, total: def };
 
     const facil = (a, b) => caza(a, b) && b.lv <= 6;
     let gana = Math.sign(atk - def);
@@ -416,12 +438,13 @@
     if (gana > 0) {
       const dmg = (ida === 67 ? atk : Math.max(0, atk - def)) + extra;
       const enAtk = D.mode === 'atk';
-      if (idd === 23 && ida !== 67 && atk < D.card.def) avisa('🪨 ESCUDO', '¡Golem Pequeño resistió con su DEF!', 'bb-info');
+      if (idd === 23 && ida !== 67 && atk < D.card.def) { suceso.resultado = 'El defensor resiste con su DEF'; dice('🪨 ESCUDO', '¡Golem Pequeño resistió con su DEF!', 'bb-info'); }
       else {
         mato = matar(o, tr, tc, A, fr, fc);
-        if (mato) { avisa(yo(v) ? '⚔ VICTORIA' : '⚔ IA', `${nombre(A)} destruyó a ${D.card.name}.`, 'bb-atk'); if (yo(v)) trackMission('kills'); }
+        suceso.resultado = mato ? 'Gana el atacante' : 'Gana el atacante, pero el defensor renace';
+        if (mato) { dice(yo(v) ? '⚔ VICTORIA' : '⚔ IA', `${nombre(A)} destruyó a ${D.card.name}.`, 'bb-atk'); if (yo(v)) trackMission('kills'); }
       }
-      if (ida === 67 || enAtk) herir(dmg); else if (extra) herir(extra);
+      if (ida === 67 || enAtk) herir(dmg, ida === 67 ? `${atk} ATK, ignora al defensor` : `${atk} ATK − ${def} del defensor${masEfecto}`); else if (extra) herir(extra, `${extra} por su efecto`);
       if (mato && estabaOculta) minero();
       if (mato && !quieto && pieza(fr, fc) === A && libre(tr, tc)) avanzar();
       const d = donde();
@@ -429,20 +452,22 @@
     } else if (gana < 0) {
       if (esMon) {
         const murio = matar(v, fr, fc, D, tr, tc);
-        avisa(yo(v) ? '⚔ DERROTA' : '⚔ RECHAZADO', murio ? `${A.card.name} fue destruido.` : `${A.card.name} resiste.`, 'bb-atk');
+        suceso.resultado = murio ? 'Gana el defensor: el atacante es destruido' : 'Gana el defensor: el atacante renace';
+        dice(yo(v) ? '⚔ DERROTA' : '⚔ RECHAZADO', murio ? `${A.card.name} fue destruido.` : `${A.card.name} resiste.`, 'bb-atk');
         if (idd === 88 && murio) { D.boosted = (D.boosted || 0) + 400; if (md) md.boosted = D.boosted; avisa('🐻 BERSERKER', `${D.card.name} sobrevivió: +400 ATK hasta el fin de su próximo turno.`, 'bb-ok'); }
-      } else avisa('⚔ REBOTE', `${nombre(A)} fue repelido.`, 'bb-atk');
-      T().quitarLP(v, Math.max(0, def - atk), { combate: true, r: fr, c: fc });
+      } else { suceso.resultado = 'El avatar es repelido'; dice('⚔ REBOTE', `${nombre(A)} fue repelido.`, 'bb-atk'); }
+      T().quitarLP(v, Math.max(0, def - atk), { combate: true, r: fr, c: fc, clase: 'reflejado', por: ref(D, tr, tc), formula: `${def} del defensor − ${atk} ATK` });
     } else {
-      avisa('⚔ EMPATE', esMon ? 'Ambos monstruos se destruyen.' : `${D.card.name} es destruido.`, 'bb-atk');
+      suceso.resultado = esMon ? 'Empate: ambos caen' : 'Empate: cae el defensor';
+      dice('⚔ EMPATE', esMon ? 'Ambos monstruos se destruyen.' : `${D.card.name} es destruido.`, 'bb-atk');
       if (esMon) matar(v, fr, fc, null);
       mato = matar(o, tr, tc, null);
       if (mato && estabaOculta) minero();
     }
 
     // Defensores que responden al ataque
-    if (idd === 70 && D.mode === 'def' && pieza(tr, tc) === D) { T().quitarLP(v, 300, { r: fr, c: fc }); avisa('💎 REBOTE', 'Golem de Cristal devuelve 300 de daño.', 'bb-info'); }
-    if (idd === 213 && pieza(tr, tc) === D && !G.gameOver) avisa('🌳 ENT', `Ent Centenario resiste: +${curar(o, 100)} LP.`, 'bb-ok');
+    if (idd === 70 && D.mode === 'def' && pieza(tr, tc) === D) { T().quitarLP(v, 300, { r: fr, c: fc, clase: 'reflejado', por: ref(D, tr, tc), efecto: 'Rebote al resistir en Defensa' }); dice('💎 REBOTE', 'Golem de Cristal devuelve 300 de daño.', 'bb-info'); }
+    if (idd === 213 && pieza(tr, tc) === D && !G.gameOver) dice('🌳 ENT', `Ent Centenario resiste: +${curar(o, 100, ref(D, tr, tc), 'Al resistir un ataque')} LP.`, 'bb-ok');
     // Arponero Abisal: a quien ataca, si sigue en el tablero
     if (ida === 203 && pieza(tr, tc) === D && D.type === 'monster') { D.slowed = Math.max(D.slowed || 0, alcanzaTurno(o)); D.slowedEn = G.turnNum; avisa('🔱 ARPÓN', `${nombre(D)} no podrá moverse en su próximo turno.`, 'bb-atk'); }
     if (esMon && donde()) {
@@ -457,13 +482,13 @@
       if (atk > res) {
         const d = donde();
         if (matar(o, segundo.r, segundo.c, A, d.r, d.c)) { avisa('🔥 QUIMERA', `El mismo ataque destruye también a ${p.card.name}.`, 'bb-atk'); if (yo(v)) trackMission('kills'); }
-        if (enAtk) herir(atk - res);
+        if (enAtk) herir(atk - res, `segundo golpe: ${atk} ATK − ${res} del defensor`);
       } else avisa('🔥 QUIMERA', `${p.card.name} resiste el segundo golpe.`, 'bb-info');
       if (acabado()) return;
     }
     seguir();
 
-    function minero() { if (ida === 120) { T().quitarLP(o, 200); avisa('⛏️ MINERO', 'Carta boca abajo destruida: 200 LP perdidos.', 'bb-atk'); } }
+    function minero() { if (ida === 120) { T().quitarLP(o, 200, { por: suceso.carta, efecto: 'Al destruir una carta boca abajo' }); dice('⛏️ MINERO', 'Carta boca abajo destruida: 200 LP perdidos.', 'bb-atk'); } }
     function avanzar() {
       const m = monEn(v, fr, fc); G.board[fr][fc].piece = null; G.board[tr][tc].piece = A;
       if (!esMon) { G[v + 'Pos'] = { r: tr, c: tc }; return; }
@@ -481,7 +506,7 @@
 
   // Una carta de campo boca abajo de `o` fue destruida por un ataque de v
   function rompioOculta(v, A) {
-    if (A && A.type === 'monster' && ef(A.card) === 120) { T().quitarLP(otro(v), 200); avisa('⛏️ MINERO', 'Carta boca abajo destruida: 200 LP perdidos.', 'bb-atk'); }
+    if (A && A.type === 'monster' && ef(A.card) === 120) { T().quitarLP(otro(v), 200, { por: H().carta(v, A.card), efecto: 'Al destruir una carta boca abajo' }); dice('⛏️ MINERO', 'Carta boca abajo destruida: 200 LP perdidos.', 'bb-atk'); }
   }
 
   // ── Magias ──────────────────────────────────────────────────────────
@@ -511,10 +536,10 @@
       const p = pieza(m.r, m.c); if (!p || !mons(j).includes(m)) return;
       const id = ef(m.card); const t = terr(m.r, m.c);
       const hueco = () => vecinas(m.r, m.c).find(([a, b]) => libre(a, b));
-      if (id === 161 && t === 'prairie') { const n = curar(j, 100); if (n) avisa('☀️ GUERRERO SOLAR', `${nombre(p)}: +${n} LP.`, 'bb-ok'); }
+      if (id === 161 && t === 'prairie') { const n = curar(j, 100, ref(p, m.r, m.c), 'Inicio de turno en pradera'); if (n) dice('☀️ GUERRERO SOLAR', `${nombre(p)}: +${n} LP.`, 'bb-ok'); }
       if (id === 224 && t === 'forest' && !p.facedown) {
-        const n = curar(j, Math.min(300, 100 * mons(j).filter((x) => x.card.habitat === 'forest' && !pieza(x.r, x.c).facedown).length));
-        if (n) avisa('🐉 DRAGÓN ESMERALDA', `${nombre(p)}: +${n} LP.`, 'bb-ok');
+        const n = curar(j, Math.min(300, 100 * mons(j).filter((x) => x.card.habitat === 'forest' && !pieza(x.r, x.c).facedown).length), ref(p, m.r, m.c), 'Inicio de turno en bosque');
+        if (n) dice('🐉 DRAGÓN ESMERALDA', `${nombre(p)}: +${n} LP.`, 'bb-ok');
       }
       if (id === 177 && t === 'mountain' && robar(j)) avisa('🎶 CANTOR', `${nombre(p)}: 1 carta adicional.`, 'bb-ok');
       if (id === 165 && t === 'forest') { // Druida: trampa común que se activa por cercanía

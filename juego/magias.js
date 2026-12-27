@@ -11,6 +11,7 @@
 (function (root) {
   'use strict';
   const T = () => root.DAL_TRAMPAS; const E = () => root.DAL_EFECTOS; const R = root.DAL_REGLAS;
+  const H = () => root.DAL_HISTORIAL;
   const otro = (j) => (j === 'p1' ? 'p2' : 'p1'); const yo = (j) => j === 'p1';
   const mons = (j) => G[j + 'Mons'];
   const pieza = (r, c) => (R.dentro(r, c) ? G.board[r][c].piece : null);
@@ -103,7 +104,7 @@
     fury: (x) => { const l = delClan(x.j, x.card); l.forEach((m) => reforzar(m, 300)); return `+300 ATK a ${l.length} ${l.length === 1 ? 'monstruo' : 'monstruos'} de Volcán este turno`; },
     sap: (x) => { sfx('heal'); return `${E().curar(x.j, Math.min(600, 150 * delClan(x.j, x.card).length))} LP recuperados`; },
     bastion: (x) => { const l = delClan(x.j, x.card); l.forEach((m) => ['atk', 'def'].forEach((d) => T().cambiar(de(m), m, d, 200, { j: x.o, n: 1 }))); return `+200 ATK y DEF a ${l.length} ${l.length === 1 ? 'monstruo' : 'monstruos'} de Montaña`; },
-    swapLP: (x) => { const t = G[x.j + 'LP']; G[x.j + 'LP'] = G[x.o + 'LP']; G[x.o + 'LP'] = t; return `LP intercambiados: ${G.p1LP} tuyos y ${G.p2LP} del rival`; },
+    swapLP: (x) => { const t = G[x.j + 'LP']; T().ponerLP(x.j, G[x.o + 'LP'], { clase: 'intercambio' }); T().ponerLP(x.o, t, { clase: 'intercambio' }); return `LP intercambiados: ${G.p1LP} tuyos y ${G.p2LP} del rival`; },
     returnAll: (x) => {
       x.obj.concat(mons(x.j)).forEach((m) => { const p = de(m); G.board[m.r][m.c].piece = null; G[p.player + 'Hand'].push(CARDS.find((k) => k.id === m.card.id) || m.card); });
       G[x.j + 'Mons'] = []; G[x.o + 'Mons'] = mons(x.o).filter((m) => !x.obj.includes(m)); return 'los monstruos vuelven a las manos';
@@ -121,10 +122,10 @@
     },
     bloodPact: (x) => {
       const t = x.obj.slice().sort((a, b) => oculto(a) - oculto(b) || b.card.atk - a.card.atk)[0]; const n = nom(x.j, t);
-      T().quitarLP(x.j, 1000); if (!G.gameOver && de(t)) destroyPiece(x.o, t.r, t.c); sfx('destroy'); return `1000 LP a cambio de destruir ${n}`;
+      T().quitarLP(x.j, 1000, { clase: 'costo' }); if (!G.gameOver && de(t)) destroyPiece(x.o, t.r, t.c); sfx('destroy'); return `1000 LP a cambio de destruir ${n}`;
     },
-    destroy1: (x) => elegir(x, x.o, x.obj, (m) => { const n = nom(x.j, m); const d = Math.floor(m.card.atk / 2); destroyPiece(x.o, m.r, m.c); sfx('destroy'); T().quitarLP(x.o, d); return `${n} destruido y ${d} de daño`; }),
-    catapult: (x) => elegir(x, x.j, mons(x.j), (m) => { const d = Math.floor(m.card.atk / 2); T().quitarLP(x.o, d); return `${nom(x.o, m)} dispara ${d} de daño`; }),
+    destroy1: (x) => elegir(x, x.o, x.obj, (m) => { const n = nom(x.j, m); const d = Math.floor(m.card.atk / 2); destroyPiece(x.o, m.r, m.c); sfx('destroy'); T().quitarLP(x.o, d, { formula: `mitad de ${m.card.atk} ATK` }); return `${n} destruido y ${d} de daño`; }),
+    catapult: (x) => elegir(x, x.j, mons(x.j), (m) => { const d = Math.floor(m.card.atk / 2); T().quitarLP(x.o, d, { formula: `mitad de ${m.card.atk} ATK` }); return `${nom(x.o, m)} dispara ${d} de daño`; }),
     double: (x) => elegir(x, x.j, mons(x.j), (m) => { reforzar(m, m.card.atk); return `${nom(x.o, m)} duplica su ATK este turno`; }),
     powerPotion: (x) => elegir(x, x.j, mons(x.j), (m) => { reforzar(m, 600); return `${nom(x.o, m)} gana 600 ATK este turno`; }),
     weaken: (x) => elegir(x, x.o, x.obj, (m) => { T().cambiar(de(m), m, 'atk', -500, { j: x.j, n: 1 }); return `${nom(x.j, m)} pierde 500 ATK este turno`; }),
@@ -155,7 +156,7 @@
     },
     soulMirror: (x) => { const u = { ...ultimaMagia(x.o) }; lanzar(x.j, u, (m) => x.fin(m === null ? null : `copia ${u.name}: ${m}`)); return undefined; },
   };
-  function elegir(x, d, lista, f) { escoger(x.j, d, x.card, lista, (m) => x.fin(m && de(m) ? f(m) : null)); return undefined; }
+  function elegir(x, d, lista, f) { escoger(x.j, d, x.card, lista, (m) => H().con(x.suceso, () => x.fin(m && de(m) ? f(m) : null))); return undefined; }
   function gratis(j, n) { if (yo(j)) G.massSummonActive = (G.massSummonActive || 0) + n; else G.p2Gratis = (G.p2Gratis || 0) + n; }
   function revelar(o) { if (!T().revelarCampo(o)) return false; mons(o).forEach((m) => { const p = de(m); if (p && p.facedown) p.asomada = true; }); return true; }
   function resaltarTerreno() {
@@ -172,13 +173,17 @@
   }
 
   function lanzar(j, card, final) {
+    const s = H().ev('magia', { carta: H().carta(j, card), condicion: card.effect });
+    H().con(s, () => resolver(j, card, (m) => { s.resultado = m === null ? 'No se usó: conserva la carta' : m; final(m); }, s));
+  }
+  function resolver(j, card, final, suceso) {
     // Sacerdotisa de la Llama: cada magia de daño propia le devuelve LP a su dueño
-    const fin = (msg) => { const n = card.dmg && msg !== null && !G.gameOver ? mons(j).filter((m) => R.ef(m.card) === 209).length : 0; final(n ? `${msg} · Sacerdotisa de la Llama: +${E().curar(j, 100 * n)} LP` : msg); };
+    const fin = (msg) => { const n = card.dmg && msg !== null && !G.gameOver ? mons(j).filter((m) => R.ef(m.card) === 209).length : 0; final(n ? `${msg} · Sacerdotisa de la Llama: +${E().curar(j, 100 * n, H().carta(j, mons(j).find((m) => R.ef(m.card) === 209).card), 'Al usar una magia de daño')} LP` : msg); };
     const o = otro(j); const obj = E().objetivosMagia(o, card); const mas = card.dmg ? E().masDano(j) : 0;
-    if (card.heal) { const a = G[j + 'LP']; G[j + 'LP'] = Math.max(a, Math.min(START_LP, a + card.heal)); sfx('heal'); fin(`${G[j + 'LP'] - a} LP recuperados`); return; }
+    if (card.heal) { const a = G[j + 'LP']; const n = T().ponerLP(j, Math.max(a, Math.min(START_LP, a + card.heal)), { clase: 'curacion', bruto: card.heal }); sfx('heal'); fin(`${n} LP recuperados`); return; }
     if (card.destroyAll) {
       obj.forEach((m) => destroyPiece(o, m.r, m.c)); sfx('destroy'); const d = obj.length ? card.dmg * obj.length + mas : 0;
-      T().quitarLP(o, d); fin(`${obj.length} monstruos destruidos y ${d} de daño`); return;
+      T().quitarLP(o, d, { formula: calculo(card, obj.length, mas) }); fin(`${obj.length} monstruos destruidos y ${d} de daño`); return;
     }
     if (card.aoe) {
       let n = 0;
@@ -186,18 +191,20 @@
         spawnDmgFx(m.r, m.c, card.dmg, o);
         if (card.dmg > E().resiste(G, de(m), m.r, m.c)) { destroyPiece(o, m.r, m.c); n++; } else if (card.id === 125 && de(m)) durar(m, o, 'sinAtacar', 1); // Tormenta de Arena
       });
-      T().quitarLP(o, obj.length ? card.dmg * obj.length + mas : 0); sfx(n ? 'destroy' : 'spell'); fin(`${card.dmg} de daño a cada monstruo${n ? ` y ${n} destruidos` : ''}`); return;
+      T().quitarLP(o, obj.length ? card.dmg * obj.length + mas : 0, { formula: calculo(card, obj.length, mas) }); sfx(n ? 'destroy' : 'spell'); fin(`${card.dmg} de daño a cada monstruo${n ? ` y ${n} destruidos` : ''}`); return;
     }
-    if (card.dmg) { T().quitarLP(o, card.dmg + mas); sfx('spell'); fin(`${card.dmg + mas} de daño directo`); return; }
+    if (card.dmg) { T().quitarLP(o, card.dmg + mas, { formula: calculo(card, 1, mas) }); sfx('spell'); fin(`${card.dmg + mas} de daño directo`); return; }
     sfx('spell', { reino: card.clan });
-    const m = HACER[card.special]({ j, o, card, obj, fin });
+    const m = HACER[card.special]({ j, o, card, obj, fin, suceso });
     if (m !== undefined) fin(m);
   }
+
+  const calculo = (card, n, mas) => `${card.dmg}${n > 1 ? ` × ${n} monstruos` : ''}${mas ? ` + ${mas} de magos aliados` : ''}`;
 
   // Un ataque de v contra quien tiene Escudo de Fuerza. true: bloqueado
   function bloquea(v) {
     const o = otro(v); if (!G[o + 'Fuerza']) return false;
-    G[o + 'Fuerza'] = false; setBlog('🛡 ESCUDO DE FUERZA', '¡Ataque bloqueado! El atacante pierde 200 LP.', 'bb-info'); T().quitarLP(v, 200);
+    G[o + 'Fuerza'] = false; setBlog('🛡 ESCUDO DE FUERZA', '¡Ataque bloqueado! El atacante pierde 200 LP.', 'bb-info'); T().quitarLP(v, 200, { por: H().carta(o, CARDS.find((k) => k.special === 'forceShield')), efecto: 'Ataque bloqueado' });
     updateHUD(); if (G[v + 'LP'] <= 0) endGame(o); return true;
   }
   function finTurno(j) { devolverTerreno(); G[j + 'TailWind'] = false; G[j + 'ExtraMove'] = false; G[j + 'Marea'] = false; if (!yo(j)) G.p2Gratis = 0; G[otro(j) + 'Shield'] = false; }

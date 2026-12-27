@@ -42,7 +42,7 @@
       cartas, gemas: d.gemas - a.gemas, monedas: d.monedas - a.monedas, puntos: d.puntos - a.puntos,
       liga: ahora, cambio: Math.sign(ahora.id - antes.id), xp: d.xp - a.xp, pase: d.pase, subePase: d.pase > a.pase,
       misiones: d.misiones.filter((m) => !a.misiones.includes(m)).map((id) => (MISSION_POOL.find((m) => m.id === id) || {}).name).filter(Boolean),
-      fragmento: G._fragmento || 0, acciones: acciones(ganador, a.nivel),
+      fragmento: G._fragmento || 0, causa: root.DAL_HISTORIAL ? DAL_HISTORIAL.causa(G.hist) : '', acciones: acciones(ganador, a.nivel),
     };
   }
 
@@ -64,14 +64,14 @@
       r.subePase && `Pase de batalla: nivel ${r.pase}`, ...r.misiones.map((m) => `Misión cumplida: ${m}`),
     ].filter(Boolean);
     return `<header class="fin-cab"><span id="goIco" class="fin-ico" aria-hidden="true"></span><h2 id="goTitle">${r.titulo}</h2>
-        <p id="goSub">${esc(r.motivo)}</p><small>${esc(r.rival)} · ${r.turnos === 1 ? '1 turno' : `${r.turnos} turnos`}</small></header>
+        <p id="goSub">${esc(r.motivo)}</p>${r.causa ? `<p class="fin-causa">${esc(r.causa)}</p>` : ''}<small>${esc(r.rival)} · ${r.turnos === 1 ? '1 turno' : `${r.turnos} turnos`}</small></header>
       <div class="fin-cuerpo">${barra('tu', 'Tú', r.lp1)}${barra('ri', 'Rival', r.lp2)}
         ${avisos.length ? `<ul class="fin-avisos">${avisos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         ${r.cartas.length ? `<h3>Cartas obtenidas</h3><div class="fin-cartas">${r.cartas.map(carta).join('')}</div>` : ''}
         <div class="fin-liga" style="--liga:${r.liga.color}"><div><b>${esc(r.liga.nombre)}</b><span id="goXp">${r.puntos ? `${signo(r.puntos)} pts` : 'Sin cambios'}</span></div>
           <i><u style="width:${r.liga.pct}%"></u></i><small>${r.liga.sig ? `${r.liga.faltan === 1 ? 'Falta 1 pt' : `Faltan ${r.liga.faltan.toLocaleString('es-CL')} pts`} para ${esc(r.liga.sig)}` : 'Liga más alta'}</small></div>
         <div class="fin-extra">${r.monedas > 0 ? `<span class="fin-mon">${signo(r.monedas)} monedas</span>` : ''}${r.gemas > 0 ? `<span class="fin-gem">${signo(r.gemas)} gemas</span>` : ''}${r.xp > 0 ? `<span>${signo(r.xp)} XP del pase</span>` : ''}</div></div>
-      <div class="fin-bot">${r.acciones.map((x, i) => `<button type="button" class="${i ? 'fin-sec' : 'fin-pri'}" data-fin="${i}">${esc(x.txt)}</button>`).join('')}</div>`;
+      <div class="fin-bot">${r.acciones.map((x, i) => `<button type="button" class="${i ? 'fin-sec' : 'fin-pri'}" data-fin="${i}">${esc(x.txt)}</button>`).join('')}${root.DAL_HISTORIAL ? '<button type="button" class="fin-sec" data-historial>Historial</button>' : ''}</div>`;
   }
 
   function hacer(x) {
@@ -90,6 +90,7 @@
       caja.innerHTML = html(r);
       caja.onclick = (e) => {
         const c = e.target.closest('[data-carta]'); if (c) { showCardDetail(Number(c.dataset.carta)); return; }
+        if (e.target.closest('[data-historial]')) { DAL_HISTORIAL.abrir(partida.hist.id); return; }
         const b = e.target.closest('[data-fin]'); if (b) hacer(r.acciones[b.dataset.fin]);
       };
     }
