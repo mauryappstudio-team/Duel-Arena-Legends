@@ -38,7 +38,7 @@ Ahora las partículas no se crean bajo la portada nueva, el marco no se desplaza
 
 ## Pruebas
 - `node --test av/test/*.test.js juego/test/*.test.js`: 563 de 563 (73 nuevas en `ataque-habitat.test.js`, con los dos dueños).
-- `portada-estable.js`: 30 comprobaciones en cinco tamaños. Con el código anterior fallan 26: el marco cambiaba de tamaño entre 12 y 45 veces en 6 segundos.
+- `portada-estable.js`: 30 comprobaciones en cinco tamaños. Con el código anterior fallan 26: el marco cambiaba de tamaño entre 4 y 45 veces en 6 segundos, según la pantalla.
 - `ataque-navegador.js`: ataques y trampas tocando el tablero, y un duelo completo, en computador y celular emulado.
 - `navegador.js` y `portada-navegador.js`: correctas. En la segunda se corrigió el guardado de ejemplo, que tenía un mazo incompleto y ya fallaba antes.
 - Sin probar en un teléfono real.
