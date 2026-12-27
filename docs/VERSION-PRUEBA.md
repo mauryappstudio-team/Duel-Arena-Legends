@@ -1,9 +1,9 @@
-# Duel Arena Legends: versión de prueba 0.9.1
+# Duel Arena Legends: versión de prueba 0.9.2
 
-Rama `claude/orden-20261227-932-claude-code`, sobre `claude/reinos-etapa-1-20261224` (PR 25). Cambios: `docs/ORDEN-932.md`. La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
+Rama `claude/orden-20261227-933-claude-code-local`, sobre la de la orden 932 (PR 26). Cambios: `docs/ORDEN-933.md` y `docs/ORDEN-932.md`. La versión y el commit exactos se ven en el juego: **Más → Ajustes**.
 
 ## Cómo se prepara
-1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.1-prueba` copia lo guardado en git y activa el perfil de prueba.
+1. `node scripts/construir_pruebas.js <carpeta>/sitio 0.9.2-prueba` copia lo guardado en git y activa el perfil de prueba.
 2. `scripts/pruebas-firebase.json` se copia como `<carpeta>/firebase.json`.
 3. Desde esa carpeta: `firebase hosting:channel:deploy prueba --project duel-arena-pruebas --account <cuenta del estudio> --expires 30d`.
 
@@ -16,7 +16,7 @@ El proyecto `duel-arena-pruebas` está en el plan gratuito, sin facturación. El
 Cada perfil guarda en su propia clave. En el código fuente el perfil de prueba está apagado.
 
 ## Terminado
-Portada, cuatro reinos con baraja inicial, tableros 7×7, duelos contra la IA en tres dificultades, 224 cartas con ficha, cinco rarezas, álbum, varios mazos por jugador, tienda con sobres simulados y probabilidades, campaña de 10 mundos, misiones diarias, pase de 50 niveles, ligas, zonas, tutorial, música y efectos.
+Portada, cuatro reinos con baraja inicial, tableros 7×7, duelos contra la IA en tres dificultades, 224 cartas con ficha, cinco rarezas, álbum, varios mazos por jugador, tienda con sobres simulados y probabilidades, campaña de 10 mundos con historia, misiones diarias, pase de 50 niveles, ligas, zonas, tutorial, música y efectos.
 
 ## Parcial o pendiente
 - 64 de 224 cartas tienen ilustración definitiva; el resto usa un dibujo provisional.
@@ -24,5 +24,5 @@ Portada, cuatro reinos con baraja inicial, tableros 7×7, duelos contra la IA en
 - El progreso se guarda en cada dispositivo; no hay cuentas ni sincronización.
 - Los sobres de reino usan una imagen provisional.
 - 50 cartas y tres hábitats están reservados para próximas temporadas.
-- Sin hacer: fragmentos, mapa del mundo, ligas nuevas, historia, música por territorio y tráiler.
+- Sin hacer: fragmentos, mapa del mundo, ligas nuevas, música por territorio y tráiler.
 - Las compras reales no existen en esta versión.

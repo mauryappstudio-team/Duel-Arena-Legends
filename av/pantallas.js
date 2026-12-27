@@ -467,6 +467,7 @@
             ? `<div class="avp-territory-lock">${icon('lock')}<span>Requiere ${esc(reqRank)}</span></div>`
             : `<span class="avp-curr avp-curr-trophy">${icon('trophy')}<span>${wp}/${w.levels.length} niveles</span></span>`}
         </div>
+        ${root.DAL_HISTORIA && root.DAL_HISTORIA.leidas(selectedWorldIdx).length ? `<button type="button" class="dal-hist-leer" onclick="DAL_HISTORIA.releer(${selectedWorldIdx})">Releer el capítulo ${w.world}</button>` : ''}
         <div class="avp-levels">${levelsHtml}</div>
       </section>
     </div>`;
@@ -482,7 +483,7 @@
     });
   }
 
-  wrap('renderCampaign', renderCampaignUI);
+  wrap('renderCampaign', () => { renderCampaignUI(); if (root.DAL_HISTORIA) root.DAL_HISTORIA.alAbrirCampana(); });
 
   // ══════════════════════════════════════════════════════════════════
   //  2. MISIONES DIARIAS — Recompensas ilustradas y reloj estable

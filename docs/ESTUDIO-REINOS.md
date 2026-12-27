@@ -138,19 +138,19 @@ Cada una da 50 cartas: un mazo de 40 (17 monstruos sin sacrificio, 6 de uno y 3 
 
 **Imperio del Océano** · Control y movilidad · 19 de 26 monstruos son de su hábitat
 
-Mazo: Tritón Joven, Recluta de Coral, Raya Centinela, Tortuga Arcana, Pez Espada ×2, Elfo Arquero, Grifo Dorado, Sirena Encantadora ×2, Guerrero del Océano ×2, Cóndor de Tormenta, Bárbaro del Norte, Golem de Sal, Arponero Abisal ×2, Dragón Marino ×2, Medusa Glacial ×2, Guerrero de Hielo, Espíritu del Mar, Bestia Salvaje, Dragón de Hielo, Guardián de la Fosa, Bola de Fuego, Curación, Lluvia de Flechas, Robacarta, Debilitar, Rayo Certero, Parálisis Leve, Marea Alta, Prisión de Hielo, Emboscada, Trampa de Lodo, Bache del Camino, Barrera de Luz, Remolino Oculto.
+Mazo: Tritón Joven, Recluta de Coral, Raya Centinela, Tortuga Arcana, Pez Espada ×2, Elfo Arquero, Grifo Dorado, Sirena Encantadora ×2, Guerrero del Océano ×2, Cóndor de Tormenta, Bárbaro del Norte, Golem de Sal, Arponero Abisal ×2, Dragón Marino ×2, Medusa Glacial ×2, Guerrero de Hielo, Espíritu del Mar, Bestia Salvaje, Dragón de Hielo, Guardián de la Fosa, Bola de Fuego, Curación, Lluvia de Flechas, Robacarta, Debilitar, Rayo Certero ×2, Marea Alta, Prisión de Hielo, Emboscada, Red de Caza, Bache del Camino, Barrera de Luz, Remolino Oculto.
 
-Para personalizar: Pez Eléctrico, Tritón Joven, Raya Centinela, Cangrejo Blindado, Elemental de Viento, Espíritu del Mar, Teletransporte, Torbellino, Red de Caza, Suelo Resbaladizo.
+Para personalizar: Pez Eléctrico, Tritón Joven, Raya Centinela, Cangrejo Blindado, Elemental de Viento, Espíritu del Mar, Teletransporte, Torbellino, Trampa de Lodo, Parálisis Leve.
 
 **Imperio del Fuego** · Ofensiva y daño adicional · 22 de 26 monstruos son de su hábitat
 
-Mazo: Chispa Errante, Duende Veloz, Aprendiz de Fuego ×2, Perro de las Nieves, Soldado de Hielo, Lagarto de Fuego ×2, Minero de Obsidiana ×2, Salamandra de Ceniza, Forjador de Brasas, Dragón Joven ×3, Jinete de Magma, Sacerdotisa de la Llama, Gólem de Fuego ×2, Oso Berserker, Demonio Llameante, Wyvern de Lava ×2, Dragón Tormenta, Quimera Infernal, Coloso de Magma, Bola de Fuego, Lluvia de Flechas, Poción Menor, Robacarta, Debilitar, Chispa Mágica, Poción de Fuerza, Furia Volcánica, Alarma, Explosión en Cadena, Alarma Doble, Grito de Guerra, Nube Tóxica, Géiser de Lava.
+Mazo: Chispa Errante, Duende Veloz, Aprendiz de Fuego ×2, Perro de las Nieves, Soldado de Hielo, Lagarto de Fuego ×2, Minero de Obsidiana ×2, Salamandra de Ceniza, Forjador de Brasas, Dragón Joven ×3, Jinete de Magma, Sacerdotisa de la Llama, Gólem de Fuego ×2, Oso Berserker, Demonio Llameante, Wyvern de Lava ×2, Dragón Tormenta, Quimera Infernal, Coloso de Magma, Golpe Directo, Lluvia de Flechas, Poción Menor, Robacarta, Debilitar, Chispa Mágica, Poción de Fuerza, Furia Volcánica, Bomba Mágica, Explosión en Cadena, Alarma Doble, Grito de Guerra, Nube Tóxica, Géiser de Lava.
 
-Para personalizar: Mago Aprendiz, Elfo Arquero, Serpiente Venenosa, Jinete de Magma, Gólem de Fuego, Demonio Llameante, Catapulta de Luz, Rayo Certero, Bomba Mágica, Emboscada.
+Para personalizar: Mago Aprendiz, Elfo Arquero, Serpiente Venenosa, Jinete de Magma, Gólem de Fuego, Demonio Llameante, Catapulta de Luz, Rayo Certero, Alarma, Bola de Fuego.
 
 **Guardianes del Bosque** · Recuperación y cooperación · 25 de 26 monstruos son de su hábitat
 
-Mazo: Sapo Venenoso, Pixie Traviesa, Duende Veloz, Ciervo de Musgo ×2, Cazadora de Zarzas ×2, Guardabosques ×2, Elfo Arquero ×2, Serpiente Venenosa ×2, Araña Tejedora ×2, Dríada del Bosque ×2, Oso Berserker, Guerrera Amazona ×2, Druida del Bosque, Señor de los Lobos, Ent Centenario, Bestia Salvaje, Mantis Cazadora, Troll de Montaña, Catapulta de Luz, Curación, Golpe Directo, Robacarta, Curación Mayor, Escudo de Fuerza, Poción de Fuerza, Savia Vital, Agujas Venenosas, Trampa Básica, Cactus Trampa, Barrera de Luz, Nube Tóxica, Raíces Vivas.
+Mazo: Sapo Venenoso, Pixie Traviesa, Duende Veloz, Ciervo de Musgo ×2, Cazadora de Zarzas ×2, Guardabosques ×2, Elfo Arquero ×2, Serpiente Venenosa ×2, Araña Tejedora ×2, Dríada del Bosque ×2, Oso Berserker, Guerrera Amazona ×2, Druida del Bosque, Señor de los Lobos, Ent Centenario, Bestia Salvaje, Mantis Cazadora, Troll de Montaña, Catapulta de Luz, Curación, Rayo Certero, Robacarta, Curación Mayor, Escudo de Fuerza, Poción de Fuerza, Savia Vital, Agujas Venenosas, Trampa Básica, Cactus Trampa, Barrera de Luz, Nube Tóxica, Raíces Vivas.
 
 Para personalizar: Eslime Venenoso, Pixie Traviesa, Oso Polar, Guardabosques, Grifo Dorado, Druida del Bosque, Elixir Menor, Viento Favorable, Caída de Roca, Trampa Espejo.
 
@@ -170,6 +170,8 @@ Con las cartas nuevas y los ajustes de la sección 5, y con Fenrir y un segundo 
 | Imperio del Fuego | 51 |
 | Guardianes del Bosque | 53 |
 | Guardianes de la Montaña | 49 |
+
+**Actualización del 27/12/2026:** con el ataque a dos casillas se midió de nuevo con más duelos y se ajustó el mazo de Océano; ver `docs/ORDEN-933.md`.
 
 El margen de error es de unos 5 puntos por reino. Miden barajas contra un rival automático, no contra personas.
 
