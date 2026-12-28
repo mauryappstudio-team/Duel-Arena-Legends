@@ -489,6 +489,86 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261227/carta_91.png",
    "sha256": "ac4df8a3ad1af4b396799669fdce4e87d3c1c21d3fa47d27d8863e1e36dc9e6b"
+  },
+  "114": {
+   "nombre": "Sapo Venenoso",
+   "archivo": "c114",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_114.png",
+   "sha256": "e908c7780792b2df9bca66e9fabd76b0402a64def9b805fb03b4f5dbe8cef296"
+  },
+  "159": {
+   "nombre": "Fenrir Lobo Blanco",
+   "archivo": "c159",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_159.png",
+   "sha256": "e0d326dd67b2f5b0bdb1687266b9c917887cd80526ae0e1513cd6305a1ca450f"
+  },
+  "163": {
+   "nombre": "Golem de Sal",
+   "archivo": "c163",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_163.png",
+   "sha256": "2bca79abb92a16c4e8a01b255d6c5fd3632a7809f93014086e43eea772b50284"
+  },
+  "165": {
+   "nombre": "Druida del Bosque",
+   "archivo": "c165",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_165.png",
+   "sha256": "2d17085b7f0919b8a27c68cf5e85487a936ef682c3ea69f94bd905c14bcf32b3"
+  },
+  "168": {
+   "nombre": "Titán de Hielo",
+   "archivo": "c168",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_168.png",
+   "sha256": "8e6ff46b26c6ecaa9685c7eba421a6f7c8232764401334f4707092bb46f5efdc"
+  },
+  "174": {
+   "nombre": "Pixie Traviesa",
+   "archivo": "c174",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_174.png",
+   "sha256": "524b5aa131a4f6dd5da58f6a6d9543a2ebba3165492d27ed8f40a671954c0e5c"
+  },
+  "201": {
+   "nombre": "Recluta de Coral",
+   "archivo": "c201",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_201.png",
+   "sha256": "8f4bc82016ed8983ae93433f35d8ca3721fba3e780b1376ad8b3f6262508a44e"
+  },
+  "202": {
+   "nombre": "Raya Centinela",
+   "archivo": "c202",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-28",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261228/carta_202.png",
+   "sha256": "1fa0a74891c639cf6d8def055839655a45de48a98e567493efaa903a146e7588"
   }
  },
  "intentos": [
@@ -896,6 +976,54 @@
    "id": "sobre-montana",
    "estado": "lista",
    "descripcion": "lámina gris azulada con filos de acero y hielo; en el centro, en relieve, un pico nevado con un cristal de hielo resplandeciente en la cima; esquinas con roca tallada y escarcha."
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 114,
+   "estado": "lista",
+   "descripcion": "un sapo rechoncho y simpático de piel verde esmeralda con motas violeta luminosas, sentado con orgullo sobre un nenúfar gigante en un estanque del bosque, rodeado de burbujas mágicas moradas y flores amarillas, visto de tres cuartos y desde abajo"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 159,
+   "estado": "lista",
+   "descripcion": "un gran lobo blanco noble de pelaje plateado saltando entre rocas nevadas, con cristales de hielo celeste que brotan a su paso y una aurora boreal turquesa y rosa en el cielo del amanecer, boca cerrada y mirada serena"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 163,
+   "estado": "lista",
+   "descripcion": "un gólem robusto hecho de grandes cristales de sal blanca y rosada, de pie en una orilla poco profunda que refleja el cielo como un espejo, con olas turquesa detrás, rostro sereno de piedra tallada y destellos de sol en sus aristas"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 165,
+   "estado": "lista",
+   "descripcion": "un druida adulto mayor de piel morena y larga barba gris trenzada con hojas, túnica color crema con capa de corteza y musgo, agachado mientras apoya la palma en la tierra y hace crecer un círculo de raíces doradas y brotes luminosos, en un claro de robles antiguos con rayos de sol"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 168,
+   "estado": "lista",
+   "descripcion": "un titán colosal de hielo glaciar azul y plata, de hombros anchos como montañas, que camina despacio sobre un valle nevado con un escudo redondo de escarcha y un aliento frío que cubre el suelo de flores de hielo, rostro noble y tranquilo, cielo lavanda y pinos diminutos a sus pies para mostrar su tamaño"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 174,
+   "estado": "lista",
+   "descripcion": "un hada adulta diminuta y traviesa con alas de libélula tornasoladas, pelo corto azul y traje completo de pétalos de campanilla con mangas y pantalón, que vuela entre setas y helechos dejando dos estelas de luz dorada y rosa que se cruzan e intercambian de lugar, sonrisa juguetona"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 201,
+   "estado": "lista",
+   "descripcion": "una guerrera adulta joven con armadura completa sencilla de coral rojo y naranja y casco de concha, con lanza de madera y escudo de valva, en guardia sobre una playa de arena clara con el mar turquesa detrás, expresión ilusionada y decidida"
+  },
+  {
+   "fecha": "2026-12-28",
+   "id": 202,
+   "estado": "lista",
+   "descripcion": "una gran mantarraya azul noche con dibujos dorados como placas de armadura sobre el lomo, planeando con las aletas abiertas sobre un arrecife de colores como si lo vigilara, vista en diagonal desde arriba, con rayos de sol y pequeños peces a su amparo"
   }
  ],
  "reservas": {
