@@ -26,6 +26,10 @@
     elite: 'av/pantallas-img/sobre-elite.webp',
     premium: 'av/pantallas-img/sobre-premium.webp',
     legendary: 'av/pantallas-img/sobre-premium.webp',
+    reino_oceano: 'av/pantallas-img/sobre-oceano.webp',
+    reino_fuego: 'av/pantallas-img/sobre-fuego.webp',
+    reino_bosque: 'av/pantallas-img/sobre-bosque.webp',
+    reino_montana: 'av/pantallas-img/sobre-montana.webp',
   };
   const MAP_IMG = 'av/pantallas-img/mapa-campana.webp';
 
@@ -161,7 +165,8 @@
     return `<details class="avp-odds"><summary>Probabilidades</summary><p><b>Primera carta:</b> ${esc(o.primera)}</p><p><b>Cada una de las demás:</b> ${esc(o.resto)}</p>${o.tema ? `<p><b>De este reino:</b> ${o.tema} % de probabilidad en cada carta. Las otras son de fuera del reino.</p>` : ''}</details>`;
   }
 
-  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando
+  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando.
+  // Con ilustración propia no lleva sello (taparía el emblema); sin ella, sobre común con sello.
   const PRECIO_REINO = { gems: 300, coins: 750 };
   function sobresReinoHtml() {
     const N = root.DAL_REINOS;
@@ -171,8 +176,8 @@
     return `<div class="avp-sec-title">${icon('card')}<span>Sobres de los Reinos</span></div>
       <div class="avp-packs-grid">${N.REINOS.map((r) => `<article class="avp-pack-card" style="--pk-col:${r.borde};">
         <div class="avp-pack-art avp-pack-reino">
-          <img src="${PACK_ART.common}" alt="" width="256" height="340" decoding="async">
-          <span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>
+          <img src="${PACK_ART[r.id] || PACK_ART.common}" alt="" width="256" height="340" decoding="async">
+          ${PACK_ART[r.id] ? '' : `<span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>`}
         </div>
         <div class="avp-pack-info">
           <div class="avp-pack-name"><span>${esc(r.nombre)}</span></div>
