@@ -1,6 +1,6 @@
 # Inventario de arte de cartas — Duel Arena Legends
 
-Generado con `node scripts/inventario_arte.js`. **77 de 200 cartas** tienen ilustración realista definitiva; las otras 123 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
+Generado con `node scripts/inventario_arte.js`. **80 de 200 cartas** tienen ilustración realista definitiva; las otras 120 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
 
 Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Google AI Pro de Mauricio, sin costo adicional. Originales en `recursos-originales/` (fuera de git); en el juego, WebP 600×800 en `av/img/cartas/` y miniatura 192×256 en `av/img/cartas/min/`. Las imágenes llevan la marca SynthID de Google. No se usan para entrenar modelos ni se presentan como hechas a mano.
 
@@ -27,7 +27,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 19 | Serpiente Venenosa | Monstruo | Rara | Realista | Gemini / Nano Banana, 2026-12-25 · rutina diaria | `av/img/cartas/c19.webp` |
 | 20 | Esqueleto Capitán | Monstruo | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 21 | Guerrero Común | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 22 | Mago Aprendiz | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 22 | Mago Aprendiz | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-29 · rutina diaria | `av/img/cartas/c22.webp` |
 | 23 | Golem Pequeño | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 24 | Lobo de la Estepa | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 25 | Gnomo Explorador | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
@@ -110,8 +110,8 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 102 | Arquero de Pradera | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 103 | Escarabajo Arcano | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 104 | Enano Minero | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 105 | Pez Eléctrico | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
-| 106 | Eslime Venenoso | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
+| 105 | Pez Eléctrico | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-29 · rutina diaria | `av/img/cartas/c105.webp` |
+| 106 | Eslime Venenoso | Monstruo | Común | Realista | Gemini / Nano Banana, 2026-12-29 · rutina diaria | `av/img/cartas/c106.webp` |
 | 107 | Sacerdote Novato | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 108 | Hobgoblin | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |
 | 109 | Esqueleto Arquero | Monstruo | Común | Boceto | SVG v0.1 (provisional) | — |

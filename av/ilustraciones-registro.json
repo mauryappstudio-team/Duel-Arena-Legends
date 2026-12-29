@@ -569,6 +569,126 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261228/carta_202.png",
    "sha256": "1fa0a74891c639cf6d8def055839655a45de48a98e567493efaa903a146e7588"
+  },
+  "105": {
+   "nombre": "Pez Eléctrico",
+   "archivo": "c105",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_105.png",
+   "sha256": "9a16636f3cdaec80dde54331bc68bdc16531e3e624550f8ed67dbdc2d579d2f9"
+  },
+  "106": {
+   "nombre": "Eslime Venenoso",
+   "archivo": "c106",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_106.png",
+   "sha256": "5b633eaccbcc1b6b3cd20490fe440b6258fb003d4839ead313e7119c2aae445b"
+  },
+  "204": {
+   "nombre": "Guardián de la Fosa",
+   "archivo": "c204",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_204.png",
+   "sha256": "9bb1e5b7f14a333fa922d645065b9de07ebb62f84b16e7c1dc4f4130412d2f57"
+  },
+  "205": {
+   "nombre": "Chispa Errante",
+   "archivo": "c205",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_205.png",
+   "sha256": "1ab90382902425800bdb70d7d210ba514e94c6030e90a3e8c78205fc991381ba"
+  },
+  "206": {
+   "nombre": "Salamandra de Ceniza",
+   "archivo": "c206",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_206.png",
+   "sha256": "d7dc1b32498fc762e645057ce70b994eead464b23e6d8ef33886944708cd6777"
+  },
+  "207": {
+   "nombre": "Forjador de Brasas",
+   "archivo": "c207",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_207.png",
+   "sha256": "afd382299888744a158165196c4af87e8a00dec0c6453233cd9790f72d9ab756"
+  },
+  "208": {
+   "nombre": "Jinete de Magma",
+   "archivo": "c208",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_208.png",
+   "sha256": "a0944edbb834b857981a12bd0009eaa4f2e23cf41ba44f79fef2d69fc44fe90a"
+  },
+  "209": {
+   "nombre": "Sacerdotisa de la Llama",
+   "archivo": "c209",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_209.png",
+   "sha256": "db5c54b3a6ce74dbdc4073fb736b0176025e699f32e3ba3c95c2c2940bb35b6a"
+  },
+  "213": {
+   "nombre": "Ent Centenario",
+   "archivo": "c213",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_213.png",
+   "sha256": "0d5cd2c2946d90ed3d26fda39381821c5665b558e81880ee4dc00930ccfeee1e"
+  },
+  "214": {
+   "nombre": "Cabra de Risco",
+   "archivo": "c214",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_214.png",
+   "sha256": "d5e7ed0c052174f68ef5197ce7bd2b625131ad0d546ec165c9644a31cb215ea3"
+  },
+  "215": {
+   "nombre": "Vigía de la Cumbre",
+   "archivo": "c215",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_215.png",
+   "sha256": "d728d227190044d365f9e66b1c53c4bce68e0393de575b4062a479dfae89560c"
+  },
+  "22": {
+   "nombre": "Mago Aprendiz",
+   "archivo": "c22",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-29",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261229/carta_22.png",
+   "sha256": "518c46dc2463b8fc1860203f19e08ca757ea5ca0c339ac2c675a1d8532aeb62f"
   }
  },
  "intentos": [
@@ -1024,6 +1144,78 @@
    "id": 202,
    "estado": "lista",
    "descripcion": "una gran mantarraya azul noche con dibujos dorados como placas de armadura sobre el lomo, planeando con las aletas abiertas sobre un arrecife de colores como si lo vigilara, vista en diagonal desde arriba, con rayos de sol y pequeños peces a su amparo"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 204,
+   "estado": "lista",
+   "descripcion": "Guardián de la Fosa, coloso marino acorazado con caparazón de nácar y runas turquesa, de pie junto a una fosa oceánica luminosa, con dos grandes pinzas protectoras"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 205,
+   "estado": "lista",
+   "descripcion": "Chispa Errante, pequeño espíritu de fuego dorado y curioso con cuerpo de llama viva, flotando sobre rocas volcánicas al atardecer"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 206,
+   "estado": "lista",
+   "descripcion": "Salamandra de Ceniza, salamandra noble de piel gris perla con vetas naranjas brillantes, sobre piedra volcánica con ceniza luminosa"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 207,
+   "estado": "lista",
+   "descripcion": "Forjador de Brasas, herrero adulto robusto con delantal de cuero y martillo, forjando un escudo incandescente en una fragua al aire libre"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 208,
+   "estado": "lista",
+   "descripcion": "Jinete de Magma, caballero adulto con armadura de basalto y visor abierto, montado en un corcel de roca con crines de lava dorada, galopando por una llanura volcánica bajo un cielo violeta"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 209,
+   "estado": "lista",
+   "descripcion": "Sacerdotisa de la Llama, hechicera adulta serena de piel morena con túnica larga blanca y carmesí de cuello alto, sosteniendo entre las manos una llama dorada que la envuelve en cintas de luz"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 213,
+   "estado": "lista",
+   "descripcion": "Ent Centenario, árbol gigante anciano y bondadoso con rostro de corteza, barba de musgo y copa florida con pájaros, caminando por una pradera soleada"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 214,
+   "estado": "lista",
+   "descripcion": "Cabra de Risco, cabra montés blanca y ágil, animal natural y simpático, de pie en lo alto de un peñasco con flores alpinas, cielo azul y cumbres detrás"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 215,
+   "estado": "lista",
+   "descripcion": "Vigía de la Cumbre, centinela adulta con capa ocre, armadura ligera de bronce y catalejo, firme sobre una atalaya de piedra con runas doradas, sobre un mar de nubes al amanecer"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 22,
+   "estado": "lista",
+   "descripcion": "Mago Aprendiz, joven adulto de unos veinticinco años con barba corta y túnica verde y ocre, practicando un hechizo de esferas de luz azul con un libro abierto que flota, en una terraza de montaña"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 105,
+   "estado": "lista",
+   "descripcion": "Pez Eléctrico, pez de escamas azul eléctrico y aletas amarillas en abanico, rodeado de pequeños rayos luminosos en aguas turquesa claras"
+  },
+  {
+   "fecha": "2026-12-29",
+   "id": 106,
+   "estado": "lista",
+   "descripcion": "Eslime Venenoso, criatura gelatinosa translúcida verde lima y violeta con forma de montículo ondulado, burbujas brillantes y hojas flotando dentro, ojos ámbar curiosos, sobre musgo del bosque"
   }
  ],
  "reservas": {
