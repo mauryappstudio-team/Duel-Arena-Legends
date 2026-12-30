@@ -11,8 +11,8 @@ Plan de la orden 20261227-933, punto 7. Cada entrega va en su propia rama y PR, 
 | 5 | Pantallas pendientes: sobres de reino, clasificación, clan y fin de duelo | Stitch y Antigravity | Revisadas en computador y celular | Fin de duelo y clasificación **hechos** (`docs/FIN-DE-DUELO.md`, `docs/CLASIFICACION.md`); faltan sobres de reino y clan |
 | 6 | Música: un tema por reino y uno para el jefe final | Flow Music, créditos incluidos | Bucle sin corte, −16 LUFS, menos de 1 MB por tema | **Hecha** (`docs/MUSICA-REINOS.md`); falta escucharla |
 | 7 | Efectos de sonido por reino y por trampa | Código (`av/sfx.js`) | Se distinguen sin mirar | **Hecha** en la orden 936 (`docs/ORDEN-936.md`): 12 sonidos de reino y 48 de trampa; falta escucharlos |
-| 8 | Tráiler | Guion y montaje con imágenes del juego y FFmpeg | 30–45 s, vertical y horizontal, sin publicar | Pendiente. Usar video de Flow/Veo requiere que Mauricio lo autorice en una sesión |
+| 8 | Tráiler | Montaje propio con el juego, sus ilustraciones y FFmpeg | 30–45 s, vertical y horizontal, sin publicar | **Borrador hecho** (`docs/TRAILER.md`); falta que Mauricio lo revise |
 
-Queda 5 (diseño) y 8 al final, cuando las pantallas ya no cambien.
+Queda 5 (clan) y el tráiler definitivo, cuando las pantallas ya no cambien.
 
 Las ilustraciones de cartas siguen en su rutina diaria (64 de 200) y no comparten cupo con este bloque.

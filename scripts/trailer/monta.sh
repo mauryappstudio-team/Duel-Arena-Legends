@@ -1,0 +1,3 @@
+a=$1; n=$2; ffmpeg -v error -y -i mudo-$a.mp4 -i t-$a.mp4 -i audio.wav -filter_complex "[0:v]split[p][q];[p]trim=end_frame=837,setpts=PTS-STARTPTS[x];[1:v]setpts=PTS-STARTPTS[y];[q]trim=start_frame=885,setpts=PTS-STARTPTS[z];[x][y][z]concat=n=3:v=1[v]" -map "[v]" -map 2:a -r 30 -c:v libx264 -preset faster -crf 19 -threads 2 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart "$n"
+echo "$a $(ffprobe -v error -count_packets -show_entries stream=width,height,nb_read_packets,duration -of csv=p=0 "$n" | tr '\n' ' ') $(du -m "$n" | cut -f1) MB"
+ffmpeg -v error -y -ss 27.7 -i "$n" -vf "fps=5,scale=$([ $a = v ] && echo 180 || echo 380):-1,tile=5x2" -frames:v 1 fin-$a.jpg
