@@ -12,21 +12,21 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza | Rareza anterior | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| 105 | Pez Eléctrico | 1 | 800 | 700 | 0 | Común | Común | Boceto | Lanzamiento |
-| 110 | Tritón Joven | 2 | 1000 | 1100 | 0 | Común | Común | Boceto | Lanzamiento |
-| 201 | Recluta de Coral | 2 | 1350 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
-| 202 | Raya Centinela | 2 | 950 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |
-| 27 | Tortuga Arcana | 3 | 600 | 1800 | 0 | Poco común | Común | Boceto | Lanzamiento |
-| 119 | Pez Espada | 3 | 1350 | 1050 | 0 | Poco común | Común | Boceto | Lanzamiento |
+| 105 | Pez Eléctrico | 1 | 800 | 700 | 0 | Común | Común | Realista | Lanzamiento |
+| 110 | Tritón Joven | 2 | 1000 | 1100 | 0 | Común | Común | Realista | Lanzamiento |
+| 201 | Recluta de Coral | 2 | 1350 | 900 | 0 | Común | Común | Realista | Lanzamiento |
+| 202 | Raya Centinela | 2 | 950 | 1150 | 0 | Común | Común | Realista | Lanzamiento |
+| 27 | Tortuga Arcana | 3 | 600 | 1800 | 0 | Poco común | Común | Realista | Lanzamiento |
+| 119 | Pez Espada | 3 | 1350 | 1050 | 0 | Poco común | Común | Realista | Lanzamiento |
 | 173 | Cangrejo Blindado | 3 | 800 | 1500 | 0 | Común | Común | Boceto | Lanzamiento |
-| 85 | Sirena Encantadora | 4 | 1300 | 1700 | 0 | Poco común | Rara | Boceto | Lanzamiento |
-| 90 | Guerrero del Océano | 4 | 1800 | 1400 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 163 | Golem de Sal | 4 | 1300 | 1900 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 203 | Arponero Abisal | 4 | 1750 | 1200 | 0 | Rara | Rara | Boceto | Lanzamiento |
-| 156 | Dragón Marino | 5 | 1800 | 1500 | 1 | Rara | Rara | Boceto | Lanzamiento |
-| 158 | Medusa Glacial | 5 | 1700 | 1600 | 1 | Rara | Rara | Boceto | Lanzamiento |
-| 75 | Espíritu del Mar | 6 | 1900 | 2400 | 1 | Poco común | Épica | Boceto | Lanzamiento |
-| 204 | Guardián de la Fosa | 7 | 2300 | 2200 | 2 | Épica | Épica | Boceto | Lanzamiento |
+| 85 | Sirena Encantadora | 4 | 1300 | 1700 | 0 | Poco común | Rara | Realista | Lanzamiento |
+| 90 | Guerrero del Océano | 4 | 1800 | 1400 | 0 | Común | Rara | Realista | Lanzamiento |
+| 163 | Golem de Sal | 4 | 1300 | 1900 | 0 | Común | Rara | Realista | Lanzamiento |
+| 203 | Arponero Abisal | 4 | 1750 | 1200 | 0 | Rara | Rara | Realista | Lanzamiento |
+| 156 | Dragón Marino | 5 | 1800 | 1500 | 1 | Rara | Rara | Realista | Lanzamiento |
+| 158 | Medusa Glacial | 5 | 1700 | 1600 | 1 | Rara | Rara | Realista | Lanzamiento |
+| 75 | Espíritu del Mar | 6 | 1900 | 2400 | 1 | Poco común | Épica | Realista | Lanzamiento |
+| 204 | Guardián de la Fosa | 7 | 2300 | 2200 | 2 | Épica | Épica | Realista | Lanzamiento |
 | 61 | Hidra Abismal | 9 | 3000 | 2400 | 3 | Épica | Legendaria | Realista | Lanzamiento |
 | 63 | Kraken Primordial | 9 | 3400 | 2200 | 3 | Legendaria | Legendaria | Realista | Lanzamiento |
 | 65 | Leviatán Eterno | 9 | 3300 | 2500 | 3 | Épica | Legendaria | Realista | Lanzamiento |
@@ -35,15 +35,15 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza | Rareza anterior | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| 205 | Chispa Errante | 1 | 850 | 500 | 0 | Común | Común | Boceto | Lanzamiento |
-| 112 | Aprendiz de Fuego | 2 | 1100 | 700 | 0 | Común | Común | Boceto | Lanzamiento |
-| 178 | Lagarto de Fuego | 2 | 1150 | 750 | 0 | Común | Común | Boceto | Lanzamiento |
-| 120 | Minero de Obsidiana | 3 | 1200 | 1300 | 0 | Común | Común | Boceto | Lanzamiento |
-| 206 | Salamandra de Ceniza | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
-| 207 | Forjador de Brasas | 3 | 1450 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
+| 205 | Chispa Errante | 1 | 850 | 500 | 0 | Común | Común | Realista | Lanzamiento |
+| 112 | Aprendiz de Fuego | 2 | 1100 | 700 | 0 | Común | Común | Realista | Lanzamiento |
+| 178 | Lagarto de Fuego | 2 | 1150 | 750 | 0 | Común | Común | Realista | Lanzamiento |
+| 120 | Minero de Obsidiana | 3 | 1200 | 1300 | 0 | Común | Común | Realista | Lanzamiento |
+| 206 | Salamandra de Ceniza | 3 | 1400 | 900 | 0 | Común | Común | Realista | Lanzamiento |
+| 207 | Forjador de Brasas | 3 | 1450 | 1200 | 0 | Común | Común | Realista | Lanzamiento |
 | 96 | Dragón Joven | 4 | 1800 | 1300 | 0 | Poco común | Rara | Realista | Lanzamiento |
-| 208 | Jinete de Magma | 4 | 1950 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
-| 209 | Sacerdotisa de la Llama | 4 | 1400 | 1400 | 0 | Poco común | Rara | Boceto | Lanzamiento |
+| 208 | Jinete de Magma | 4 | 1950 | 1000 | 0 | Común | Común | Realista | Lanzamiento |
+| 209 | Sacerdotisa de la Llama | 4 | 1400 | 1400 | 0 | Poco común | Rara | Realista | Lanzamiento |
 | 15 | Gólem de Fuego | 5 | 1900 | 1500 | 1 | Común | Rara | Realista | Lanzamiento |
 | 9 | Demonio Llameante | 6 | 2600 | 1600 | 1 | Rara | Épica | Realista | Lanzamiento |
 | 69 | Wyvern de Lava | 6 | 2300 | 1600 | 1 | Poco común | Épica | Realista | Lanzamiento |
@@ -57,23 +57,23 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza | Rareza anterior | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| 106 | Eslime Venenoso | 1 | 500 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
-| 114 | Sapo Venenoso | 1 | 500 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
-| 174 | Pixie Traviesa | 1 | 700 | 600 | 0 | Común | Común | Boceto | Lanzamiento |
-| 26 | Duende Veloz | 2 | 1100 | 600 | 0 | Común | Común | Boceto | Lanzamiento |
+| 106 | Eslime Venenoso | 1 | 500 | 800 | 0 | Común | Común | Realista | Lanzamiento |
+| 114 | Sapo Venenoso | 1 | 500 | 900 | 0 | Común | Común | Realista | Lanzamiento |
+| 174 | Pixie Traviesa | 1 | 700 | 600 | 0 | Común | Común | Realista | Lanzamiento |
+| 26 | Duende Veloz | 2 | 1100 | 600 | 0 | Común | Común | Realista | Lanzamiento |
 | 108 | Hobgoblin | 2 | 1200 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
-| 210 | Ciervo de Musgo | 3 | 1200 | 1300 | 0 | Común | Común | Boceto | Lanzamiento |
-| 211 | Cazadora de Zarzas | 3 | 1450 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
-| 212 | Guardabosques | 3 | 1250 | 1200 | 0 | Común | Común | Boceto | Lanzamiento |
-| 13 | Elfo Arquero | 4 | 1800 | 1200 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 19 | Serpiente Venenosa | 4 | 1500 | 1300 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 83 | Araña Tejedora | 4 | 1400 | 1600 | 0 | Poco común | Rara | Boceto | Lanzamiento |
-| 91 | Dríada del Bosque | 4 | 1400 | 1800 | 0 | Poco común | Rara | Boceto | Lanzamiento |
-| 88 | Oso Berserker | 5 | 2000 | 1200 | 1 | Poco común | Rara | Boceto | Lanzamiento |
-| 100 | Guerrera Amazona | 5 | 2000 | 1500 | 1 | Poco común | Rara | Boceto | Lanzamiento |
-| 165 | Druida del Bosque | 5 | 1600 | 1700 | 1 | Rara | Rara | Boceto | Lanzamiento |
+| 210 | Ciervo de Musgo | 3 | 1200 | 1300 | 0 | Común | Común | Realista | Lanzamiento |
+| 211 | Cazadora de Zarzas | 3 | 1450 | 1000 | 0 | Común | Común | Realista | Lanzamiento |
+| 212 | Guardabosques | 3 | 1250 | 1200 | 0 | Común | Común | Realista | Lanzamiento |
+| 13 | Elfo Arquero | 4 | 1800 | 1200 | 0 | Común | Rara | Realista | Lanzamiento |
+| 19 | Serpiente Venenosa | 4 | 1500 | 1300 | 0 | Común | Rara | Realista | Lanzamiento |
+| 83 | Araña Tejedora | 4 | 1400 | 1600 | 0 | Poco común | Rara | Realista | Lanzamiento |
+| 91 | Dríada del Bosque | 4 | 1400 | 1800 | 0 | Poco común | Rara | Realista | Lanzamiento |
+| 88 | Oso Berserker | 5 | 2000 | 1200 | 1 | Poco común | Rara | Realista | Lanzamiento |
+| 100 | Guerrera Amazona | 5 | 2000 | 1500 | 1 | Poco común | Rara | Realista | Lanzamiento |
+| 165 | Druida del Bosque | 5 | 1600 | 1700 | 1 | Rara | Rara | Realista | Lanzamiento |
 | 167 | Señor de los Lobos | 6 | 2100 | 1800 | 1 | Rara | Épica | Realista | Lanzamiento |
-| 213 | Ent Centenario | 6 | 1800 | 2400 | 1 | Rara | Rara | Boceto | Lanzamiento |
+| 213 | Ent Centenario | 6 | 1800 | 2400 | 1 | Rara | Rara | Realista | Lanzamiento |
 | 8 | Bestia Salvaje | 7 | 2500 | 1400 | 2 | Rara | Épica | Realista | Lanzamiento |
 | 74 | Mantis Cazadora | 7 | 2600 | 1300 | 2 | Rara | Épica | Realista | Lanzamiento |
 | 224 | Dragón Esmeralda | 8 | 2800 | 2800 | 2 | Legendaria | Legendaria | Boceto | Lanzamiento |
@@ -82,28 +82,28 @@ Generado con `node juego/test/inventario.js`. La versión con todas las columnas
 
 | Id | Nombre | Nivel | ATK | DEF | Sacrificios | Rareza | Rareza anterior | Ilustración | Disponibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| 214 | Cabra de Risco | 1 | 850 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
-| 22 | Mago Aprendiz | 2 | 1000 | 800 | 0 | Común | Común | Boceto | Lanzamiento |
-| 117 | Perro de las Nieves | 2 | 1250 | 1000 | 0 | Común | Común | Boceto | Lanzamiento |
-| 172 | Soldado de Hielo | 2 | 1200 | 1050 | 0 | Común | Común | Boceto | Lanzamiento |
-| 177 | Cantor del Viento | 2 | 1050 | 850 | 0 | Rara | Común | Boceto | Lanzamiento |
-| 115 | Monje Errante | 3 | 1400 | 900 | 0 | Común | Común | Boceto | Lanzamiento |
-| 180 | Oso Polar | 3 | 1250 | 1150 | 0 | Común | Común | Boceto | Lanzamiento |
-| 215 | Vigía de la Cumbre | 3 | 1200 | 1400 | 0 | Común | Común | Boceto | Lanzamiento |
-| 18 | Grifo Dorado | 4 | 1800 | 1600 | 0 | Poco común | Rara | Boceto | Lanzamiento |
-| 89 | Mago de Trueno | 4 | 1700 | 1300 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | 0 | Rara | Rara | Boceto | Lanzamiento |
+| 214 | Cabra de Risco | 1 | 850 | 800 | 0 | Común | Común | Realista | Lanzamiento |
+| 22 | Mago Aprendiz | 2 | 1000 | 800 | 0 | Común | Común | Realista | Lanzamiento |
+| 117 | Perro de las Nieves | 2 | 1250 | 1000 | 0 | Común | Común | Realista | Lanzamiento |
+| 172 | Soldado de Hielo | 2 | 1200 | 1050 | 0 | Común | Común | Realista | Lanzamiento |
+| 177 | Cantor del Viento | 2 | 1050 | 850 | 0 | Rara | Común | Realista | Lanzamiento |
+| 115 | Monje Errante | 3 | 1400 | 900 | 0 | Común | Común | Realista | Lanzamiento |
+| 180 | Oso Polar | 3 | 1250 | 1150 | 0 | Común | Común | Realista | Lanzamiento |
+| 215 | Vigía de la Cumbre | 3 | 1200 | 1400 | 0 | Común | Común | Realista | Lanzamiento |
+| 18 | Grifo Dorado | 4 | 1800 | 1600 | 0 | Poco común | Rara | Realista | Lanzamiento |
+| 89 | Mago de Trueno | 4 | 1700 | 1300 | 0 | Común | Rara | Realista | Lanzamiento |
+| 94 | Cóndor de Tormenta | 4 | 1900 | 1000 | 0 | Rara | Rara | Realista | Lanzamiento |
 | 157 | Bárbaro del Norte | 4 | 1850 | 900 | 0 | Poco común | Rara | Realista | Lanzamiento |
-| 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | 0 | Poco común | Rara | Boceto | Lanzamiento |
+| 159 | Fenrir Lobo Blanco | 4 | 1900 | 1200 | 0 | Poco común | Rara | Realista | Lanzamiento |
 | 164 | Pegaso Negro | 4 | 1800 | 1400 | 0 | Común | Rara | Boceto | Lanzamiento |
-| 17 | Mago del Hielo | 5 | 1600 | 1400 | 1 | Poco común | Rara | Boceto | Lanzamiento |
+| 17 | Mago del Hielo | 5 | 1600 | 1400 | 1 | Poco común | Rara | Realista | Lanzamiento |
 | 7 | Hechicero Arcano | 6 | 2200 | 1700 | 1 | Rara | Épica | Realista | Lanzamiento |
-| 10 | Guerrero de Hielo | 6 | 2100 | 2300 | 1 | Poco común | Épica | Boceto | Lanzamiento |
+| 10 | Guerrero de Hielo | 6 | 2100 | 2300 | 1 | Poco común | Épica | Realista | Lanzamiento |
 | 72 | Elemental de Viento | 6 | 2100 | 1800 | 1 | Poco común | Épica | Realista | Lanzamiento |
-| 81 | Oráculo Ancestral | 6 | 1800 | 2300 | 1 | Poco común | Épica | Boceto | Lanzamiento |
+| 81 | Oráculo Ancestral | 6 | 1800 | 2300 | 1 | Poco común | Épica | Realista | Lanzamiento |
 | 78 | Dragón de Hielo | 7 | 2200 | 2100 | 2 | Rara | Épica | Realista | Lanzamiento |
 | 82 | Troll de Montaña | 7 | 2500 | 2200 | 2 | Rara | Épica | Realista | Lanzamiento |
-| 168 | Titán de Hielo | 7 | 2000 | 2900 | 2 | Rara | Épica | Boceto | Lanzamiento |
+| 168 | Titán de Hielo | 7 | 2000 | 2900 | 2 | Rara | Épica | Realista | Lanzamiento |
 | 2 | Fénix Eterno | 8 | 2800 | 2200 | 2 | Legendaria | Legendaria | Realista | Lanzamiento |
 | 62 | Arcángel Caído | 8 | 2900 | 2700 | 2 | Épica | Legendaria | Realista | Lanzamiento |
 

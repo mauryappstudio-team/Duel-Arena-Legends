@@ -254,17 +254,6 @@
       p.innerHTML = `${icon('coin')}<span id="shopCoins">${esc(shopCoins.textContent)}</span>`;
     }
 
-    // Tabs del Pase sin emojis
-    const tf = document.getElementById('bpTabFree');
-    if (tf && !tf.dataset.avpTab) {
-      tf.dataset.avpTab = '1';
-      tf.innerHTML = `${icon('shield')}<span>Gratuito</span>`;
-    }
-    const tp = document.getElementById('bpTabPrem');
-    if (tp && !tp.dataset.avpTab) {
-      tp.dataset.avpTab = '1';
-      tp.innerHTML = `${icon('crown')}<span>Premium</span>`;
-    }
   }
   enhanceHeaders();
 
@@ -296,7 +285,6 @@
       dailyState: typeof DAILY_STATE !== 'undefined' ? DAILY_STATE : (root.DAILY_STATE || { date: '', missions: [] }),
       bpLevels: typeof BP_LEVELS !== 'undefined' ? BP_LEVELS : (root.BP_LEVELS || []),
       bpState: typeof BP_STATE !== 'undefined' ? BP_STATE : (root.BP_STATE || { xp: 0, premium: false, claimed: {} }),
-      bpTab: typeof BP_TAB !== 'undefined' ? BP_TAB : (root.BP_TAB || 'prem'),
       bpSeason: typeof BP_SEASON !== 'undefined' ? BP_SEASON : 1,
       bpWin: typeof BP_XP_PER_WIN !== 'undefined' ? BP_XP_PER_WIN : 150,
       bpLoss: typeof BP_XP_PER_LOSS !== 'undefined' ? BP_XP_PER_LOSS : 50,
@@ -587,157 +575,8 @@
 
   wrap('renderDailyMissions', renderDailyMissionsUI);
 
-  // ══════════════════════════════════════════════════════════════════
-  //  3. PASE DE BATALLA — Recorrido visual de 50 niveles (sin pagos)
-  // ══════════════════════════════════════════════════════════════════
-  function renderBPHeaderAndFooter() {
-    enhanceHeaders();
-    const xpBar = document.getElementById('bpXPBar');
-    const buyBar = document.getElementById('bpBuyBar');
-    const eng = getEngine();
-    const currentLv = eng.getBPLevel();
-    const currentXP = eng.bpState.xp || 0;
-    const nextLvXP = currentLv < 50 ? eng.getBPXPForLevel(currentLv + 1) : eng.getBPXPForLevel(50);
-    const prevLvXP = currentLv > 0 ? eng.getBPXPForLevel(currentLv) : 0;
-    const denom = Math.max(1, nextLvXP - prevLvXP);
-    const pct = currentLv >= 50 ? 100 : Math.min(100, Math.max(0, Math.round(((currentXP - prevLvXP) / denom) * 100)));
-
-    if (xpBar) {
-      xpBar.innerHTML = `<div class="avp-bp-head">
-        <div class="avp-bp-top">
-          <div class="avp-bp-lvbox">
-            <div class="avp-bp-lvnum">${currentLv}</div>
-            <div class="avp-bp-lvlbl">NIVEL</div>
-          </div>
-          <div class="avp-bp-xpmeta">
-            <div class="avp-bp-xprow">
-              <span class="avp-curr avp-curr-xp">${icon('xp')}<span>${currentXP.toLocaleString()} XP</span></span>
-              <span>${currentLv < 50 ? 'Siguiente: ' + nextLvXP.toLocaleString() + ' XP (Nv. ' + (currentLv + 1) + ')' : 'Nivel máximo alcanzado'}</span>
-            </div>
-            <div class="avp-bar-track"><div class="avp-bar-fill" style="width:${pct}%;--bar-a:#2FB56E;--bar-b:#79F5B1;"></div></div>
-          </div>
-        </div>
-        <div class="avp-bp-sources">
-          <span class="avp-curr avp-curr-xp">${icon('sword')}<span>Victoria +${eng.bpWin} XP</span></span>
-          <span class="avp-curr avp-curr-card">${icon('shield')}<span>Derrota +${eng.bpLoss} XP</span></span>
-          <span class="avp-curr avp-curr-trophy">${icon('map')}<span>Campaña +${eng.bpCamp} XP</span></span>
-          <span class="avp-curr ${eng.bpState.premium ? 'avp-curr-trophy' : 'avp-curr-gem'}">${icon(eng.bpState.premium ? 'crown' : 'shield')}<span>${eng.bpState.premium ? 'Premium activo' : 'Pase Gratuito'} · Temporada ${eng.bpSeason}</span></span>
-        </div>
-      </div>`;
-    }
-
-    if (buyBar) {
-      if (!eng.bpState.premium) {
-        // Sin activar pagos reales ni simulación que regale el Pase Premium
-        buyBar.innerHTML = `<div class="avp-bp-footer">
-          <div>
-            <div style="font:700 13px/1.2 'Cinzel',serif;color:var(--avp-gold-hi);display:flex;align-items:center;gap:6px;">
-              <span style="width:15px;height:15px;display:inline-flex;">${icon('crown')}</span>
-              <span>Pase Premium · Temporada ${eng.bpSeason}</span>
-            </div>
-            <div style="font:500 12px/1.25 'Rajdhani',sans-serif;color:var(--avp-muted);margin-top:2px;">
-              Cartas concretas en cada nivel, sin sobres ni azar · Pagos desactivados en esta demo
-            </div>
-          </div>
-          <button type="button" class="avp-btn avp-btn-muted" disabled aria-disabled="true">
-            ${icon('lock')}<span>Próximamente (sin pagos)</span>
-          </button>
-        </div>`;
-      } else {
-        buyBar.innerHTML = `<div class="avp-bp-footer" style="justify-content:center;">
-          <span class="avp-curr avp-curr-trophy">${icon('crown')}<span>Pase Premium activo · Temporada ${eng.bpSeason}</span></span>
-        </div>`;
-      }
-    }
-  }
-
-  function renderBPLevelsUI() {
-    enhanceHeaders();
-    const list = document.getElementById('bpLevelList');
-    if (!list) return;
-    const eng = getEngine();
-    const currentLv = eng.getBPLevel();
-    const isPrem = Boolean(eng.bpState.premium);
-    const tab = eng.bpTab === 'free' ? 'free' : 'prem';
-
-    const jumps = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50]].map(([a, b]) => {
-      const inRange = (currentLv + 1) >= a && (currentLv + 1) <= b;
-      return `<button type="button" class="avp-bp-jump-btn${inRange ? ' is-active' : ''}" data-avp-bp-jump="${a}">Nv. ${a}–${b}</button>`;
-    }).join('');
-
-    const nodesHtml = eng.bpLevels.map((lv, idx) => {
-      const unlocked = idx < currentLv;
-      const isCurrent = idx === currentLv;
-      const reward = tab === 'free' ? lv.free : lv.premium;
-      const key = `${idx}_${tab}`;
-      const claimed = Boolean(eng.bpState.claimed && eng.bpState.claimed[key]);
-      const canClaim = unlocked && !claimed && (tab === 'free' || isPrem);
-      const isMilestone = lv.level === 1 || lv.level === 25 || lv.level === 50 || lv.level % 10 === 0;
-      const cleanLabel = stripLeadingEmoji(reward.label);
-
-      const artHtml = reward.type === 'cards' && root.DAL_ARTE
-        ? root.DAL_ARTE.cardArt(eng.cards.find((c) => c.id === reward.ids[0]), { tag: 'bp' + lv.level })
-        : reward.type === 'pack'
-        ? `<img src="${PACK_ART[reward.packType] || PACK_ART.common}" alt="${esc(cleanLabel)}" loading="lazy" decoding="async">`
-        : icon('gem');
-
-      const desc = reward.desc
-        ? esc(reward.desc)
-        : (reward.type === 'gems' ? `${reward.amount} Gemas para la Tienda` : 'Recompensa de nivel');
-
-      const statusHtml = canClaim
-        ? `<button type="button" class="avp-btn avp-btn-gold" onclick="claimBPReward(${idx},'${tab}')">${icon('gift')}<span>Reclamar</span></button>`
-        : claimed
-          ? `<span class="avp-bp-status is-claimed">${icon('check')}<span>Reclamado</span></span>`
-          : (tab === 'prem' && !isPrem)
-            ? `<span class="avp-bp-status">${icon('lock')}<span>Premium</span></span>`
-            : `<span class="avp-bp-status">${icon('lock')}<span>Nv. ${lv.level}</span></span>`;
-
-      return `<div class="avp-bp-node${unlocked ? ' is-unlocked' : ''}${isCurrent ? ' is-current' : ''}${isMilestone ? ' is-milestone' : ''}${!unlocked && !isCurrent ? ' is-locked' : ''}" data-avp-bp-lv="${lv.level}">
-        <div class="avp-bp-lv">
-          <div>${lv.level}</div>
-          <div class="avp-bp-xp-sub">${lv.xpRequired} XP</div>
-        </div>
-        <div class="avp-bp-art${reward.type === 'cards' ? ' is-card' : ''}" aria-hidden="true">${artHtml}</div>
-        <div class="avp-bp-body">
-          <div class="avp-bp-title">
-            <span>${esc(cleanLabel)}</span>
-            ${isMilestone ? `<span class="avp-milestone-tag">${lv.level === 50 ? 'Gran Premio' : 'Hito'}</span>` : ''}
-          </div>
-          <div class="avp-bp-sub">${desc}</div>
-        </div>
-        ${statusHtml}
-      </div>`;
-    }).join('');
-
-    list.innerHTML = `<div class="avp-wrap">
-      <div class="avp-bp-jumps" aria-label="Saltar a bloque de niveles">${jumps}</div>
-      <div class="avp-bp-track" aria-label="Recorrido de 50 niveles del Pase de Batalla">${nodesHtml}</div>
-    </div>`;
-
-    list.querySelectorAll('[data-avp-bp-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetLv = btn.getAttribute('data-avp-bp-jump');
-        const node = list.querySelector(`[data-avp-bp-lv="${targetLv}"]`);
-        if (node && typeof node.scrollIntoView === 'function') {
-          node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-  }
-
-  wrap('renderBattlePass', () => {
-    renderBPHeaderAndFooter();
-    renderBPLevelsUI();
-  });
-  wrap('renderBPLevels', renderBPLevelsUI);
-  wrap('setBPTab', () => {
-    const eng = getEngine();
-    const tf = document.getElementById('bpTabFree');
-    const tp = document.getElementById('bpTabPrem');
-    if (tf) tf.setAttribute('aria-selected', eng.bpTab === 'free' ? 'true' : 'false');
-    if (tp) tp.setAttribute('aria-selected', eng.bpTab === 'prem' ? 'true' : 'false');
-  });
+  // 3. PASE DE BATALLA: lo dibuja juego/pase-pantalla.js
+  wrap('renderBattlePass', enhanceHeaders);
 
   // ══════════════════════════════════════════════════════════════════
   //  4. RANKING — 11 Insignias originales y liga de divisiones
@@ -871,7 +710,7 @@
       <div class="avp-ganar">
         <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('dailymissions')">${icon('scroll')}<span>Misiones diarias</span></button>
         <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('campaign')">${icon('map')}<span>Campaña</span></button>
-        <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('battlepass');setBPTab('free')">${icon('crown')}<span>Pase gratuito</span></button>
+        <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('battlepass')">${icon('crown')}<span>Pase gratuito</span></button>
       </div>
     </div>`;
   }

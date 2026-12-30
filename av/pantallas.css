@@ -99,7 +99,6 @@ html.av-on .avp-screen .ds-htitle svg{width: 19px;height: 19px;flex-shrink: 0;}
 .avp-btn:focus-visible,
 .avp-map-pin:focus-visible,
 .avp-world-pill:focus-visible,
-.avp-bp-jump-btn:focus-visible,
 .avp-pack-card:focus-visible{
   outline: 2px solid var(--avp-gold-hi);outline-offset: 2px;
 }
@@ -357,124 +356,6 @@ html.av-on #dailyTimer svg{width: 13px;height: 13px;}
 .avp-ms-prog-row{display: flex;align-items: center;justify-content: space-between;gap: 8px;font: 700 12px/1 'Rajdhani',sans-serif;color: var(--avp-muted);}
 
 /* ══════════════════════════════════════════════════════════════════
- *  3. PASE DE BATALLA — Recorrido visual de 50 niveles
- * ══════════════════════════════════════════════════════════════════ */
-html.av-on #bpXPBar{
-  background: rgba(16,11,26,.9) !important;
-  border-bottom: 1px solid rgba(242,202,80,.2) !important;
-  padding: 12px 14px !important;
-}
-html.av-on #bpTabFree,
-html.av-on #bpTabPrem{
-  display: inline-flex;align-items: center;justify-content: center;gap: 7px;
-  font: 700 12px/1 'Cinzel',serif !important;padding: 11px 10px !important;
-}
-html.av-on #bpTabFree svg,
-html.av-on #bpTabPrem svg{width: 15px;height: 15px;}
-
-.avp-bp-head{
-  max-width: 940px;margin: 0 auto;display: flex;flex-direction: column;gap: 10px;
-}
-.avp-bp-top{display: flex;align-items: center;gap: 12px;}
-.avp-bp-lvbox{
-  width: 56px;height: 56px;border-radius: 14px;flex-shrink: 0;
-  display: flex;flex-direction: column;align-items: center;justify-content: center;
-  background: linear-gradient(155deg,#3d2b0a,#191026);
-  border: 1.5px solid var(--avp-gold);box-shadow: 0 0 16px rgba(242,202,80,.26);
-}
-.avp-bp-lvnum{font: 900 22px/1 'Cinzel Decorative',serif;color: var(--avp-gold-hi);}
-.avp-bp-lvlbl{font: 700 9px/1 'Rajdhani',sans-serif;letter-spacing: .12em;color: var(--avp-muted);margin-top: 2px;}
-.avp-bp-xpmeta{flex: 1;min-width: 0;}
-.avp-bp-xprow{display: flex;align-items: center;justify-content: space-between;gap: 8px;font: 700 12px/1.1 'Rajdhani',sans-serif;color: var(--avp-text);}
-.avp-bp-sources{display: flex;gap: 7px;flex-wrap: wrap;}
-
-.avp-bp-jumps{
-  display: flex;gap: 6px;overflow-x: auto;padding: 2px 0 4px;scrollbar-width: none;
-}
-.avp-bp-jumps::-webkit-scrollbar{display: none;}
-.avp-bp-jump-btn{
-  flex: 1 0 auto;min-width: 78px;padding: 6px 10px;border-radius: 9px;cursor: pointer;
-  background: var(--avp-card);border: 1px solid var(--avp-border-soft);
-  color: var(--avp-muted);font: 700 11px/1.1 'Rajdhani',sans-serif;text-align: center;
-}
-.avp-bp-jump-btn.is-active{
-  background: rgba(242,202,80,.15);border-color: var(--avp-gold);color: var(--avp-gold-hi);
-}
-
-/* Recorrido continuo de los 50 niveles */
-.avp-bp-track{
-  position: relative;display: flex;flex-direction: column;gap: 8px;padding-left: 24px;
-}
-.avp-bp-track::before{
-  content: '';position: absolute;left: 9px;top: 16px;bottom: 16px;width: 2px;
-  background: linear-gradient(180deg,var(--avp-gold),rgba(141,81,250,.45),rgba(255,255,255,.12));
-}
-.avp-bp-node{
-  position: relative;display: flex;align-items: center;gap: 12px;
-  padding: 10px 14px;border-radius: 12px;
-  background: var(--avp-card);border: 1px solid var(--avp-border-soft);
-}
-.avp-bp-node::before{
-  content: '';position: absolute;left: -20px;top: 50%;transform: translateY(-50%);
-  width: 10px;height: 10px;border-radius: 50%;
-  background: #1a1228;border: 2px solid rgba(255,255,255,.28);
-}
-.avp-bp-node.is-unlocked::before{background: #44D88A;border-color: #79F5B1;}
-.avp-bp-node.is-current{
-  border-color: var(--avp-gold);background: rgba(242,202,80,.1);
-  box-shadow: 0 0 18px rgba(242,202,80,.18);
-}
-.avp-bp-node.is-current::before{background: var(--avp-gold-hi);border-color: #fff;box-shadow: 0 0 8px var(--avp-gold);}
-.avp-bp-node.is-milestone{
-  padding: 13px 14px;border-color: rgba(242,202,80,.48);
-  background: linear-gradient(135deg,rgba(54,36,12,.72),rgba(28,19,44,.94));
-}
-.avp-bp-node.is-locked{opacity: .72;}
-
-.avp-bp-lv{
-  width: 40px;text-align: center;flex-shrink: 0;
-  font: 700 14px/1 'Cinzel',serif;color: var(--avp-muted);
-}
-.avp-bp-node.is-current .avp-bp-lv,
-.avp-bp-node.is-milestone .avp-bp-lv{color: var(--avp-gold-hi);}
-.avp-bp-xp-sub{font: 600 9px/1.1 'Rajdhani',sans-serif;color: rgba(185,171,201,.65);margin-top: 2px;}
-
-.avp-bp-art{
-  width: 44px;height: 54px;border-radius: 8px;flex-shrink: 0;overflow: hidden;
-  display: flex;align-items: center;justify-content: center;
-  background: rgba(12,8,20,.9);border: 1px solid rgba(242,202,80,.3);
-}
-.avp-bp-art img{width: 100%;height: 100%;object-fit: cover;display: block;}
-.avp-bp-art svg{width: 24px;height: 24px;color: var(--avp-gem);}
-.avp-bp-art.is-card svg{width: 100%;height: 100%;}
-
-.avp-bp-body{flex: 1;min-width: 0;}
-.avp-bp-title{
-  display: flex;align-items: center;gap: 6px;flex-wrap: wrap;
-  font: 700 13px/1.2 'Cinzel',serif;color: #fff;
-}
-.avp-bp-sub{font: 500 12px/1.2 'Rajdhani',sans-serif;color: var(--avp-muted);margin-top: 2px;}
-.avp-milestone-tag{
-  font: 700 9px/1 'Cinzel',serif;letter-spacing: .08em;padding: 2px 6px;border-radius: 4px;
-  background: rgba(242,202,80,.2);border: 1px solid rgba(242,202,80,.55);color: var(--avp-gold-hi);
-}
-.avp-bp-status{
-  display: inline-flex;align-items: center;gap: 5px;flex-shrink: 0;
-  font: 700 11px/1 'Rajdhani',sans-serif;color: var(--avp-muted);
-}
-.avp-bp-status svg{width: 16px;height: 16px;}
-.avp-bp-status.is-claimed{color: #79F5B1;}
-
-html.av-on #bpBuyBar{
-  background: rgba(14,10,23,.96) !important;
-  border-top: 1px solid rgba(242,202,80,.26) !important;
-}
-.avp-bp-footer{
-  max-width: 940px;margin: 0 auto;display: flex;align-items: center;justify-content: space-between;
-  gap: 12px;flex-wrap: wrap;
-}
-
-/* ══════════════════════════════════════════════════════════════════
  *  4. RANKING — Insignias originales y liga de 11 divisiones
  * ══════════════════════════════════════════════════════════════════ */
 .avp-rk-hero{
@@ -640,9 +521,3 @@ html.av-on #bpBuyBar{
 .avp-pack-sello{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:2px solid var(--pk-col);box-shadow:0 0 12px var(--pk-col);background:#0c0a18;}
 .avp-pack-sello>*{width:100%!important;height:100%!important;object-fit:cover;display:block;}
 .avp-pack-pagos{display:flex;flex-wrap:wrap;gap:8px;}
-/* Nombres largos del Pase en teléfonos */
-@media (max-width: 480px){
-  .avp-bp-node .avp-btn{padding-left: 8px;padding-right: 8px;font-size: 10px;letter-spacing: 0;}
-  .avp-bp-node .avp-btn svg{display: none;}
-  .avp-bp-title{font-size: 11.5px;}
-}

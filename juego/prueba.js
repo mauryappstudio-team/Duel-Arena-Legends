@@ -14,7 +14,7 @@
   const activo = perfil === 'prueba';
   const clave = (base) => (activo ? base + '_prueba' : base);
   const RECURSOS = 50000;
-  root.DAL_PRUEBA = { activo, perfil, clave, sembrar, recursos, misiones, rango, terminar };
+  root.DAL_PRUEBA = { activo, perfil, clave, sembrar, recursos, misiones, rango, pase, terminar };
 
   function recursos() { PLAYER.coins = Math.max(PLAYER.coins, RECURSOS); PLAYER.gems = Math.max(PLAYER.gems, RECURSOS); saveGame(); }
   function misiones() {
@@ -23,6 +23,8 @@
     saveGame();
   }
   function rango(id) { PLAYER.rankPts = RANKS[id].minPts; if (!isArenaUnlocked(PLAYER.currentArena)) PLAYER.currentArena = ARENAS[0].id; saveGame(); }
+  // Pase en un nivel dado, con sus premios sin reclamar y algo de avance hacia el siguiente
+  function pase(nivel, premium) { BP_STATE.xp = getBPXPForLevel(nivel) + (nivel < 50 ? 80 : 0); BP_STATE.premium = premium; BP_STATE.claimed = {}; saveGame(); }
   // Todo lo jugable abierto. Las cartas de reinos futuros siguen reservadas: su ficha se ve en el álbum.
   function sembrar() {
     const R = root.DAL_REINOS;
@@ -65,7 +67,8 @@
       <div class="pr-bot">${activo ? `<button type="button" class="pt-sec" data-a="recursos">Reponer monedas y gemas</button>
         <button type="button" class="pt-sec" data-a="misiones">Completar misiones de hoy</button>
         <button type="button" class="pt-sec" data-a="sembrar">Desbloquear todo otra vez</button>
-        <label>Liga para probar <select id="prRango">${RANKS.map((r) => `<option value="${r.id}" ${getRank(PLAYER.rankPts || 0).id === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>` : ''}
+        <label>Liga para probar <select id="prRango">${RANKS.map((r) => `<option value="${r.id}" ${getRank(PLAYER.rankPts || 0).id === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>
+        <label>Pase para probar <select id="prPase"><option value="">Elegir…</option><option value="0">Nivel 0, gratis</option><option value="12">Nivel 12, gratis</option><option value="12p">Nivel 12, Premium</option><option value="50p">Nivel 50, Premium</option></select></label>` : ''}
         <button type="button" class="pt-sec" data-a="cambiar">${activo ? 'Probar como jugador nuevo' : 'Probar con todo desbloqueado'}</button>
         <button type="button" class="pt-sec" data-a="reiniciar">${seguro ? '¿Seguro? Toca otra vez' : 'Reiniciar este perfil'}</button></div>
       <p class="pr-ver">Versión ${E.version} · commit ${E.commit} · ${E.fecha}</p>`);
@@ -81,6 +84,7 @@
       if (a === 'sembrar') { sembrar(); hecho('Todo desbloqueado'); }
     };
     const s = p.querySelector('#prRango'); if (s) s.onchange = () => { rango(Number(s.value)); hecho('Liga cambiada'); };
+    const v = p.querySelector('#prPase'); if (v) v.onchange = () => { pase(parseInt(v.value, 10) || 0, /p$/.test(v.value)); hecho('Pase preparado: míralo en Pase de batalla'); };
   }
 
   // Sin cobros ni avisos de precio en una versión de prueba
