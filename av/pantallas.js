@@ -25,7 +25,10 @@
     rare: 'av/pantallas-img/sobre-elite.webp',
     elite: 'av/pantallas-img/sobre-elite.webp',
     premium: 'av/pantallas-img/sobre-premium.webp',
-    legendary: 'av/pantallas-img/sobre-premium.webp',
+    reino_oceano: 'av/pantallas-img/sobre-oceano.webp',
+    reino_fuego: 'av/pantallas-img/sobre-fuego.webp',
+    reino_bosque: 'av/pantallas-img/sobre-bosque.webp',
+    reino_montana: 'av/pantallas-img/sobre-montana.webp',
   };
   const MAP_IMG = 'av/pantallas-img/mapa-mundo.webp';
 
@@ -127,21 +130,6 @@
     </svg>`;
   }
 
-  // Clúster de gemas para la vitrina informativa de Tienda (sin pagos)
-  function gemClusterSvg(tierIdx) {
-    const count = Math.min(4, tierIdx + 1);
-    const items = [];
-    for (let i = 0; i < count; i++) {
-      const dx = (i - (count - 1) / 2) * 11;
-      const sc = i === Math.floor(count / 2) ? 1.05 : 0.82;
-      items.push(`<g transform="translate(${24 + dx} 24) scale(${sc}) translate(-12 -12)">
-        <polygon points="12,2 20,8 17,22 7,22 4,8" fill="currentColor" opacity=".26"/>
-        <polygon points="12,2 20,8 12,22 4,8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      </g>`);
-    }
-    return `<svg viewBox="0 0 48 48" aria-hidden="true">${items.join('')}</svg>`;
-  }
-
   // Mapa de tipo de misión -> icono SVG original
   const MISSION_ICON = {
     wins: 'sword', summons: 'spark', traps: 'trap', spells: 'spark',
@@ -161,7 +149,8 @@
     return `<details class="avp-odds"><summary>Probabilidades</summary><p><b>Primera carta:</b> ${esc(o.primera)}</p><p><b>Cada una de las demás:</b> ${esc(o.resto)}</p>${o.tema ? `<p><b>De este reino:</b> ${o.tema} % de probabilidad en cada carta. Las otras son de fuera del reino.</p>` : ''}</details>`;
   }
 
-  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando
+  // Sobres temáticos: uno por reino activo, con monedas o gemas ganadas jugando.
+  // Con ilustración propia no lleva sello (taparía el emblema); sin ella, sobre común con sello.
   const PRECIO_REINO = { gems: 300, coins: 750 };
   function sobresReinoHtml() {
     const N = root.DAL_REINOS;
@@ -171,8 +160,8 @@
     return `<div class="avp-sec-title">${icon('card')}<span>Sobres de los Reinos</span></div>
       <div class="avp-packs-grid">${N.REINOS.map((r) => `<article class="avp-pack-card" style="--pk-col:${r.borde};">
         <div class="avp-pack-art avp-pack-reino">
-          <img src="${PACK_ART.common}" alt="" width="256" height="340" decoding="async">
-          <span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>
+          <img src="${PACK_ART[r.id] || PACK_ART.common}" alt="" width="256" height="340" decoding="async">
+          ${PACK_ART[r.id] ? '' : `<span class="avp-pack-sello" aria-hidden="true">${A.cardArt(cartas.find((c) => c.id === r.insignia), { tag: 'sr-' + r.id })}</span>`}
         </div>
         <div class="avp-pack-info">
           <div class="avp-pack-name"><span>${esc(r.nombre)}</span></div>
@@ -207,7 +196,6 @@
     ICONS,
     icon,
     rankBadgeSvg,
-    gemClusterSvg,
     stripLeadingEmoji,
     rarMeta,
   };
@@ -648,7 +636,7 @@
               <span>Pase Premium · Temporada ${eng.bpSeason}</span>
             </div>
             <div style="font:500 12px/1.25 'Rajdhani',sans-serif;color:var(--avp-muted);margin-top:2px;">
-              Recorrido completo de 50 niveles · Pagos desactivados en esta demo
+              Cartas concretas en cada nivel, sin sobres ni azar · Pagos desactivados en esta demo
             </div>
           </div>
           <button type="button" class="avp-btn avp-btn-muted" disabled aria-disabled="true">
@@ -687,7 +675,9 @@
       const isMilestone = lv.level === 1 || lv.level === 25 || lv.level === 50 || lv.level % 10 === 0;
       const cleanLabel = stripLeadingEmoji(reward.label);
 
-      const artHtml = reward.type === 'pack'
+      const artHtml = reward.type === 'cards' && root.DAL_ARTE
+        ? root.DAL_ARTE.cardArt(eng.cards.find((c) => c.id === reward.ids[0]), { tag: 'bp' + lv.level })
+        : reward.type === 'pack'
         ? `<img src="${PACK_ART[reward.packType] || PACK_ART.common}" alt="${esc(cleanLabel)}" loading="lazy" decoding="async">`
         : icon('gem');
 
@@ -708,7 +698,7 @@
           <div>${lv.level}</div>
           <div class="avp-bp-xp-sub">${lv.xpRequired} XP</div>
         </div>
-        <div class="avp-bp-art" aria-hidden="true">${artHtml}</div>
+        <div class="avp-bp-art${reward.type === 'cards' ? ' is-card' : ''}" aria-hidden="true">${artHtml}</div>
         <div class="avp-bp-body">
           <div class="avp-bp-title">
             <span>${esc(cleanLabel)}</span>
@@ -816,13 +806,6 @@
       },
     ];
 
-    const gemTiers = [
-      { name: 'Gemas Inicio',   amount: 500 },
-      { name: 'Gemas Estándar', amount: 1200 },
-      { name: 'Gemas Plus',     amount: 3500 },
-      { name: 'Gemas Mega',     amount: 8000 },
-    ];
-
     scroll.innerHTML = `<div class="avp-wrap">
       <!-- Economía del Duelista: 4 recursos claramente diferenciados -->
       <div class="avp-wallet" aria-label="Recursos del jugador">
@@ -880,20 +863,15 @@
 
       ${sobresReinoHtml()}
 
-      <div class="avp-odds-pase"><b>Sobre Legendario</b> · solo como recompensa del Pase de Batalla ${oddsHtml('legendary')}</div>
-
-      <div class="avp-sec-title">${icon('gem')}<span>Vitrina de Gemas</span></div>
+      <div class="avp-sec-title">${icon('gem')}<span>Gemas y monedas</span></div>
       <div class="avp-nopay-banner" role="note">
         ${icon('info')}
-        <span><strong>Pagos desactivados en esta demo:</strong> no se realizan cargos reales. Consigue Gemas y Monedas jugando Campaña, Misiones Diarias y el Pase de Batalla.</span>
+        <span><strong>Se ganan jugando y no se venden.</strong> Los sobres solo se abren con ellas, nunca con dinero real.</span>
       </div>
-      <div class="avp-gems-grid">
-        ${gemTiers.map((g, idx) => `<div class="avp-gem-pack" aria-disabled="true">
-          ${gemClusterSvg(idx)}
-          <div class="avp-gem-pack-amt">${g.amount.toLocaleString()}</div>
-          <div class="avp-gem-pack-nm">${esc(g.name)}</div>
-          <span class="avp-gem-pack-st">Sin pagos activos</span>
-        </div>`).join('')}
+      <div class="avp-ganar">
+        <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('dailymissions')">${icon('scroll')}<span>Misiones diarias</span></button>
+        <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('campaign')">${icon('map')}<span>Campaña</span></button>
+        <button type="button" class="avp-btn avp-pack-buy avp-curr-gem" onclick="goTo('battlepass');setBPTab('free')">${icon('crown')}<span>Pase gratuito</span></button>
       </div>
     </div>`;
   }

@@ -14,7 +14,7 @@ const EMOJI_RE = /\p{Extended_Pictographic}/u;
 
 test('recursos gráficos locales de pantallas existen y son WebP válidos', () => {
   const rutas = new Set([PANTALLAS.MAP_IMG, ...Object.values(PANTALLAS.PACK_ART)]);
-  assert.strictEqual(rutas.size, 4);
+  assert.strictEqual(rutas.size, 8);
   for (const rel of rutas) {
     const full = path.join(raiz, rel);
     assert.ok(fs.existsSync(full), `falta recurso ${rel}`);
@@ -23,6 +23,17 @@ test('recursos gráficos locales de pantallas existen y son WebP válidos', () =
     assert.strictEqual(buf.toString('ascii', 8, 12), 'WEBP', `${rel} debe ser WEBP`);
     assert.ok(buf.length > 5000, `${rel} demasiado pequeño`);
   }
+});
+
+test('cada imagen de PACK_ART existe y está en la lista sin conexión de sw.js; cada reino tiene la suya', () => {
+  const sw = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8');
+  const appShell = new Set(new Function('return ' + sw.match(/const APP_SHELL = (\[[\s\S]*?\]);/)[1])());
+  for (const [tipo, rel] of Object.entries(PANTALLAS.PACK_ART)) {
+    assert.ok(fs.existsSync(path.join(raiz, rel)), `${tipo}: no existe ${rel}`);
+    assert.ok(appShell.has('./' + rel), `${tipo}: falta ./${rel} en APP_SHELL`);
+  }
+  const reinos = ['oceano', 'fuego', 'bosque', 'montana'];
+  for (const r of reinos) assert.strictEqual(PANTALLAS.PACK_ART['reino_' + r], `av/pantallas-img/sobre-${r}.webp`);
 });
 
 test('iconos SVG originales y 11 insignias de ranking: válidos y sin emojis', () => {
@@ -41,11 +52,6 @@ test('iconos SVG originales y 11 insignias de ranking: válidos y sin emojis', (
   }
   assert.strictEqual(seen.size, 11, 'las 11 insignias deben ser diferenciadas');
 
-  for (let i = 0; i < 4; i++) {
-    const g = PANTALLAS.gemClusterSvg(i);
-    assert.match(g, /^<svg[\s\S]*<\/svg>$/);
-    assert.doesNotMatch(g, EMOJI_RE);
-  }
   assert.doesNotMatch(cssSrc, EMOJI_RE, 'CSS no debe usar emojis como arte');
 });
 
@@ -57,10 +63,11 @@ test('mapa de campaña: 10 territorios con coordenadas válidas y bioma SVG prop
   }
 });
 
-test('no activa pagos reales ni simulados en Pase Premium o Paquetes de Gemas', () => {
+test('no activa pagos reales ni simulados en el Pase Premium ni vende gemas', () => {
   assert.doesNotMatch(jsSrc, /buyBattlePass\s*\(/, 'no debe invocar buyBattlePass()');
   assert.doesNotMatch(jsSrc, /buyGems\s*\(/, 'no debe invocar buyGems()');
   assert.match(jsSrc, /Pagos desactivados en esta demo/);
+  assert.match(jsSrc, /Se ganan jugando y no se venden/);
 });
 
 test('desactivación con ?av=0 deja intactas las funciones originales', () => {

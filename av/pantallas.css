@@ -446,6 +446,7 @@ html.av-on #bpTabPrem svg{width: 15px;height: 15px;}
 }
 .avp-bp-art img{width: 100%;height: 100%;object-fit: cover;display: block;}
 .avp-bp-art svg{width: 24px;height: 24px;color: var(--avp-gem);}
+.avp-bp-art.is-card svg{width: 100%;height: 100%;}
 
 .avp-bp-body{flex: 1;min-width: 0;}
 .avp-bp-title{
@@ -613,23 +614,8 @@ html.av-on #bpBuyBar{
 }
 .avp-nopay-banner svg{width: 18px;height: 18px;flex-shrink: 0;color: var(--avp-gem);}
 
-.avp-gems-grid{display: grid;grid-template-columns: repeat(2,1fr);gap: 10px;}
-@media (min-width: 720px){
-  .avp-gems-grid{grid-template-columns: repeat(4,1fr);}
-}
-.avp-gem-pack{
-  border-radius: 12px;padding: 14px 10px;text-align: center;
-  background: rgba(20,16,34,.84);border: 1px dashed rgba(124,212,255,.35);
-  display: flex;flex-direction: column;align-items: center;gap: 6px;opacity: .82;
-}
-.avp-gem-pack svg{width: 34px;height: 34px;color: var(--avp-gem);}
-.avp-gem-pack-amt{font: 700 16px/1 'Cinzel',serif;color: #fff;}
-.avp-gem-pack-nm{font: 600 11px/1.1 'Rajdhani',sans-serif;color: var(--avp-muted);}
-.avp-gem-pack-st{
-  font: 700 10px/1 'Rajdhani',sans-serif;letter-spacing: .06em;text-transform: uppercase;
-  padding: 4px 8px;border-radius: 999px;background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.14);color: var(--avp-muted);
-}
+.avp-ganar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.avp-ganar .avp-btn{flex:1 1 140px;justify-content:center;min-height:44px;}
 
 /* Resultado de sobre en Tienda con arte real (sin emojis) */
 .avp-pack-res-grid{display: flex;gap: 10px;flex-wrap: wrap;justify-content: center;max-width: 560px;padding: 0 12px;}
@@ -650,9 +636,13 @@ html.av-on #bpBuyBar{
 .avp-odds summary{cursor:pointer;color:var(--avp-gold-hi);padding:6px 0;min-height:32px;box-sizing:border-box;}
 .avp-odds p{margin:0 0 6px;}
 .avp-odds b{color:#e8e4f4;}
-.avp-odds-pase{font:600 13px/1.4 'Rajdhani',sans-serif;color:var(--avp-muted);margin:12px 0;padding:10px 12px;border:1px solid rgba(242,202,80,.25);border-radius:10px;}
-.avp-odds-pase>b{color:var(--avp-gold-hi);}
 .avp-pack-reino{position:relative;}
 .avp-pack-sello{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:2px solid var(--pk-col);box-shadow:0 0 12px var(--pk-col);background:#0c0a18;}
 .avp-pack-sello>*{width:100%!important;height:100%!important;object-fit:cover;display:block;}
 .avp-pack-pagos{display:flex;flex-wrap:wrap;gap:8px;}
+/* Nombres largos del Pase en teléfonos */
+@media (max-width: 480px){
+  .avp-bp-node .avp-btn{padding-left: 8px;padding-right: 8px;font-size: 10px;letter-spacing: 0;}
+  .avp-bp-node .avp-btn svg{display: none;}
+  .avp-bp-title{font-size: 11.5px;}
+}
