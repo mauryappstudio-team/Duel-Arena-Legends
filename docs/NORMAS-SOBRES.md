@@ -1,14 +1,14 @@
 # Normas sobre sobres aleatorios de pago
 
-Comprobado el 27/12/2026. Es una guía técnica, no asesoría legal: antes de vender hay que consultarlo con un abogado.
+Fuentes comprobadas el 27/12/2026; estado del juego, el 30/12/2026. Es una guía técnica, no asesoría legal: antes de vender hay que consultarlo con un abogado.
 
 Punto de partida: una investigación de Gemini Deep Research. Se revisaron sus puntos principales en fuentes oficiales y se corrigieron tres.
 
 ## Conclusión para el juego
 
-Hoy no se vende nada con dinero real, así que no hay sobres de pago. El diseño previsto sí los tendría: gemas vendidas en CLP que después compran sobres.
+Mauricio decidió que el juego nunca venda azar con dinero real. Hoy no se vende nada. El diseño anterior preveía vender gemas que después compraban sobres; se retiró en el PR 38.
 
-**Recomendación:** no vender azar. Los sobres se abrirían solo con monedas o gemas ganadas jugando, y con dinero se venderían cosas de contenido conocido: apariencias, tableros, mazos concretos o un pase sin sobres. Para eso hay que separar la moneda que se compra de la que abre sobres. Es una propuesta; la decisión es de Mauricio.
+**Regla:** los sobres se abren solo con monedas o gemas ganadas jugando, y esas monedas y gemas no se venden. Con dinero solo podrían venderse cosas de contenido conocido: apariencias, tableros, mazos concretos o el pase, que ahora da cartas con nombre.
 
 ## Qué está vigente
 
@@ -39,10 +39,11 @@ Hoy no se vende nada con dinero real, así que no hay sobres de pago. El diseño
 |---|---|
 | Probabilidades visibles y reales | Hecho |
 | Cartas sin venta ni cambio por dinero | Hecho |
-| Sin ventas con dinero real | Hecho; los botones avisan de que no están disponibles |
-| Moneda comprada separada de la que abre sobres | **Falta** |
-| Pase premium de $4.990 sin sobres aleatorios | **Falta decidir**: hoy incluye sobres, que probablemente contarían como azar de pago |
-| Bloqueo por país y por edad | **Falta**; solo haría falta si se venden sobres |
+| Sin ventas con dinero real | Hecho |
+| Gemas y monedas fuera de la venta | Hecho en el PR 38 |
+| Pase Premium sin sobres, gemas ni monedas | Hecho en el PR 38 |
+| Pase Premium y ventaja de pago | **Por revisar** antes de venderlo en Europa: da cartas de juego, aunque todas se consiguen jugando. El artículo 16 de la propuesta europea prohibiría vender a menores ventajas necesarias para progresar o ganar, o presentadas así. Dar solo apariencias evitaría la duda |
+| Bloqueo por país y por edad | No hace falta para los sobres, porque no se venden; revisar si se vende otra cosa |
 | Confirmación escrita y retracto | **Falta**; necesario para cualquier venta |
 
 ## Fuentes
