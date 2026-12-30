@@ -60,9 +60,11 @@ if (require.main === module) {
   console.log('disp', JSON.stringify(filas.reduce((a, f) => { const k = f.Disponibilidad + '/' + f.Tipo; a[k] = (a[k] || 0) + 1; return a; }, {})));
   const en = filas.filter((f) => f['Barajas iniciales']); console.log('en barajas', en.length, 'sin arte', en.filter((f) => f['Ilustración'] === 'Boceto').length, '| lanzamiento sin arte', filas.filter((f) => f.Disponibilidad === 'Lanzamiento' && f['Ilustración'] === 'Boceto').length, '| arte total', arte.size, 'de reservadas', filas.filter((f) => f.Disponibilidad === 'Reservada' && f['Ilustración'] === 'Realista').length);
   filas.filter((f) => f['Posibles problemas'] && !R.AVANZADAS.includes(f.Id)).forEach((f) => console.log(f.Id, f.Nombre, '|', f.Disponibilidad, '|', f['Posibles problemas']));
-  // Cola de ilustraciones: barajas iniciales, resto del lanzamiento y avanzadas. Lo reservado no entra.
+  // Cola de ilustraciones: Pase Premium (Mauricio, 30/12/2026: primero los niveles 25 y 50), barajas iniciales, resto del lanzamiento y avanzadas. Lo reservado no entra.
   const usos = (c) => R.REINOS.reduce((a, r) => a + (r.mazo[c.id] ? 3 + r.mazo[c.id] : r.reserva[c.id] ? 1 : 0), 0);
-  const cola = C.filter((c) => R.disponibilidad(c) !== 'reserva').map((c) => ({ c, u: usos(c) })).map((x) => ({ ...x, g: x.u ? (x.c.type === 'monster' ? 0 : 1) : R.disponibilidad(x.c) === 'progresion' ? 4 : x.c.type === 'monster' ? 2 : 3 })).sort((a, b) => a.g - b.g || b.u - a.u || a.c.id - b.c.id);
+  require('../pase.js'); const pase = new Map(Object.entries(globalThis.DAL_PASE.NIVELES).map(([n, ids]) => [ids[0], n % 25 ? Number(n) : n / 100]));
+  const enPase = (c) => (pase.has(c.id) ? pase.get(c.id) : Infinity); const antes = (a, b) => (a === b ? 0 : a - b);
+  const cola = C.filter((c) => R.disponibilidad(c) !== 'reserva').map((c) => ({ c, u: usos(c) })).map((x) => ({ ...x, g: x.u ? (x.c.type === 'monster' ? 0 : 1) : R.disponibilidad(x.c) === 'progresion' ? 4 : x.c.type === 'monster' ? 2 : 3 })).sort((a, b) => antes(enPase(a.c), enPase(b.c)) || a.g - b.g || b.u - a.u || a.c.id - b.c.id);
   fs.writeFileSync(path.join(raiz, 'docs', 'cola-ilustraciones.json'), JSON.stringify({ nota: 'Orden para la rutina diaria. Generado por juego/test/inventario.js; las cartas reservadas no entran.', orden: cola.map((x) => x.c.id) }) + '\n');
   const pend = cola.filter((x) => !arte.has(x.c.id)); console.log('cola pendiente', pend.length, [0, 1, 2, 3, 4].map((g) => pend.filter((x) => x.g === g).length).join('/'), pend.slice(0, 12).map((x) => x.c.name).join(', '));
 }
