@@ -64,7 +64,7 @@
   // Dónde sale cada rareza (juego/rarezas.js, campaña y misiones)
   const ORIGEN = {
     common: 'Duelos, misiones y sobres', uncommon: 'Duelos y sobres', rare: 'Duelos, campaña, misiones y sobres',
-    epic: 'Campaña y sobres Élite o Premium', legendary: 'Sobre Premium y Pase de Batalla',
+    epic: 'Campaña y sobres Élite o Premium', legendary: 'Sobre Premium',
   };
   const origen = (card, e) => (e === 'reserva' ? 'Llegará con su reino, en otra temporada'
     : e === 'progresion' && card.rarity !== 'legendary' ? `Sobre Premium. Desde Oro I, también: ${ORIGEN[card.rarity].toLowerCase().replace('élite', 'Élite').replace('premium', 'Premium')}` : ORIGEN[card.rarity] || ORIGEN.common);

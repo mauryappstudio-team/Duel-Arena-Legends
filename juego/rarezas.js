@@ -34,7 +34,6 @@
     // Uno por reino (tipo 'reino_…'): `tema` es el % de cartas de ese reino; el resto son de fuera de él.
     reino: { nombre: 'Sobre de reino', primera: { rare: 30, uncommon: 70 }, resto: { rare: 4, uncommon: 26, common: 70 }, tema: 80 },
     premium: { nombre: 'Sobre Premium', primera: { legendary: 20, epic: 80 }, resto: { epic: 7, rare: 38, uncommon: 55 }, avanzadas: true },
-    legendary: { nombre: 'Sobre Legendario', primera: { legendary: 100 }, resto: { epic: 40, rare: 60 }, avanzadas: true },
   };
   // Al ganar un duelo: tres cartas de `cada`, y una rara extra algunas veces.
   const DUELO = { cartas: 3, cada: { uncommon: 25, common: 75 }, rara: 15 };
