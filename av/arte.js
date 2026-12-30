@@ -247,6 +247,7 @@
     17: 'c17',
     18: 'c18',
     19: 'c19',
+    22: 'c22',
     26: 'c26',
     27: 'c27',
     29: 'c29',
@@ -267,8 +268,11 @@
     91: 'c91',
     94: 'c94',
     100: 'c100',
+    105: 'c105',
+    106: 'c106',
     110: 'c110',
     112: 'c112',
+    114: 'c114',
     115: 'c115',
     117: 'c117',
     119: 'c119',
@@ -281,8 +285,13 @@
     142: 'c142',
     156: 'c156',
     158: 'c158',
+    159: 'c159',
+    163: 'c163',
+    165: 'c165',
+    168: 'c168',
     169: 'c169v2',
     172: 'c172',
+    174: 'c174',
     177: 'c177',
     178: 'c178',
     180: 'c180',
@@ -290,7 +299,7 @@
   });
   // rutina-diaria: fin
   // Cartas nuevas (201 en adelante): la rutina guarda su imagen, pero no conoce juego/cartas.js; se activan aquí al integrar.
-  Object.assign(REAL, { 203: 'c203', 210: 'c210', 211: 'c211', 212: 'c212' });
+  Object.assign(REAL, { 201: 'c201', 202: 'c202', 203: 'c203', 204: 'c204', 205: 'c205', 206: 'c206', 207: 'c207', 208: 'c208', 209: 'c209', 210: 'c210', 211: 'c211', 212: 'c212', 213: 'c213', 214: 'c214', 215: 'c215' });
   const REAL_DIR = 'av/img/cartas/';
   const REAL_MIN_DIR = 'av/img/cartas/min/';
   // Muestra de dirección artística familiar (2026-12-20), pendiente de aprobación de Mauricio.

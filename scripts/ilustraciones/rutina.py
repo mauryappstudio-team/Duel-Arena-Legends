@@ -8,11 +8,15 @@
   python rutina.py portada               encargos de la portada que faltan y cupo restante
   python rutina.py intento-portada <pieza>   anota UNA imagen de portada (mismo máximo diario)
   python rutina.py procesar-portada <bandeja>  integra portada_<pieza>.png en av/portada-img (recorta el fondo verde)
+  python rutina.py sobres                encargos de los sobres de reino que faltan y cupo apartado para hoy
+  python rutina.py intento-sobre <reino>     anota UNA imagen de sobre (solo dentro del cupo apartado)
+  python rutina.py procesar-sobres <bandeja>  integra sobre_<reino>.png en av/pantallas-img
   python rutina.py cuenta "<salida>"     anota lo que devolvió verificar_cuenta.js; sin un OK reciente no se puede pedir ninguna imagen
   python rutina.py estado                resumen para el informe diario
 
 Un día reservado para la portada («reservas» del registro) no genera cartas.
-Solo toca av/img/cartas, av/portada-img, los bloques «rutina-diaria» de av/arte.js y sw.js, el registro y el inventario.
+«apartadas» guarda solo una parte del día para los sobres: las cartas usan el resto.
+Solo toca av/img/cartas, av/portada-img, av/pantallas-img/sobre-<reino>.webp, los bloques «rutina-diaria» de av/arte.js y sw.js, el registro y el inventario.
 Nunca borra ni sobrescribe originales. No cambia reglas, nombres ni estadísticas.
 """
 import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
@@ -45,6 +49,8 @@ console.log(JSON.stringify(C.map(c=>({id:c.id,nombre:c.name,tipo:c.type,clase:c.
     return json.loads(s.decode("utf-8"))
 def usados(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada")
 def reservado(r): return r.get("reservas", {}).get(hoy())
+def sobres_hoy(r): return sum(1 for i in r["intentos"] if i["fecha"] == hoy() and i["estado"] != "anulada" and str(i["id"]).startswith("sobre-"))
+def apartadas(r): return max(0, r.get("apartadas", {}).get(hoy(), 0) - sobres_hoy(r))  # imágenes de hoy que las cartas no pueden usar
 CUENTA = os.path.join(tempfile.gettempdir(), "dal-cuenta-verificada.json")
 CUENTA_MIN = 60  # minutos que vale una verificación
 def cuenta(salida):
@@ -63,7 +69,7 @@ def ultimo(r, cid):
     sys.exit(f"no hay un intento abierto para la carta {cid}")
 
 def siguiente(n=None):
-    r = leer(); cupo = MAX_DIA - usados(r)
+    r = leer(); cupo = max(0, MAX_DIA - usados(r) - apartadas(r))
     if reservado(r): print(json.dumps({"fecha": hoy(), "cupo_restante": 0, "cartas": [], "motivo": "día reservado por Mauricio para: " + reservado(r)}, ensure_ascii=False)); return
     n = min(int(n or cupo), cupo)
     hechas = {int(k) for k in r["cartas"]}
@@ -82,7 +88,7 @@ def intento(cid, texto):
     exigir_cuenta()
     r = leer(); cid = int(cid)
     if reservado(r): print("SIN CUPO: día reservado para " + reservado(r)); sys.exit(2)
-    if usados(r) >= MAX_DIA: print("SIN CUPO: ya se usaron 12 imágenes hoy"); sys.exit(2)
+    if usados(r) + apartadas(r) >= MAX_DIA: print(f"SIN CUPO: usadas hoy {usados(r)} y apartadas para los sobres {apartadas(r)}, de {MAX_DIA}"); sys.exit(2)
     if cid in EN_APROBACION: sys.exit("esa carta ya tiene una muestra pendiente de aprobación de Mauricio")
     if str(cid) in r["cartas"]: sys.exit("esa carta ya la hizo la rutina: no duplicar")
     if cid not in json.load(open(PRIORIDAD, encoding="utf-8"))["orden"]: sys.exit("esa carta es de un reino reservado: no toca todavía")
@@ -211,9 +217,41 @@ def procesar_portada(bandeja):
         listas.append(pieza); os.remove(f)
     guardar(r); print("integradas:", listas)
 
+SOBRES = os.path.join(RAIZ, "av", "pantallas-img")
+def encargos_sobres(): return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sobres.json"), encoding="utf-8"))
+def sobres():
+    r = leer(); e = encargos_sobres()
+    print(json.dumps({"fecha": hoy(), "cupo_apartado": min(apartadas(r), MAX_DIA - usados(r)), "faltan": {k: v for k, v in e["piezas"].items() if k not in r.get("sobres", {})}, "estilo": e["estilo"]}, ensure_ascii=False, indent=1))
+def intento_sobre(reino):
+    exigir_cuenta()
+    r = leer(); e = encargos_sobres()["piezas"]; cid = "sobre-" + reino
+    if reino not in e: sys.exit("sobre desconocido")
+    if apartadas(r) < 1 or usados(r) >= MAX_DIA: print("SIN CUPO: no quedan imágenes apartadas hoy para los sobres"); sys.exit(2)
+    if reino in r.get("sobres", {}): sys.exit("ese sobre ya está hecho")
+    if any(i["id"] == cid and i["estado"] == "pedida" for i in r["intentos"]): sys.exit("ese sobre ya tiene un intento abierto")
+    r["intentos"].append({"fecha": hoy(), "id": cid, "estado": "pedida", "descripcion": e[reino]}); guardar(r)
+    print(f"anotada {cid}; usadas hoy {usados(r)}/{MAX_DIA}, apartadas que quedan {apartadas(r)}")
+def procesar_sobres(bandeja):
+    r = leer(); e = encargos_sobres()["piezas"]; listas = []
+    for f in sorted(glob.glob(os.path.join(bandeja, "sobre_*.png"))):
+        reino = os.path.basename(f)[6:-4]
+        if reino not in e: print("ignorado", f); continue
+        i = ultimo(r, "sobre-" + reino); datos = open(f, "rb").read(); im = Image.open(f).convert("RGB")
+        if im.height <= im.width or im.width < 600: sys.exit(f"{reino}: tamaño inesperado {im.size}")
+        carpeta = os.path.join(ORIGINALES, "gemini-" + i["fecha"].replace("-", "") + "-sobres"); os.makedirs(carpeta, exist_ok=True)
+        orig = os.path.join(carpeta, f"{reino}.png"); k = 2
+        while os.path.exists(orig) and open(orig, "rb").read() != datos: orig = os.path.join(carpeta, f"{reino}-{k}.png"); k += 1
+        if not os.path.exists(orig): shutil.copy2(f, orig)
+        ImageOps.fit(im, (384, 510), Image.LANCZOS).save(os.path.join(SOBRES, f"sobre-{reino}.webp"), "WEBP", quality=84, method=6)
+        i["estado"] = "lista"
+        r.setdefault("sobres", {})[reino] = {"archivo": f"av/pantallas-img/sobre-{reino}.webp", "fecha": i["fecha"], "herramienta": "Gemini / Nano Banana",
+            "original": os.path.relpath(orig, ORIGINALES).replace("\\", "/"), "sha256": hashlib.sha256(datos).hexdigest()}
+        listas.append(reino); os.remove(f)
+    guardar(r); print("integrados:", listas)
+
 def estado():
     r = leer(); C = catalogo(); con = [c for c in C if c["arte"]]; de_hoy = [i for i in r["intentos"] if i["fecha"] == hoy()]
-    print(json.dumps({"fecha": hoy(), "imagenes_usadas_hoy": usados(r), "maximo_diario": MAX_DIA,
+    print(json.dumps({"fecha": hoy(), "imagenes_usadas_hoy": usados(r), "apartadas_para_sobres": apartadas(r), "sobres_hechos": list(r.get("sobres", {})), "maximo_diario": MAX_DIA,
         "hoy": [{k: v for k, v in i.items() if k != "descripcion"} for i in de_hoy], "con_ilustracion": len(con), "a_la_espera_del_catalogo": [c["id"] for c in con if not c["en_juego"]], "pendientes": len(C) - len(con),
         "mejoras_hechas": sum(1 for v in r["cartas"].values() if v["trabajo"] == "mejora"),
         "mejoras_pendientes": [i for i in MEJORAS if str(i) not in r["cartas"]], "muestras_en_aprobacion": EN_APROBACION}, ensure_ascii=False, indent=1))
@@ -222,4 +260,4 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     cmd, *a = sys.argv[1:] or ["estado"]
     {"siguiente": siguiente, "intento": intento, "anular": lambda i, m: cerrar(i, "anulada", m),
-     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "portada": portada, "intento-portada": intento_portada, "procesar-portada": procesar_portada, "cuenta": cuenta, "estado": estado}[cmd](*a)
+     "rechazar": lambda i, m: cerrar(i, "rechazada", m), "procesar": procesar, "portada": portada, "intento-portada": intento_portada, "procesar-portada": procesar_portada, "sobres": sobres, "intento-sobre": intento_sobre, "procesar-sobres": procesar_sobres, "cuenta": cuenta, "estado": estado}[cmd](*a)
