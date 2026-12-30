@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="juego/fin.css">
 <link rel="stylesheet" href="juego/historial.css">
 <link rel="stylesheet" href="juego/clasificacion.css">
+<link rel="stylesheet" href="juego/pase-pantalla.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1606,17 +1607,8 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
     <div class="ds-htitle">🏆 Pase de Batalla</div>
     <div id="bpSeasonTag" style="font-family:'Cinzel',serif;font-size:12px;padding:3px 8px;border-radius:8px;background:rgba(212,160,23,.1);border:1px solid var(--gold);color:var(--gold2);">T1</div>
   </div>
-  <!-- XP Bar -->
-  <div id="bpXPBar" style="padding:10px 14px;background:rgba(0,0,0,.5);border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;"></div>
-  <!-- Tabs Free/Premium -->
-  <div style="display:flex;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;">
-    <div id="bpTabFree" onclick="setBPTab('free')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;cursor:pointer;">🆓 Gratuito</div>
-    <div id="bpTabPrem" onclick="setBPTab('prem')" style="flex:1;text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:10px;color:var(--gold2);border-bottom:2px solid var(--gold);cursor:pointer;">👑 Premium</div>
-  </div>
-  <!-- Niveles -->
-  <div style="overflow-y:auto;flex:1;padding:10px;scrollbar-width:none;" id="bpLevelList"></div>
-  <!-- Botón comprar -->
-  <div id="bpBuyBar" style="padding:10px 14px;background:rgba(0,0,0,.8);border-top:1px solid rgba(255,255,255,.06);flex-shrink:0;"></div>
+  <!-- La dibuja juego/pase-pantalla.js -->
+  <div id="bpLevelList"></div>
 </div>
 <div id="scr-campaign" class="screen" style="background:#07050f;">
   <div class="ds-hdr">
@@ -1967,6 +1959,7 @@ box-shadow:inset 0 0 22px rgba(255,140,0,.12),0 0 18px rgba(255,140,0,.10)!impor
 <script src="juego/historia.js"></script>
 <script src="juego/fin.js"></script>
 <script src="juego/clasificacion.js"></script>
+<script src="juego/pase-pantalla.js"></script>
 <script>
 'use strict';
 // ══════════════════════════════════════════════════
@@ -1995,7 +1988,7 @@ function goTo(screen) {
   } else {
     clearInterval(dailyTimerInterval);
   }
-  if(screen==='battlepass')    renderBattlePass();
+  if(screen==='battlepass')    renderBattlePass(true);
   sfx('menu_click');
 
   // Historial de navegación — permite que el botón Atrás de Android
@@ -2811,7 +2804,6 @@ let BP_STATE = {
   claimed:   {},       // {levelIdx_free: true, levelIdx_prem: true}
 };
 
-let BP_TAB = 'prem'; // 'free' | 'prem'
 
 function getBPLevel() {
   let lv = 0;
@@ -2832,22 +2824,16 @@ function addBPXP(amount) {
   BP_STATE.xp += amount;
   const newLevel = getBPLevel();
   if(newLevel > prevLevel){
-    showToast(`🏆 ¡Pase de Batalla nivel ${newLevel}!`, '#ffd700');
+    // Los premios quedan esperando en el pase: se ven antes y los reclama el jugador
+    showToast(`🏆 ¡Pase de Batalla nivel ${newLevel}! Tienes premios por reclamar`, '#ffd700');
     sfx('win');
-    // Auto-reclamar recompensas free desbloqueadas
-    for(let i=prevLevel;i<newLevel;i++){
-      const key = `${i}_free`;
-      if(!BP_STATE.claimed[key]){
-        claimBPReward(i,'free', true);
-      }
-    }
   }
   saveGame();
 }
 
-function claimBPReward(levelIdx, type, auto=false) {
+function claimBPReward(levelIdx, type) {
   const key = `${levelIdx}_${type}`;
-  if(BP_STATE.claimed[key]) return;
+  if(BP_STATE.claimed[key] || levelIdx >= getBPLevel()) return; // solo niveles alcanzados
   if(type==='prem' && !BP_STATE.premium){
     showToast('👑 Necesitas el Pase Premium','#ffd700'); return;
   }
@@ -2860,10 +2846,10 @@ function claimBPReward(levelIdx, type, auto=false) {
 
   if(reward.type==='gems'){
     PLAYER.gems += reward.amount;
-    if(!auto) showToast(`💎 +${reward.amount} Gemas`, '#ffd700');
-    if(!auto) sfx('draw');
+    showToast(`💎 +${reward.amount} Gemas`, '#ffd700');
+    sfx('draw');
     saveGame();
-    if(!auto) renderBattlePass();
+    renderBattlePass();
   } else if(reward.type==='cards'){
     showPackResult(reward.ids.map(id=>CARDS.find(c=>c.id===id))); // suma al álbum, guarda y las muestra
     renderBattlePass();
@@ -2873,11 +2859,8 @@ function claimBPReward(levelIdx, type, auto=false) {
     // Agregar al álbum
     cards.forEach(c=>{ CARD_COPIES[c.id]=(CARD_COPIES[c.id]||0)+1; });
     saveGame();
-    if(!auto){
-      // Mostrar animación de apertura de sobre
-      showPackOpenAnimation(reward, cards);
-    }
-    if(!auto) renderBattlePass();
+    showPackOpenAnimation(reward, cards);
+    renderBattlePass();
   }
 }
 
@@ -2987,150 +2970,8 @@ function showPackOpenAnimation(reward, cards) {
   };
 }
 
-function setBPTab(tab) {
-  BP_TAB = tab;
-  const tf=$('bpTabFree'), tp=$('bpTabPrem');
-  if(tf){
-    tf.style.color    = tab==='free'?'#fff':'rgba(255,255,255,.5)';
-    tf.style.borderBottom = tab==='free'?'2px solid #44ff88':'2px solid transparent';
-  }
-  if(tp){
-    tp.style.color    = tab==='prem'?'var(--gold2)':'rgba(255,255,255,.5)';
-    tp.style.borderBottom = tab==='prem'?'2px solid var(--gold)':'2px solid transparent';
-  }
-  renderBPLevels();
-}
-
-function renderBattlePass() {
-  const xpBar  = $('bpXPBar');
-  const buyBar = $('bpBuyBar');
-  if(!xpBar||!buyBar) return;
-
-  const currentLv = getBPLevel();
-  const currentXP = BP_STATE.xp;
-  const nextLvXP  = currentLv<50 ? getBPXPForLevel(currentLv+1) : getBPXPForLevel(50);
-  const prevLvXP  = currentLv>0  ? getBPXPForLevel(currentLv)   : 0;
-  const pct = currentLv>=50 ? 100 : Math.round((currentXP-prevLvXP)/(nextLvXP-prevLvXP)*100);
-
-  // XP Bar
-  xpBar.innerHTML = `
-    <div style="display:flex;align-items:center;gap:10px;">
-      <div style="flex-shrink:0;text-align:center;">
-        <div style="font-family:'Cinzel Decorative',serif;font-size:20px;font-weight:900;color:var(--gold);line-height:1">${currentLv}</div>
-        <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(255,255,255,.4)">NIVEL</div>
-      </div>
-      <div style="flex:1">
-        <div style="display:flex;justify-content:space-between;font-family:'Cinzel',serif;font-size:8px;color:rgba(255,255,255,.4);margin-bottom:4px;">
-          <span>${currentXP.toLocaleString()} XP</span>
-          <span>${currentLv<50?nextLvXP.toLocaleString()+' XP':'MAX'}</span>
-        </div>
-        <div style="height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;">
-          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#d4a017,#f5c842);border-radius:4px;transition:width .5s;box-shadow:0 0 8px rgba(212,160,23,.5);"></div>
-        </div>
-        <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(255,255,255,.3);margin-top:3px">
-          ${BP_STATE.premium?'👑 Premium activo':'🆓 Versión gratuita'} · Temporada ${BP_SEASON}
-        </div>
-      </div>
-      <div style="flex-shrink:0;text-align:center;">
-        <div style="font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--gold)">${currentLv<50?currentLv+1:50}</div>
-        <div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(255,255,255,.4)">PRÓX.</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:8px;font-family:'Cinzel',serif;font-size:8px;color:rgba(255,255,255,.35);">
-      <span>⚔️ Victoria: +${BP_XP_PER_WIN} XP</span>
-      <span>💀 Derrota: +${BP_XP_PER_LOSS} XP</span>
-      <span>🗺️ Campaña: +${BP_XP_PER_CAMP} XP</span>
-    </div>`;
-
-  // Buy bar
-  if(!BP_STATE.premium){
-    buyBar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="flex:1">
-          <div style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--gold)">👑 Pase Premium</div>
-          <div style="font-size:8px;color:rgba(255,255,255,.4);margin-top:1px">Cartas concretas en cada nivel, sin sobres ni azar</div>
-        </div>
-        <button onclick="buyBattlePass()" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;padding:10px 16px;border-radius:8px;border:1px solid var(--gold);background:rgba(212,160,23,.15);color:var(--gold2);cursor:pointer;white-space:nowrap;">
-          $${BP_PRICE_CLP.toLocaleString()} CLP
-        </button>
-      </div>`;
-  } else {
-    buyBar.innerHTML = `
-      <div style="text-align:center;font-family:'Cinzel',serif;font-size:10px;color:var(--gold2)">
-        ✅ Pase Premium activo · Temporada ${BP_SEASON}
-      </div>`;
-  }
-
-  setBPTab(BP_TAB);
-}
-
-function renderBPLevels() {
-  const list = $('bpLevelList');
-  if(!list) return;
-  const currentLv = getBPLevel();
-  const isPrem = BP_STATE.premium;
-
-  list.innerHTML = BP_LEVELS.map((lv,idx)=>{
-    const unlocked = idx < currentLv;
-    const isCurrent = idx === currentLv;
-    const reward = BP_TAB==='free' ? lv.free : lv.premium;
-    const key    = `${idx}_${BP_TAB}`;
-    const claimed = BP_STATE.claimed[key];
-    const canClaim = unlocked && !claimed && (BP_TAB==='free' || isPrem);
-
-    const rarColors = {legendary:'#ffd700',epic:'#ff9900',rare:'#4488ff',uncommon:'#3fbf6f',common:'#888'};
-    const rewardColor = reward.type==='gems'?'#ffd700':(rarColors[reward.rarity]||'#888');
-
-    const isSpecial = lv.level===25||lv.level===50||lv.level%10===0;
-
-    return `<div style="
-      display:flex;align-items:center;gap:10px;
-      padding:${isSpecial?'12':'8'}px 12px;
-      margin-bottom:${isSpecial?'6':'3'}px;
-      border-radius:${isSpecial?'12':'8'}px;
-      background:${isCurrent?'rgba(212,160,23,.08)':unlocked?'rgba(255,255,255,.02)':'transparent'};
-      border:1px solid ${isSpecial?rewardColor+'44':isCurrent?'rgba(212,160,23,.3)':'rgba(255,255,255,.05)'};
-      ${isCurrent?'box-shadow:0 0 12px rgba(212,160,23,.15);':''}
-      opacity:${!unlocked&&!isCurrent?.5:1};">
-
-      <!-- Número de nivel -->
-      <div style="width:32px;text-align:center;flex-shrink:0;">
-        <div style="font-family:'Cinzel',serif;font-size:${isSpecial?'13':'10'}px;font-weight:700;
-          color:${isCurrent?'var(--gold)':unlocked?'rgba(255,255,255,.5)':'rgba(255,255,255,.2)'}">
-          ${lv.level}
-        </div>
-      </div>
-
-      <!-- Ícono de estado -->
-      <div style="font-size:${isSpecial?'20':'16'}px;flex-shrink:0">
-        ${claimed?'✅':canClaim?'🎁':unlocked&&BP_TAB==='prem'&&!isPrem?'🔒':'⬜'}
-      </div>
-
-      <!-- Descripción recompensa -->
-      <div style="flex:1;">
-        <div style="font-family:'Cinzel',serif;font-size:${isSpecial?'10':'9'}px;font-weight:${isSpecial?'700':'400'};
-          color:${rewardColor}">
-          ${reward.label}
-          ${isSpecial?'<span style="font-size:7px;border:1px solid '+rewardColor+'44;border-radius:3px;padding:1px 4px;margin-left:4px;opacity:.7">ESPECIAL</span>':''}
-        </div>
-        ${BP_TAB==='prem'&&!isPrem&&!claimed?
-          `<div style="font-size:7px;color:rgba(255,255,255,.3);margin-top:1px">Requiere Pase Premium</div>`:''}
-      </div>
-
-      <!-- Botón reclamar -->
-      ${canClaim?
-        `<button onclick="claimBPReward(${idx},'${BP_TAB}')"
-          style="font-family:'Cinzel',serif;font-size:8px;font-weight:700;
-          padding:5px 10px;border-radius:6px;cursor:pointer;flex-shrink:0;
-          border:1px solid ${rewardColor};background:${rewardColor}22;color:${rewardColor};">
-          Reclamar
-        </button>`:
-        claimed?`<div style="font-size:10px;flex-shrink:0">✓</div>`:
-        !unlocked&&!isCurrent?`<div style="font-family:'Cinzel',serif;font-size:7px;color:rgba(255,255,255,.2);flex-shrink:0">Nv.${lv.level}</div>`:''
-      }
-    </div>`;
-  }).join('');
-}
+// centrar: al abrir la pantalla, lleva al nivel actual
+function renderBattlePass(centrar=false) { DAL_PASE_PANTALLA.pintar(centrar); }
 
 function buyBattlePass() {
   // Sin pagos reales en esta versión. Al conectarlos, el Pase Premium solo puede

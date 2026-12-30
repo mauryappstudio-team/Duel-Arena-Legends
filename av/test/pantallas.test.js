@@ -66,7 +66,9 @@ test('mapa de campaña: 10 territorios con coordenadas válidas y bioma SVG prop
 test('no activa pagos reales ni simulados en el Pase Premium ni vende gemas', () => {
   assert.doesNotMatch(jsSrc, /buyBattlePass\s*\(/, 'no debe invocar buyBattlePass()');
   assert.doesNotMatch(jsSrc, /buyGems\s*\(/, 'no debe invocar buyGems()');
-  assert.match(jsSrc, /Pagos desactivados en esta demo/);
+  const pase = fs.readFileSync(path.join(__dirname, '..', '..', 'juego', 'pase-pantalla.js'), 'utf8');
+  assert.match(pase, /El Pase Premium aún no está a la venta/);
+  assert.match(pase, /E\.pruebas \? '<button type="button" data-activar>/, 'activarlo sin cobro solo existe en entregas de prueba');
   assert.match(jsSrc, /Se ganan jugando y no se venden/);
 });
 
