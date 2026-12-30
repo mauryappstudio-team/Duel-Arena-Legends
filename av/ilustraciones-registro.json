@@ -689,6 +689,116 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261229/carta_22.png",
    "sha256": "518c46dc2463b8fc1860203f19e08ca757ea5ca0c339ac2c675a1d8532aeb62f"
+  },
+  "128": {
+   "nombre": "Barrera de Energía",
+   "archivo": "c128",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_128.png",
+   "sha256": "2beea80e4dc5d15769698a35bb759e0211998a7a8a849a6fe10c76bd0e8fca96"
+  },
+  "144": {
+   "nombre": "Inversión de Fuerza",
+   "archivo": "c144",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_144.png",
+   "sha256": "30099b983f609d01e396cd973173a58cc4736db2af3b1cdd923d2471857565b8"
+  },
+  "145": {
+   "nombre": "Vórtice de Sombras",
+   "archivo": "c145",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_145.png",
+   "sha256": "e52a5f38c7b09df70c2bdd6c41a8fc48df09e3a4303871b7668b0a54ed9ed7bd"
+  },
+  "189": {
+   "nombre": "Escudo de Espinas",
+   "archivo": "c189",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_189.png",
+   "sha256": "24b4467f46037add3179b981c5d02ec7e95f815204f7eb194db5cc5b966ed65b"
+  },
+  "216": {
+   "nombre": "Marea Alta",
+   "archivo": "c216",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_216.png",
+   "sha256": "27b62d3a2402a095385c64d7cb71e8bb4ced7bc2c54ce1cf86ef2febe49dd206"
+  },
+  "218": {
+   "nombre": "Furia Volcánica",
+   "archivo": "c218",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_218.png",
+   "sha256": "2ccc3e90d3e2cc5f3ecdeedb80c0a3a69c6a3dec99f9ccd6b5a9314151461625"
+  },
+  "222": {
+   "nombre": "Bastión de Roca",
+   "archivo": "c222",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_222.png",
+   "sha256": "628fbba421efb08aa86c06634e96d76c4b4fa1ce223536970ef62b2b96815f45"
+  },
+  "224": {
+   "nombre": "Dragón Esmeralda",
+   "archivo": "c224",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_224.png",
+   "sha256": "32e6c627dd66723bb0614e3e38d26f6bbbca622d2452b0a625bb00de3a7d41ae"
+  },
+  "38": {
+   "nombre": "Doble Fuerza",
+   "archivo": "c38",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_38.png",
+   "sha256": "8b3c6989858235096b902acef56db21860765227c9c70e9cf26d5c878687c32d"
+  },
+  "52": {
+   "nombre": "Agujas Venenosas",
+   "archivo": "c52",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_52.png",
+   "sha256": "8d4318884bc83e8e0e56c08ea0fe21c829089761f87a14fd033a38f78a611475"
+  },
+  "54": {
+   "nombre": "Terremoto",
+   "archivo": "c54",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-30",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261230/carta_54.png",
+   "sha256": "cbe4c24d0da4b2ed26be753a3a54fe7f32705de525f0b78dbeea60bf412d2059"
   }
  },
  "intentos": [
@@ -1216,6 +1326,79 @@
    "id": 106,
    "estado": "lista",
    "descripcion": "Eslime Venenoso, criatura gelatinosa translúcida verde lima y violeta con forma de montículo ondulado, burbujas brillantes y hojas flotando dentro, ojos ámbar curiosos, sobre musgo del bosque"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 224,
+   "estado": "lista",
+   "descripcion": "dragón majestuoso de escamas esmeralda facetadas como gemas y alas como grandes hojas translúcidas con nervaduras doradas, sentado sereno en un claro de bosque soleado"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 52,
+   "estado": "lista",
+   "descripcion": "flor mecánica de bronce abierta sobre el musgo que lanza en abanico finas agujas de cristal verde luminoso con estelas esmeralda y violeta"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 54,
+   "estado": "lista",
+   "descripcion": "gran losa de piedra ocre que se parte en grietas de luz dorada mientras bloques de roca se elevan en el aire, sin personajes"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 145,
+   "estado": "rechazada",
+   "descripcion": "remolino de noche violeta e índigo lleno de estrellas que gira sobre un disco de piedra clara bajo una luna plateada, sin personajes",
+   "motivo": "Gemini entregó dos opciones para un solo pedido; la opción B no se usa y se cuenta en el cupo"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 189,
+   "estado": "lista",
+   "descripcion": "escudo redondo de madera viva y bronce rodeado de zarzas con espinas doradas y rosas rojas, en un jardín soleado"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 128,
+   "estado": "lista",
+   "descripcion": "cúpula de energía celeste de paneles hexagonales que protege un pequeño jardín de cristales sobre una isla flotante"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 144,
+   "estado": "lista",
+   "descripcion": "espada roja y escudo azul flotando y girando en círculo mientras intercambian corrientes de energía roja y azul"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 222,
+   "estado": "lista",
+   "descripcion": "fortaleza tallada en una montaña de roca gris con musgo y vetas de oro, bajo la luz del mediodía"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 145,
+   "estado": "lista",
+   "descripcion": "remolino de noche violeta e índigo lleno de estrellas que gira sobre un disco de piedra clara bajo una luna plateada, sin personajes"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 38,
+   "estado": "lista",
+   "descripcion": "dos guanteletes dorados gemelos, uno real y otro de luz ámbar, que chocan sus puños y liberan una onda de energía"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 216,
+   "estado": "lista",
+   "descripcion": "ola gigante turquesa que se enrosca sobre un arco de coral en una playa soleada"
+  },
+  {
+   "fecha": "2026-12-30",
+   "id": 218,
+   "estado": "lista",
+   "descripcion": "volcán en erupción majestuosa con penachos de lava dorada y naranja en forma de alas de luz sobre un cielo violeta de atardecer"
   }
  ],
  "reservas": {

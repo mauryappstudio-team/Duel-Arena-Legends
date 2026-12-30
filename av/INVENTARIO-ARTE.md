@@ -1,6 +1,6 @@
 # Inventario de arte de cartas — Duel Arena Legends
 
-Generado con `node scripts/inventario_arte.js`. **80 de 200 cartas** tienen ilustración realista definitiva; las otras 120 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
+Generado con `node scripts/inventario_arte.js`. **87 de 200 cartas** tienen ilustración realista definitiva; las otras 113 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
 
 Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Google AI Pro de Mauricio, sin costo adicional. Originales en `recursos-originales/` (fuera de git); en el juego, WebP 600×800 en `av/img/cartas/` y miniatura 192×256 en `av/img/cartas/min/`. Las imágenes llevan la marca SynthID de Google. No se usan para entrenar modelos ni se presentan como hechas a mano.
 
@@ -43,7 +43,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 35 | Bola de Fuego | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 36 | Curación | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 37 | Teletransporte | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 38 | Doble Fuerza | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 38 | Doble Fuerza | Magia | Rara | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c38.webp` |
 | 39 | Oscuridad Total | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 40 | Lluvia de Flechas | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 41 | Golpe Directo | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
@@ -57,9 +57,9 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 49 | Espejo Mágico | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 50 | Prisión de Hielo | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 51 | Alarma | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 52 | Agujas Venenosas | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 52 | Agujas Venenosas | Trampa | Rara | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c52.webp` |
 | 53 | Barrera Arcana | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 54 | Terremoto | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 54 | Terremoto | Trampa | Rara | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c54.webp` |
 | 55 | Bomba Mágica | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 56 | Trampa Básica | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 57 | Emboscada | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
@@ -133,7 +133,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 125 | Tormenta de Arena | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 126 | Robo de Poder | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 127 | Invocación Masiva | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 128 | Barrera de Energía | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
+| 128 | Barrera de Energía | Magia | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c128.webp` |
 | 129 | Rayo Certero | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 130 | Curación Mayor | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 131 | Cambio de Terreno | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
@@ -149,8 +149,8 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 141 | Juicio Final | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c141.webp` |
 | 142 | Bucle Temporal | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c142.webp` |
 | 143 | Campo Minado | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 144 | Inversión de Fuerza | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 145 | Vórtice de Sombras | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
+| 144 | Inversión de Fuerza | Trampa | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c144.webp` |
+| 145 | Vórtice de Sombras | Trampa | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c145.webp` |
 | 146 | Red de Caza | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 147 | Explosión en Cadena | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 148 | Espejo de Daño | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
@@ -194,7 +194,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 186 | Espejo del Alma | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 187 | Trampa Maestra | Trampa | Legendaria | Boceto | SVG v0.1 (provisional) | — |
 | 188 | Cadenas del Abismo | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 189 | Escudo de Espinas | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
+| 189 | Escudo de Espinas | Trampa | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c189.webp` |
 | 190 | Colapso del Campo | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 191 | Trampa Multiplicada | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 192 | Barrera de Luz | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
