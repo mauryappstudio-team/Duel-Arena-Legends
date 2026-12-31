@@ -799,6 +799,126 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261230/carta_54.png",
    "sha256": "cbe4c24d0da4b2ed26be753a3a54fe7f32705de525f0b78dbeea60bf412d2059"
+  },
+  "127": {
+   "nombre": "Invocación Masiva",
+   "archivo": "c127",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_127.png",
+   "sha256": "df36b0729b040a35c94aa54d2dcaf705d010374934e4d51eddb3d86a8ca133bb"
+  },
+  "131": {
+   "nombre": "Cambio de Terreno",
+   "archivo": "c131",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_131.png",
+   "sha256": "418f0fb2dcfb865d345f80be16a1217b33d5a325f3e4e5ef0457eed29fbb50bb"
+  },
+  "146": {
+   "nombre": "Red de Caza",
+   "archivo": "c146",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_146.png",
+   "sha256": "71cffe92c42a6aac198b753c1b0ff441dc227ad06b7ecd576b15cba19ca9f2c4"
+  },
+  "164": {
+   "nombre": "Pegaso Negro",
+   "archivo": "c164",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_164.png",
+   "sha256": "07ee47d7fc5d875a7114e23014ae47953420e6a19342a03987c9c4aeaf40fda3"
+  },
+  "173": {
+   "nombre": "Cangrejo Blindado",
+   "archivo": "c173",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_173.png",
+   "sha256": "c4227f98e176332b20ac5ab51a443e36a4945098f3d600cf4308d4528d6cf58d"
+  },
+  "183": {
+   "nombre": "Cristalización",
+   "archivo": "c183",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_183.png",
+   "sha256": "d30054b62dfdb85379c82afb5f346eacc4b6b1494068eaf18b626b116341cb11"
+  },
+  "193": {
+   "nombre": "Tormenta de Hielo",
+   "archivo": "c193",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_193.png",
+   "sha256": "a7a1a0d7f21c83a508dbab89a91be093a884d4e0bd7c970a3ccbf7233ed96744"
+  },
+  "217": {
+   "nombre": "Remolino Oculto",
+   "archivo": "c217",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_217.png",
+   "sha256": "a73bb6054def8a7b4b9e3de363b7d4842e42ab48f2c93fd49a96fdaacdf2d8c3"
+  },
+  "221": {
+   "nombre": "Raíces Vivas",
+   "archivo": "c221",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_221.png",
+   "sha256": "2bd1f32d3fa9820102bd1f8e7231a3ff7d4c6a4342b79b737d9db03f79ec125f"
+  },
+  "33": {
+   "nombre": "Catapulta de Luz",
+   "archivo": "c33",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_33.png",
+   "sha256": "78e71a2dd129d29e7755b60792e3addcd15f964d015e85c78a18f8330bafdef2"
+  },
+  "44": {
+   "nombre": "Robacarta",
+   "archivo": "c44",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_44.png",
+   "sha256": "01c7c5c10916f01a77d9858e27916f9b12e45c3074aa7c6a042a8ac2836dc803"
+  },
+  "50": {
+   "nombre": "Prisión de Hielo",
+   "archivo": "c50",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2026-12-31",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20261231/carta_50.png",
+   "sha256": "a5cb4535853c7cff196e5b4f672735605d2fedfec7002c1cfcafd0400d809171"
   }
  },
  "intentos": [
@@ -1399,6 +1519,78 @@
    "id": 218,
    "estado": "lista",
    "descripcion": "volcán en erupción majestuosa con penachos de lava dorada y naranja en forma de alas de luz sobre un cielo violeta de atardecer"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 131,
+   "estado": "lista",
+   "descripcion": "una gran esfera mágica flotante dividida en tres gajos de paisaje en miniatura, pradera verde, océano turquesa y volcán anaranjado, que giran e intercambian sus lugares unidos por cintas de luz dorada, sobre un cielo celeste con nubes suaves"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 221,
+   "estado": "lista",
+   "descripcion": "gruesas raíces mágicas vivas con hojas nuevas y savia verde brillante que brotan del suelo del bosque y se entrelazan en una espiral protectora alrededor de un claro de luz vacío, con rayos de sol y flores amarillas, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 183,
+   "estado": "lista",
+   "descripcion": "un gran escudo antiguo de piedra que se transforma en cristal facetado rosa y aguamarina desde el centro hacia los bordes, rodeado de brotes de cuarzo luminoso y destellos de arcoíris, en una gruta clara de tonos lavanda, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 33,
+   "estado": "lista",
+   "descripcion": "una majestuosa catapulta de madera blanca y oro que lanza una esfera de luz solar radiante dejando una estela dorada en arco, sobre una colina verde con un cielo azul de mañana, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 217,
+   "estado": "lista",
+   "descripcion": "un remolino turquesa visto desde arriba en un mar tropical en calma, con espirales de espuma blanca, un anillo de runas abstractas de luz aguamarina en su centro y peces dorados nadando alrededor, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 50,
+   "estado": "lista",
+   "descripcion": "una jaula ornamental de hielo celeste con columnas de cristal helado y cúpula de escarcha, vacía y con la puerta abierta, que brilla sobre un lago congelado al amanecer rosado, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 127,
+   "estado": "lista",
+   "descripcion": "un gran círculo de invocación dorado y violeta en el suelo de un anfiteatro de mármol, del que se elevan dos columnas gemelas de luz, una azul y otra naranja, con siluetas abstractas de chispas, bajo un cielo de atardecer, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 146,
+   "estado": "lista",
+   "descripcion": "una red mágica de cuerdas trenzadas de luz dorada con pesas de bronce, extendida en el aire en pleno lanzamiento entre dos árboles altos de un bosque otoñal de hojas rojas y naranjas, vacía y sin personajes ni animales"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 193,
+   "estado": "lista",
+   "descripcion": "una tormenta de hielo en forma de gran flor giratoria de carámbanos, copos de nieve gigantes y ráfagas plateadas con destellos lavanda, que estalla sobre picos nevados bajo un cielo azul intenso con aurora verde, sin personajes"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 164,
+   "estado": "lista",
+   "descripcion": "un pegaso noble de pelaje negro azulado con reflejos de estrellas, crin violeta ondulante y grandes alas de plumas índigo desplegadas, de cuerpo completo, saltando sobre una cumbre de montaña al amanecer dorado, expresión serena"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 173,
+   "estado": "lista",
+   "descripcion": "un cangrejo gigante y simpático con caparazón como armadura de bronce y placas de coral rojo, pinzas robustas en alto en guardia, de cuerpo completo, firme sobre rocas de una playa soleada con olas turquesas"
+  },
+  {
+   "fecha": "2026-12-31",
+   "id": 44,
+   "estado": "lista",
+   "descripcion": "un cofrecillo de madera azul con estrellas doradas abierto del que sale volando una sola tarjeta de luz blanca completamente lisa, con una estela de chispas doradas, sobre un cojín de terciopelo en una biblioteca luminosa, sin personajes"
   }
  ],
  "reservas": {
