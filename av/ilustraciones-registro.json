@@ -919,6 +919,126 @@
    "herramienta": "Gemini / Nano Banana",
    "original": "gemini-20261231/carta_50.png",
    "sha256": "a5cb4535853c7cff196e5b4f672735605d2fedfec7002c1cfcafd0400d809171"
+  },
+  "129": {
+   "nombre": "Rayo Certero",
+   "archivo": "c129",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_129.png",
+   "sha256": "2867dde05f211fb7ae726382a2d3ed3a4b12255693716d8f29ecc65f4b26c6d1"
+  },
+  "132": {
+   "nombre": "Escudo de Fuerza",
+   "archivo": "c132",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_132.png",
+   "sha256": "b484e6fc7200c956ae90879f23d98eac9ed1093075201b45b9e7800930b70688"
+  },
+  "140": {
+   "nombre": "Parálisis Leve",
+   "archivo": "c140",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_140.png",
+   "sha256": "aa3f23b84e1d9fcc13b522a0cc3102f496c6588e108bd4b824c58a746be3bf34"
+  },
+  "185": {
+   "nombre": "Poción de Fuerza",
+   "archivo": "c185",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_185.png",
+   "sha256": "947548c6b9cb1ca56e3c1c3d36fd655b0224a077120f85a7f440572a8a71c427"
+  },
+  "192": {
+   "nombre": "Barrera de Luz",
+   "archivo": "c192",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_192.png",
+   "sha256": "280333446808479ba352778b9ba9125bd066720bff06aabf79697981421c46a0"
+  },
+  "197": {
+   "nombre": "Nube Tóxica",
+   "archivo": "c197",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_197.png",
+   "sha256": "6bc2dd530ce37490eb6af029de441d75807b07c4a66d0e824fa73580810c98bd"
+  },
+  "35": {
+   "nombre": "Bola de Fuego",
+   "archivo": "c35",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_35.png",
+   "sha256": "523ceffb86db56a95a04dddd99419ba58ee2b3647ba8b19f82e338bf1d430b00"
+  },
+  "36": {
+   "nombre": "Curación",
+   "archivo": "c36",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_36.png",
+   "sha256": "ec39b44405ed3e6556e06cd03c50b6e3814e5ddc4befdd53ba31d823b001c0a4"
+  },
+  "40": {
+   "nombre": "Lluvia de Flechas",
+   "archivo": "c40",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_40.png",
+   "sha256": "e425096a91c1f327984c9e3d69874fed1f6538dde14e59ccd646e7441835662b"
+  },
+  "45": {
+   "nombre": "Debilitar",
+   "archivo": "c45",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_45.png",
+   "sha256": "292177be3131e2e9953950a9234fa1ab07753719f0eb4d1ed0ddb05d60f5e1ad"
+  },
+  "56": {
+   "nombre": "Trampa Básica",
+   "archivo": "c56",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_56.png",
+   "sha256": "2db4d8249ef345513adc1705528d3b969df54defd7e1cd5f494d93f2b52b1ae3"
+  },
+  "60": {
+   "nombre": "Trampa de Lodo",
+   "archivo": "c60",
+   "trabajo": "nueva",
+   "reemplaza": "",
+   "fecha": "2027-01-01",
+   "herramienta": "Gemini / Nano Banana",
+   "original": "gemini-20270101/carta_60.png",
+   "sha256": "93b108850ecaf4c5159ca2f1c6c2dfe5d29f044d2b500e0403cf40c321ce0c4b"
   }
  },
  "intentos": [
@@ -1591,6 +1711,85 @@
    "id": 44,
    "estado": "lista",
    "descripcion": "un cofrecillo de madera azul con estrellas doradas abierto del que sale volando una sola tarjeta de luz blanca completamente lisa, con una estela de chispas doradas, sobre un cojín de terciopelo en una biblioteca luminosa, sin personajes"
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 36,
+   "estado": "lista",
+   "descripcion": "«Curación», un frasco redondo de cristal con agua luminosa verde esmeralda y dorada del que brota una espiral de luz con hojas y pétalos blancos, sobre una piedra musgosa junto a un manantial al amanecer, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 45,
+   "estado": "lista",
+   "descripcion": "«Debilitar», una gran espada de bronce clavada en la arena cuyo brillo rojo se desvanece en cintas de luz azul pálido que se alejan con el viento, hoja opaca y suave, dunas lavanda al atardecer, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 129,
+   "estado": "lista",
+   "descripcion": "«Rayo Certero», un único relámpago dorado y azul eléctrico que cae recto y preciso en el centro de un gran disco de cobre con anillos concéntricos sobre una cima de piedra, nubes de tormenta claras con un hueco de sol, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 40,
+   "estado": "lista",
+   "descripcion": "«Lluvia de Flechas», decenas de flechas de luz dorada con plumas blancas que descienden en arco desde un cielo turquesa con nubes luminosas hacia una pradera abierta y vacía, estelas brillantes paralelas, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 132,
+   "estado": "lista",
+   "descripcion": "«Escudo de Fuerza», un escudo redondo translúcido de energía azul y dorada flotando en el aire que hace rebotar una ráfaga de luz naranja en chispas, sobre un puente de piedra blanca entre montañas verdes a pleno día, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 185,
+   "estado": "lista",
+   "descripcion": "«Poción de Fuerza», una botella robusta y angulosa de vidrio grueso con asas de bronce en forma de garras de león, llena de líquido rojo rubí y dorado que burbujea con destellos, sobre una mesa de roble en una forja cálida, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 192,
+   "estado": "lista",
+   "descripcion": "«Barrera de Luz», un alto muro de luz dorada y blanca formado por paneles verticales de cristal radiante que surge del suelo de una terraza de mármol frente al mar al amanecer, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 197,
+   "estado": "lista",
+   "descripcion": "«Nube Tóxica», una nube redondeada y esponjosa de vapor verde lima y violeta con chispas brillantes que sale de grandes hongos de colores en un claro de pantano luminoso, aspecto mágico y no amenazante, sin rostros ni personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 35,
+   "estado": "anulada",
+   "descripcion": "«Bola de Fuego», una gran esfera de fuego dorado y naranja con remolinos internos y cola de llamas que cruza en diagonal un cielo azul violeta sobre un cañón de roca rojiza, chispas luminosas, sin personajes ni rostros.",
+   "motivo": "Gemini respondió solo texto, sin imagen"
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 56,
+   "estado": "lista",
+   "descripcion": "«Trampa Básica», un mecanismo de madera y cuerda con un lazo de soga abierto sobre hojas otoñales y una placa de bronce con un engranaje que brilla en ámbar, en un sendero de bosque claro, sin púas ni dientes, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 60,
+   "estado": "lista",
+   "descripcion": "«Trampa de Lodo», un charco circular de lodo color chocolate brillante que gira en espiral con burbujas y salpicaduras en forma de corona, rodeado de juncos verdes, nenúfares y flores amarillas bajo un sol alegre, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 140,
+   "estado": "lista",
+   "descripcion": "«Parálisis Leve», un anillo flotante de pequeños rayos amarillos y celestes que rodea una pluma y unas hojas suspendidas inmóviles en el aire sobre una roca lisa, cielo verde azulado suave al atardecer, sin personajes."
+  },
+  {
+   "fecha": "2027-01-01",
+   "id": 35,
+   "estado": "lista",
+   "descripcion": "«Bola de Fuego», una esfera mágica luminosa de fuego dorado y naranja con remolinos como un pequeño sol, flotando sobre un pedestal de piedra rojiza en un cañón al atardecer, cielo azul violeta y chispas brillantes, sin personajes ni rostros."
   }
  ],
  "reservas": {

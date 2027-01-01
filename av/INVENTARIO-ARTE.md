@@ -1,6 +1,6 @@
 # Inventario de arte de cartas — Duel Arena Legends
 
-Generado con `node scripts/inventario_arte.js`. **97 de 200 cartas** tienen ilustración realista definitiva; las otras 103 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
+Generado con `node scripts/inventario_arte.js`. **109 de 200 cartas** tienen ilustración realista definitiva; las otras 91 usan el boceto vectorial de la v0.1 y en el juego se marcan como «Boceto».
 
 Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Google AI Pro de Mauricio, sin costo adicional. Originales en `recursos-originales/` (fuera de git); en el juego, WebP 600×800 en `av/img/cartas/` y miniatura 192×256 en `av/img/cartas/min/`. Las imágenes llevan la marca SynthID de Google. No se usan para entrenar modelos ni se presentan como hechas a mano.
 
@@ -40,17 +40,17 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 32 | Escudo Arcano | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 33 | Catapulta de Luz | Magia | Épica | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c33.webp` |
 | 34 | Catapulta Mágica | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
-| 35 | Bola de Fuego | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 36 | Curación | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 35 | Bola de Fuego | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c35.webp` |
+| 36 | Curación | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c36.webp` |
 | 37 | Teletransporte | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 38 | Doble Fuerza | Magia | Rara | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c38.webp` |
 | 39 | Oscuridad Total | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 40 | Lluvia de Flechas | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 40 | Lluvia de Flechas | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c40.webp` |
 | 41 | Golpe Directo | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 42 | Poción Menor | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 43 | Trampa Revelada | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 44 | Robacarta | Magia | Común | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c44.webp` |
-| 45 | Debilitar | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
+| 45 | Debilitar | Magia | Común | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c45.webp` |
 | 46 | Trampa Divina | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c46.webp` |
 | 47 | Contragolpe | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c47.webp` |
 | 48 | Fosa sin Fondo | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
@@ -61,11 +61,11 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 53 | Barrera Arcana | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 54 | Terremoto | Trampa | Rara | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c54.webp` |
 | 55 | Bomba Mágica | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 56 | Trampa Básica | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
+| 56 | Trampa Básica | Trampa | Común | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c56.webp` |
 | 57 | Emboscada | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 58 | Caída de Roca | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 59 | Señuelo | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
-| 60 | Trampa de Lodo | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
+| 60 | Trampa de Lodo | Trampa | Común | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c60.webp` |
 | 61 | Hidra Abismal | Monstruo | Legendaria | Realista | Gemini / Nano Banana, 2026-12-19 · v0.5 | `av/img/cartas/c61.webp` |
 | 62 | Arcángel Caído | Monstruo | Legendaria | Realista | Gemini / Nano Banana, 2026-12-22 · rutina diaria | `av/img/cartas/c62.webp` |
 | 63 | Kraken Primordial | Monstruo | Legendaria | Realista | Gemini / Nano Banana, 2026-12-18 · v0.2 | `av/img/cartas/kraken.webp` |
@@ -134,10 +134,10 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 126 | Robo de Poder | Magia | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 127 | Invocación Masiva | Magia | Épica | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c127.webp` |
 | 128 | Barrera de Energía | Magia | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c128.webp` |
-| 129 | Rayo Certero | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 129 | Rayo Certero | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c129.webp` |
 | 130 | Curación Mayor | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 131 | Cambio de Terreno | Magia | Rara | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c131.webp` |
-| 132 | Escudo de Fuerza | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 132 | Escudo de Fuerza | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c132.webp` |
 | 133 | Multiplicar | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 134 | Drenaje de Mana | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 135 | Chispa Mágica | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
@@ -145,7 +145,7 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 137 | Golpe de Suerte | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 138 | Señal de Alerta | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
 | 139 | Impulso | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
-| 140 | Parálisis Leve | Magia | Común | Boceto | SVG v0.1 (provisional) | — |
+| 140 | Parálisis Leve | Magia | Común | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c140.webp` |
 | 141 | Juicio Final | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c141.webp` |
 | 142 | Bucle Temporal | Trampa | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c142.webp` |
 | 143 | Campo Minado | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
@@ -190,19 +190,19 @@ Procedencia de las ilustraciones realistas: Gemini (Nano Banana) con el plan Goo
 | 182 | Pacto de Sangre | Magia | Legendaria | Realista | Gemini / Nano Banana, 2026-12-23 · rutina diaria | `av/img/cartas/c182.webp` |
 | 183 | Cristalización | Magia | Épica | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c183.webp` |
 | 184 | Viento Favorable | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 185 | Poción de Fuerza | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 185 | Poción de Fuerza | Magia | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c185.webp` |
 | 186 | Espejo del Alma | Magia | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 187 | Trampa Maestra | Trampa | Legendaria | Boceto | SVG v0.1 (provisional) | — |
 | 188 | Cadenas del Abismo | Trampa | Épica | Boceto | SVG v0.1 (provisional) | — |
 | 189 | Escudo de Espinas | Trampa | Épica | Realista | Gemini / Nano Banana, 2026-12-30 · rutina diaria | `av/img/cartas/c189.webp` |
 | 190 | Colapso del Campo | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 191 | Trampa Multiplicada | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
-| 192 | Barrera de Luz | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
+| 192 | Barrera de Luz | Trampa | Rara | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c192.webp` |
 | 193 | Tormenta de Hielo | Trampa | Rara | Realista | Gemini / Nano Banana, 2026-12-31 · rutina diaria | `av/img/cartas/c193.webp` |
 | 194 | Grito de Guerra | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 195 | Trampa Espejo | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 196 | Pozo Sin Fondo | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
-| 197 | Nube Tóxica | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
+| 197 | Nube Tóxica | Trampa | Común | Realista | Gemini / Nano Banana, 2027-01-01 · rutina diaria | `av/img/cartas/c197.webp` |
 | 198 | Interrupción | Trampa | Común | Boceto | SVG v0.1 (provisional) | — |
 | 199 | Eco Mágico | Trampa | Rara | Boceto | SVG v0.1 (provisional) | — |
 | 200 | Pacto con el Diablo | Trampa | Legendaria | Boceto | SVG v0.1 (provisional) | — |
